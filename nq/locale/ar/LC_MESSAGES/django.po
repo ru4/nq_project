@@ -1,0 +1,87 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2022-08-26 11:10+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+#: main_site/models.py:13
+msgid "single"
+msgstr "عازب"
+
+#: main_site/models.py:14
+msgid "married"
+msgstr "متزوج"
+
+#: main_site/models.py:15
+msgid "divorced"
+msgstr "مطلق"
+
+#: main_site/models.py:16
+msgid "widowed"
+msgstr "ارمل"
+
+#: main_site/models.py:21
+msgid "inactive"
+msgstr "غير مفعل"
+
+#: main_site/models.py:22
+msgid "active"
+msgstr "مفعل"
+
+#: main_site/models.py:27
+msgid "normal"
+msgstr "طبيعي"
+
+#: main_site/models.py:28
+msgid "abnormal"
+msgstr "غير طبعي"
+
+#: main_site/models.py:33
+msgid "negative"
+msgstr "سلبي"
+
+#: main_site/models.py:34
+msgid "positive"
+msgstr "ايجابي"
+
+#: main_site/models.py:38
+msgid "fit"
+msgstr "لائق"
+
+#: main_site/models.py:39
+msgid "unfit"
+msgstr "غير لائق"
+
+#: main_site/models.py:56
+msgid "select a country.."
+msgstr "اختر بلداً.."
+
+#: main_site/serializers.py:58 main_site/serializers.py:70
+msgid "already exists!"
+msgstr "موجود بالفعل!"
+
+#: main_site/serializers.py:80
+msgid "already exists with more than one clients!"
+msgstr "موجود بالفعل مع اكثر من عميل!"
+
+#: nq/settings.py:117
+msgid "English"
+msgstr "الانجليزية"
+
+#: nq/settings.py:118
+msgid "Arabic"
+msgstr "العربية"

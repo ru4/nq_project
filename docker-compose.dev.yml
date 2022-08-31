@@ -1,0 +1,47 @@
+version: '3.7'
+
+services:
+  web:
+    build:
+      context: ./nq
+      dockerfile: Dockerfile
+    image: nq_web
+    container_name: nq_web
+    command: python manage.py runserver 0.0.0.0:8000
+    # tty: true
+    # restart: always
+    volumes:
+      - static_volume:/home/nq/web/static
+      - media_volume:/home/nq/web/media
+      - db_volume:/home/nq/web/db
+    ports:
+      - 8000:8000
+    env_file:
+      - ./.env.dev
+    networks:
+      - nq_net
+
+  nginx:
+    build: ./nginx
+    image: nq_nginx
+    container_name: nq_nginx
+    volumes:
+      - static_volume:/home/nq/web/static
+      - media_volume:/home/nq/web/media
+    ports:
+      - 80:80
+      - "443:443/udp"
+      - "443:443/tcp"
+    depends_on:
+      - web
+    restart: always
+    networks:
+      - nq_net
+
+volumes:
+  static_volume:
+  media_volume:
+  db_volume:
+
+networks:
+  nq_net:
