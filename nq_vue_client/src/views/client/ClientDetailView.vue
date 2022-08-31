@@ -1,0 +1,349 @@
+<template>
+    <SideBar />
+    <div class="page">
+        <div class="page-wrapper">
+            <div class="container-xl">
+                <!-- Page title -->
+                <div class="page-header d-print-none">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <!-- Page pre-title -->
+                            <div class="page-pretitle">
+                            </div>
+                            <h2 class="page-title">
+                                عرض عميل
+                            </h2>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-body">
+                <div class="container-xl">
+                    <div class="row row-cards">
+                        <div class="col-12 col-lg-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4 class="card-title">نظرة عامة حول العميل</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+
+                                        <div class="col-12">
+                                            <div class="row">
+                                                <div class="card-body p-1 text-center">
+                                                    <span class="avatar avatar-xl mb-3"></span>
+                                                    <h3 class="m-0 mb-3">{{ client.name }}</h3>
+                                                </div>
+                                            </div>
+                                            <div class="row divide-y">
+                                                <br>
+                                                <div class="col-2">
+                                                    <label class="form-label">العمر</label>
+                                                    <div class="form-control-plaintext">{{ client.dob }}</div>
+                                                </div>
+                                                <div class="col-2">
+                                                    <label class="form-label">الجنسية</label>
+                                                    <div class="form-control-plaintext">{{
+                                                            get_nationality(client.nationality)
+                                                    }}</div>
+                                                </div>
+                                                <div class="col-2">
+                                                    <label class="form-label">المهنة</label>
+                                                    <div class="form-control-plaintext">{{ client.occupation }}</div>
+                                                </div>
+                                                <div class="col-3">
+                                                    <label class="form-label">الحالة الاجتماعية</label>
+                                                    <div class="form-control-plaintext">{{
+                                                            get_marital_status(client.marital_status)
+                                                    }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-3">
+                                                    <label class="form-label">رقم الهاتف</label>
+                                                    <div class="form-control-plaintext">{{ client.mobile }}</div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="row divide-y">
+                                                <br>
+                                                <div class="col-4">
+                                                    <label class="form-label">رقم الجواز</label>
+                                                    <div class="form-control-plaintext">{{ client.passport_no }}</div>
+                                                </div>
+                                                <div class="col-4">
+                                                    <label class="form-label">مكان الإصدار</label>
+                                                    <div class="form-control-plaintext">{{
+                                                            get_place_of_issue(client.place_of_issue)
+                                                    }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-4">
+                                                    <label class="form-label">تاريخ الإصدار</label>
+                                                    <div class="form-control-plaintext">{{ client.date_of_issue }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="row divide-y">
+                                                <br>
+                                                <div class="col-6">
+                                                    <label class="form-label">تاريخ آخر فحص</label>
+                                                    <div class="form-control-plaintext">{{ get_last_date_tests() }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4 class="card-title">فحوصات العميل</h4>
+                                    <div class="card-actions">
+                                        <button
+                                            @click="$router.push({ name: 'add_report_for_client', params: { client_id: client.id } })"
+                                            class="btn btn-primary">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                                stroke-linecap="round" stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                            </svg>
+                                            إضافة فحص
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="row">
+
+                                        <div class="col-12">
+                                            <div class="table-responsive overflow-visible">
+                                                <table
+                                                    class="table table-responsive card-table table-vcenter text-nowrap table-hover">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="w-1">#</th>
+                                                            <th>تاريخ الفحص</th>
+                                                            <th class="text-center">كود الفحص </th>
+                                                            <th class="text-center">التقارير الصادرة</th>
+                                                            <th></th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="report in reports" :key="report.report_uid">
+                                                            <td><span class="text-muted">{{ report.id }}</span>
+                                                            </td>
+                                                            <td class="text-center">{{ report.report_date }}</td>
+                                                            <td class="text-center">{{ report.report_uid }}</td>
+                                                            <td class="text-center">
+                                                                <!-- dropdown -->
+                                                                <DropDown :count=report.reports_issues?.length>
+                                                                    <h6 class="dropdown-header">قائمة التقارير</h6>
+                                                                    <a v-for="issue in report.reports_issues" 
+                                                                    @click="$router.push({ name: 'report_issue_with_pin', params: {pin: issue.random_pin, issue_uid: issue.issue_uid } })"
+                                                                        href="#" :key="issue.id" class="dropdown-item">
+                                                                        <svg v-if="issue.status == 1"
+                                                                            xmlns="http://www.w3.org/2000/svg"
+                                                                            class="icon icon-tabler text-green icon-tabler-printer"
+                                                                            width="24" height="24" viewBox="0 0 24 24"
+                                                                            stroke-width="2" stroke="currentColor"
+                                                                            fill="none" stroke-linecap="round"
+                                                                            stroke-linejoin="round">
+                                                                            <path stroke="none" d="M0 0h24v24H0z"
+                                                                                fill="none"></path>
+                                                                            <path
+                                                                                d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2">
+                                                                            </path>
+                                                                            <path
+                                                                                d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4">
+                                                                            </path>
+                                                                            <rect x="7" y="13" width="10" height="8"
+                                                                                rx="2"></rect>
+                                                                        </svg>
+                                                                        <svg v-else xmlns="http://www.w3.org/2000/svg"
+                                                                            class="icon icon-tabler text-red icon-tabler-printer"
+                                                                            width="24" height="24" viewBox="0 0 24 24"
+                                                                            stroke-width="2" stroke="currentColor"
+                                                                            fill="none" stroke-linecap="round"
+                                                                            stroke-linejoin="round">
+                                                                            <path stroke="none" d="M0 0h24v24H0z"
+                                                                                fill="none"></path>
+                                                                            <path
+                                                                                d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2">
+                                                                            </path>
+                                                                            <path
+                                                                                d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4">
+                                                                            </path>
+                                                                            <rect x="7" y="13" width="10" height="8"
+                                                                                rx="2"></rect>
+                                                                        </svg>
+                                                                        <span class="mx-2">تقرير {{ issue.created }}
+                                                                        </span>
+                                                                    </a>
+
+                                                                    <div class="dropdown-divider"></div>
+                                                                    <a @click="creat_new_issue(report)"
+                                                                        class="dropdown-item" href="#"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#modal-sign-new-result">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                                                            class="icon icon-tabler icon-tabler-certificate"
+                                                                            width="24" height="24" viewBox="0 0 24 24"
+                                                                            stroke-width="2" stroke="currentColor"
+                                                                            fill="none" stroke-linecap="round"
+                                                                            stroke-linejoin="round">
+                                                                            <path stroke="none" d="M0 0h24v24H0z"
+                                                                                fill="none"></path>
+                                                                            <circle cx="15" cy="15" r="3"></circle>
+                                                                            <path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5">
+                                                                            </path>
+                                                                            <path
+                                                                                d="M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73">
+                                                                            </path>
+                                                                            <line x1="6" y1="9" x2="18" y2="9"></line>
+                                                                            <line x1="6" y1="12" x2="9" y2="12"></line>
+                                                                            <line x1="6" y1="15" x2="8" y2="15"></line>
+                                                                        </svg>
+                                                                        <span class="mx-2">إصدار تقرير جديد</span>
+                                                                    </a>
+                                                                </DropDown>
+                                                            </td>
+                                                            <td class="text-end">
+                                                                <button
+                                                                    @click="$router.push({ name: 'edit_report', params: { id: report.report_uid } })"
+                                                                    class="btn d-none d-sm-inline-block">
+                                                                    <span class="mx-1">تعديل</span>
+                                                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                                                        class="icon icon-tabler icon-tabler-edit"
+                                                                        width="24" height="24" viewBox="0 0 24 24"
+                                                                        stroke-width="2" stroke="currentColor"
+                                                                        fill="none" stroke-linecap="round"
+                                                                        stroke-linejoin="round">
+                                                                        <path stroke="none" d="M0 0h24v24H0z"
+                                                                            fill="none"></path>
+                                                                        <path
+                                                                            d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1">
+                                                                        </path>
+                                                                        <path
+                                                                            d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z">
+                                                                        </path>
+                                                                        <path d="M16 5l3 3"></path>
+                                                                    </svg>
+                                                                </button>
+
+                                                            </td>
+                                                        </tr>
+
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                        </div>
+
+
+                                    </div>
+
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <FooterBar />
+            <!-- footer -->
+        </div>
+    </div>
+</template>
+
+<script>
+import FooterBar from '@/components/FooterBar.vue';
+import SideBar from '@/components/SideBar.vue';
+import DropDown from '@/components/DropDown.vue';
+
+export default {
+    components: {
+        FooterBar,
+        SideBar,
+        DropDown
+    },
+    data() {
+        return {
+            client: {},
+            reports: [],
+            nationality_choices: [],
+            marital_status_choices: [],
+            place_of_issue_choices: [],
+        }
+    },
+    methods:
+    {
+        async getData() {
+
+            const response = await this.axios.get(`/api/client/${this.client.id}/`);
+            const reports_response = await this.axios.get(`/api/report/?report_client=${this.client?.id}`);
+
+            const options_response = await this.axios.options('/api/client/');
+
+            if (options_response) {
+                this.nationality_choices = options_response.data.actions.POST.nationality.choices;
+                this.marital_status_choices = options_response.data.actions.POST.marital_status.choices;
+                this.place_of_issue_choices = options_response.data.actions.POST.place_of_issue.choices;
+            }
+
+            if (response) this.client = response.data;
+
+            if (reports_response) this.reports = reports_response.data.results;
+            // set the data returned as tasks
+
+        },
+
+        async creat_new_issue(report) {
+            await this.axios.post('/api/report-issue/', { 'report': report.id }).then((issue_response) => {
+                //Perform Success Action
+                report.reports_issues.forEach(function (issue) {
+                    issue.status = 0;
+                });
+
+                report.reports_issues.unshift(issue_response.data);
+
+            });
+        },
+
+        get_last_date_tests() {
+            return this.reports[0]?.report_date || "لا يوجد";
+        },
+        get_nationality(key) {
+            return this.nationality_choices.find(o => o.value === key)?.display_name;
+        },
+        get_marital_status(key) {
+            return this.marital_status_choices.find(o => o.value === key)?.display_name;
+        },
+        get_place_of_issue(key) {
+            return this.place_of_issue_choices.find(o => o.value === key)?.display_name;
+        }
+
+    },
+    async created() {
+        this.client.id = this.$route.params.id;
+        this.getData();
+
+
+    },
+};
+</script>

@@ -1,0 +1,56 @@
+import { createApp } from 'vue'
+import App from './App.vue'
+
+import axios from 'axios'
+import router from './router'
+import store from './store'
+import i18n from './i18n'
+import Notifications, {notify} from '@kyvg/vue3-notification'
+
+import VueClickAway from "vue3-click-away";
+
+axios.defaults.headers.common['Accept-Language'] = `AR`;
+
+if(store.state.token)
+{
+axios.defaults.headers.common['Authorization'] = `token ${store.state.token}`;
+}
+
+
+
+axios.interceptors.request.use(
+    config => {
+        store.dispatch('http_error', {});
+        return config;
+    });
+
+axios.interceptors.response.use(
+    response => response,
+    error => {
+      if (error.response.status === 401)
+      {
+        axios.defaults.headers.common['Authorization'] = "";
+        router.push('/login/');
+
+      } 
+      else 
+      {
+        store.dispatch('http_error', { error});
+        notify({
+
+            text: error.message,
+            type: 'error',
+        
+          });
+      }
+    });
+
+axios.defaults.baseURL = "http://localhost";
+
+
+const app = createApp(App).use(i18n).use(store).use(router).use(Notifications).use(VueClickAway)
+app.config.globalProperties.axios=axios;
+
+
+app.mount('#app');
+
