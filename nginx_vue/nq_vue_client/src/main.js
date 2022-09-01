@@ -45,7 +45,7 @@ axios.interceptors.response.use(
       }
     });
 
-axios.defaults.baseURL = "http://localhost:8080";
+axios.defaults.baseURL = "http://api.sabertests.com";
 
 
 const app = createApp(App).use(i18n).use(store).use(router).use(Notifications).use(VueClickAway)
