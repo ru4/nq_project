@@ -683,9 +683,9 @@ export default {
 
         async submitForm() {
 
-            this.form.report_client.dob = utilis.removeTime(this.form.report_client.dob);
-            this.form.report_client.date_of_issue = utilis.removeTime(this.form.report_client.date_of_issue);
-            this.form.report_date = utilis.removeTime(this.form.report_date);
+            if(this.form.report_client?.dob)this.form.report_client.dob = utilis.removeTime(this.form.report_client.dob);
+            if(this.form.report_client?.date_of_issue)this.form.report_client.date_of_issue = utilis.removeTime(this.form.report_client.date_of_issue);
+            if(this.form.report_date)this.form.report_date = utilis.removeTime(this.form.report_date);
 
 
             await this.post_method(this.url, this.form).then(() => {
