@@ -494,7 +494,7 @@ export default {
 				client:{},
 				doctor:{},
 				created:'',
-				status:'',	
+				status:1,
 			},
             choices: {
 				nationality:'',
