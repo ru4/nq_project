@@ -3,11 +3,11 @@ FROM node:10-alpine as builder
 WORKDIR /vue-ui
 
 # Copy the package.json and install dependencies
-COPY ../nq_vue_client/package*.json ./
+COPY nq_vue_client/package*.json ./
 RUN npm install
 
 # Copy rest of the files
-COPY ../nq_vue_client/ .
+COPY nq_vue_client/ .
 
 # Build the project
 RUN npm run build

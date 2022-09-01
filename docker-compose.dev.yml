@@ -22,7 +22,7 @@ services:
       - nq_net
 
   nginx:
-    build: ./nginx
+    build: ./nginx_vue
     image: nq_nginx
     container_name: nq_nginx
     volumes:
