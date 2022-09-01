@@ -30,6 +30,7 @@ services:
       - media_volume:/home/nq/web/media
     ports:
       - 80:80
+      - 8080:8080
       - "443:443/udp"
       - "443:443/tcp"
     depends_on:

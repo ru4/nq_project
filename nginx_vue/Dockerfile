@@ -1,4 +1,4 @@
-FROM node:10-alpine as builder
+FROM node:18-alpine3.15 as builder
 
 WORKDIR /vue-ui
 
