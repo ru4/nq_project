@@ -1,5 +1,6 @@
 <template>
 <body class="A4">
+        <div v-if="!issue.status" class="noprint" style="position: fixed; top:0; left: 0; background-color: yellow; width: 100%; height: 50px; z-index: 9999; text-align: center; font-size: xx-large">تنبيه: هذا التقرير ملغي</div>
 		<!-- "padding-**mm" is optional: you can set 10, 15, 20 or 25 -->
 		<section class="sheet padding-10mm">
 			<article style="padding-top: 35mm;">
