@@ -17,7 +17,7 @@
                         <!-- Page title actions -->
                         <div class="col-auto ms-auto d-print-none">
                             <div class="btn-list">
-                                <router-link to="/client/add/" class="btn btn-primary d-none d-sm-inline-block">
+                                <router-link to="/client/add/" class="btn btn-primary d-sm-inline-block">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                                         viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
                                         stroke-linecap="round" stroke-linejoin="round">
@@ -83,7 +83,7 @@
                                                 2
                                             </td>
                                             <td class="text-end">
-                                                <button class="btn d-none d-sm-inline-block"
+                                                <button class="btn d-sm-inline-block"
                                                     @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
                                                     <span class="mx-1">عرض</span>
                                                     <svg xmlns="http://www.w3.org/2000/svg"
@@ -99,7 +99,7 @@
                                                 </button>
                                                 <button
                                                     @click="$router.push({ name: 'edit_client', params: { id: client.id } })"
-                                                    class="btn d-none d-sm-inline-block">
+                                                    class="btn d-sm-inline-block">
                                                     <span class="mx-1">تعديل</span>
                                                     <svg xmlns="http://www.w3.org/2000/svg"
                                                         class="icon icon-tabler icon-tabler-edit" width="24" height="24"

@@ -17,7 +17,7 @@
                         <!-- Page title actions -->
                         <div class="col-auto ms-auto d-print-none">
                             <div class="btn-list">
-                                <router-link to="/report/add/" class="btn btn-primary d-none d-sm-inline-block">
+                                <router-link to="/report/add/" class="btn btn-primary d-sm-inline-block">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                                         viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
                                         stroke-linecap="round" stroke-linejoin="round">
@@ -39,7 +39,7 @@
                         <div class="card">
                             <SearchBar :dataUrl=dataUrl />
                             <!-- search -->
-                            <div v-if="reports.length" class="table-responsive overflow-visible">
+                            <div v-if="reports.length" class="table-responsive">
                                 <table
                                     class="table card-table table-vcenter text-nowrap datatable table-striped table-hover">
                                     <thead>
@@ -134,7 +134,7 @@
                                             <td class="text-end">
                                                 <button
                                                     @click="$router.push({ name: 'edit_report', params: { id: report.report_uid } })"
-                                                    class="btn d-none d-sm-inline-block">
+                                                    class="btn d-sm-inline-block">
                                                     <span class="mx-1">تعديل</span>
                                                     <svg xmlns="http://www.w3.org/2000/svg"
                                                         class="icon icon-tabler icon-tabler-edit" width="24" height="24"

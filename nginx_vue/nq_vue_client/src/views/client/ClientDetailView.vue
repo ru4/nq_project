@@ -131,7 +131,7 @@
                                     <div class="row">
 
                                         <div class="col-12">
-                                            <div class="table-responsive overflow-visible">
+                                            <div class="table-responsive">
                                                 <table
                                                     class="table table-responsive card-table table-vcenter text-nowrap table-hover">
                                                     <thead>
@@ -225,7 +225,7 @@
                                                             <td class="text-end">
                                                                 <button
                                                                     @click="$router.push({ name: 'edit_report', params: { id: report.report_uid } })"
-                                                                    class="btn d-none d-sm-inline-block">
+                                                                    class="btn d-sm-inline-block">
                                                                     <span class="mx-1">تعديل</span>
                                                                     <svg xmlns="http://www.w3.org/2000/svg"
                                                                         class="icon icon-tabler icon-tabler-edit"
