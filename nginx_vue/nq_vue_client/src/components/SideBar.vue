@@ -27,7 +27,7 @@
                         <div class="dropdown-menu" :class="{'show': isUserDropActive}">
                             <div class="dropdown-menu-columns">
                                 <div class="dropdown-menu-column">
-                                    <button @click="$router.push('/login/')" class="dropdown-item">
+                                    <button @click="logout()" class="dropdown-item">
                                         <span class="nav-link-icon d-md-none d-lg-inline-block">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                 class="icon icon-tabler icon-tabler-logout" width="24" height="24"
