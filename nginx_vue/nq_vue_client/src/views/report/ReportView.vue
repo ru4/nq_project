@@ -11,7 +11,7 @@
                             <div class="page-pretitle">
                             </div>
                             <h2 class="page-title">
-                                قائمة العملاء
+                                قائمة الفحوصات
                             </h2>
                         </div>
                         <!-- Page title actions -->
