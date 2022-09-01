@@ -1,7 +1,25 @@
-FROM ranadeeppolavarapu/nginx-http3
+FROM node:10-alpine as builder
+
+WORKDIR /vue-ui
+
+# Copy the package.json and install dependencies
+COPY ../nq_vue_client/package*.json ./
+RUN npm install
+
+# Copy rest of the files
+COPY ../nq_vue_client/ .
+
+# Build the project
+RUN npm run build
+
+FROM ranadeeppolavarapu/nginx-http3 as production-build
 
 
 COPY nginx.conf /etc/nginx/
 COPY proxy.conf /etc/nginx/
 
 COPY ./conf.d/ /etc/nginx/conf.d/
+
+RUN rm -rf /usr/share/nginx/html/*
+
+COPY --from=builder /vue-ui/dist /usr/share/nginx/html
