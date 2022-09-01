@@ -400,7 +400,7 @@
 }
 
 .A4 {
-    display: flex;
+    /* display: flex; */
     justify-content: center;
     font-family: 'Traditional Arabic';
     font-weight: bold;
