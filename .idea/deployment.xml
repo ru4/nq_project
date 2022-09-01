@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="PublishConfigData" serverName="saber" remoteFilesAllowedToDisappearOnAutoupload="false" />
+  <component name="PublishConfigData" serverName="saber" uploadOnCheckin="83218ae7-61c6-4571-9e1f-dc81c7723820" remoteFilesAllowedToDisappearOnAutoupload="false">
+    <serverData>
+      <paths name="saber">
+        <serverdata>
+          <mappings>
+            <mapping deploy="/" local="$PROJECT_DIR$" web="/" />
+          </mappings>
+        </serverdata>
+      </paths>
+    </serverData>
+    <option name="myUploadOnCheckinName" value="saber" />
+  </component>
 </project>
