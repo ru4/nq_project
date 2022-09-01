@@ -44,7 +44,7 @@
 												</div>
 												<div class="col-4 mb-3">
 													<label class="form-label">تاريخ الميلاد</label>
-                                                    <input class="form-control"  :class="form_errors.dob ? 'is-invalid' : ''" v-model="form.dob" placeholder="تاريخ الميلاد" />
+                                                    <Datepicker class="form-control"  :class="form_errors.dob ? 'is-invalid' : ''" v-model="form.dob" placeholder="تاريخ الميلاد" />
                                                     <div class="invalid-feedback">{{ form_errors.dob }}</div>
 												</div>
 												<div class="col-4 mb-3">
@@ -98,8 +98,9 @@
 												</div>
 												<div class="col-6 col-lg-4 mb-3">
 													<label class="form-label">تاريخ الإصدار</label>
-                                                    <input class="form-control" :class="form_errors.date_of_issue ? 'is-invalid' : ''" v-model="form.date_of_issue"  />
-                                                    <div class="invalid-feedback">{{ form_errors.date_of_issue}}</div>												</div>
+                                                    <Datepicker class="form-control" :class="form_errors.date_of_issue ? 'is-invalid' : ''" v-model="form.date_of_issue"  />
+                                                    <div class="invalid-feedback">{{ form_errors.date_of_issue}}</div>												
+                                                </div>
 											</div>
 										</fieldset>
 										
@@ -129,22 +130,33 @@
 </template>
 
 <script>
+
+import Datepicker from '@vuepic/vue-datepicker';
+import '@vuepic/vue-datepicker/dist/main.css'
+
+
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
+
+import * as utilis from '@/script.js';
+
 
 export default {
     components: {
     FooterBar,
-    SideBar
+    SideBar,
+    Datepicker
+    
 },
   data() {
     return {
+        
         form:{
             id:'',
             name: '',
-            dob: '',
+            dob :new Date(),
             passport_no: '',
-            date_of_issue: '',
+            date_of_issue: new Date(),
             place_of_issue: '',
             nationality: '',
             marital_status: '',
@@ -163,6 +175,9 @@ export default {
     methods: {
 
         async submitForm(){
+            this.form.dob = utilis.removeTime(this.form.dob);
+            this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
+            console.log(this.form.dob);
             let post_method = this.axios.post;
             let url = `/api/client/`
             if(this.form.id)

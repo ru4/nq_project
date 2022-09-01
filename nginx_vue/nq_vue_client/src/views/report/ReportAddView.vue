@@ -49,7 +49,7 @@
                                                     </div>
                                                     <div class="col-4 mb-3">
                                                         <label class="form-label">تاريخ الميلاد</label>
-                                                        <input class="form-control"
+                                                        <Datepicker class="form-control"
                                                             :class="form_errors.report_client?.dob ? 'is-invalid' : ''"
                                                             v-model="form.report_client.dob"
                                                             placeholder="تاريخ الميلاد" />
@@ -143,7 +143,7 @@
                                                     </div>
                                                     <div class="col-6 col-lg-4 mb-3">
                                                         <label class="form-label">تاريخ الإصدار</label>
-                                                        <input class="form-control"
+                                                        <Datepicker class="form-control"
                                                             :class="form_errors.report_client?.date_of_issue ? 'is-invalid' : ''"
                                                             v-model="form.report_client.date_of_issue" />
                                                         <div class="invalid-feedback">{{
@@ -331,7 +331,7 @@
                                             <fieldset class="fieldset col-12">
                                                 <div class="col-12 col-lg12 mb-4">
                                                         <label class="form-label">تاريخ الفحص</label>
-                                                        <input class="form-control"
+                                                        <Datepicker class="form-control"
                                                             :class="form_errors.report_date ? 'is-invalid' : ''"
                                                             v-model="form.report_date" />
                                                         <div class="invalid-feedback">{{ form_errors.report_date }}</div>
@@ -593,22 +593,30 @@
 </template>
 
 <script>
+import Datepicker from '@vuepic/vue-datepicker';
+import '@vuepic/vue-datepicker/dist/main.css'
+
+
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
+
+import * as utilis from '@/script.js';
+
 
 export default {
     components: {
         FooterBar,
-        SideBar
+        SideBar,
+        Datepicker
     },
     data() {
         return {
             form: {
                 report_client: {
                     name: '',
-                    dob: '',
+                    dob: new Date(),
                     passport_no: '',
-                    date_of_issue: '',
+                    date_of_issue: new Date(),
                     place_of_issue: '',
                     nationality: '',
                     marital_status: '',
@@ -617,7 +625,7 @@ export default {
                 id: '',
                 report_uid: '',
                 report_doctor: '',
-                report_date: '',
+                report_date: new Date(),
                 blood_pressure: '',
                
                 b_sugar: '',
@@ -675,6 +683,9 @@ export default {
 
         async submitForm() {
 
+            this.form.report_client.dob = utilis.removeTime(this.form.report_client.dob);
+            this.form.report_client.date_of_issue = utilis.removeTime(this.form.report_client.date_of_issue);
+            this.form.report_date = utilis.removeTime(this.form.report_date);
 
 
             await this.post_method(this.url, this.form).then(() => {
