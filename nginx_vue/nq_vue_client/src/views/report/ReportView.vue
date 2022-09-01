@@ -215,6 +215,17 @@ export default {
 
 
         },
+        async creat_new_issue(report) {
+            await this.axios.post('/api/report-issue/', { 'report': report.id }).then((issue_response) => {
+                //Perform Success Action
+                report.reports_issues.forEach(function (issue) {
+                    issue.status = 0;
+                });
+
+                report.reports_issues.unshift(issue_response.data);
+
+            });
+        },
 
     },
     async created() {
