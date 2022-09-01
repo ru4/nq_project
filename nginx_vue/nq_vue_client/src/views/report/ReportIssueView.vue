@@ -65,11 +65,11 @@
 					<tr>
 						<td style="width: 50%">التاريخ المرضي لأي أمراض سابقة مثل: 1.الحساسية والربو 
 						<template v-if="issue.history_of_respiratory_diseases">&#x2611;</template>
-						<template v-else>&#x2610;</template>
+						<template v-else>&#9634;</template>
 						</td>
 						<td style="width: 50%">2. الأمراض النفسية والعصبية كالصرع والاكتئاب وغيرها 
 						<template v-if="issue.mental_illnesses">&#x2611;</template>
-						<template v-else>&#x2610;</template>						
+						<template v-else>&#9634;</template>						
 						</td>
 					</tr>
 				</table>
@@ -175,12 +175,12 @@
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Positive 
 								<template v-if="issue.report_data.hiv">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 							</td>
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Negative
 								<template v-if="!issue.report_data.hiv">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 							</td>
 							<td colspan="1" class="left-text br-0 dir-ltr english-font">
 								H.I.V
@@ -202,12 +202,12 @@
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Positive 
 								<template v-if="issue.report_data.hiv">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 							</td>
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Negative
 								<template v-if="!issue.report_data.hiv">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 							</td>
 							<td colspan="1" class="left-text br-0 dir-ltr english-font">
 								H.B.S.Ag
@@ -229,12 +229,12 @@
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Positive 
 								<template v-if="issue.report_data.hiv">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 							</td>
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Negative
 								<template v-if="!issue.report_data.hiv">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 							</td>
 							<td colspan="1" class="left-text br-0 dir-ltr english-font">
 								H.C.V.
@@ -256,12 +256,12 @@
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Positive 
 								<template v-if="issue.report_data.hiv">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 							</td>
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Negative
 								<template v-if="!issue.report_data.hiv">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 							</td>
 							<td colspan="1" class="left-text br-0 dir-ltr english-font">
 								V.D.R.L.
@@ -283,12 +283,12 @@
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Positive 
 								<template v-if="issue.report_data.hiv">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 							</td>
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Negative
 								<template v-if="!issue.report_data.hiv">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 							</td>
 							<td colspan="1" class="left-text br-0 dir-ltr english-font">
 								M.P.S
@@ -357,7 +357,7 @@
 						<td class="subtitle right-text" style="width: 10%">لائـــــــق</td>
 						<td style="width: 10%;">
 								<template v-if="!issue.report_data.result">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 						</td>
 						<td style=""></td>
 						<td style=""></td>
@@ -368,7 +368,7 @@
 						<td class="subtitle right-text" style="">غير لائق</td>
 						<td style="width: 10%;">
 								<template v-if="issue.report_data.result">&#x2611;</template>
-								<template v-else>&#x2610;</template>
+								<template v-else>&#9634;</template>
 						</td>
 						<td style=""></td>
 						<td style=""></td>
