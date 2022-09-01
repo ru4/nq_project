@@ -405,6 +405,12 @@
     font-family: 'Traditional Arabic';
     font-weight: bold;
     font-size: 10pt;
+
+}
+
+.sheet {
+   
+    margin: 0 auto;
 }
 
 hr {
