@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SshConfigs">
+    <configs>
+      <sshConfig host="152.70.61.167" id="dc9c3406-034a-4d76-8100-62dcbac7bf79" keyPath="/Volumes/OtherData/ssh_key/saber/ssh-key-2022-08-31-2.key" port="22" nameFormat="DESCRIPTIVE" username="ubuntu" useOpenSSHConfig="true" />
+    </configs>
+  </component>
+</project>
