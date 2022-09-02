@@ -166,6 +166,7 @@
             <!-- footer -->
         </div>
     </div>
+
 </template>
 
 <script>
@@ -174,6 +175,8 @@ import SearchBar from '@/components/SearchBar.vue';
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import DropDown from '@/components/DropDown.vue';
+
+
 
 export default {
     components: {
@@ -216,7 +219,8 @@ export default {
 
         },
         async creat_new_issue(report) {
-            await this.axios.post('/api/report-issue/', { 'report': report.id }).then((issue_response) => {
+            if (confirm("إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة.") != true) return false;
+             await this.axios.post('/api/report-issue/', { 'report': report.id }).then((issue_response) => {
                 //Perform Success Action
                 report.reports_issues.forEach(function (issue) {
                     issue.status = 0;
