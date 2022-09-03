@@ -131,7 +131,7 @@
                                     <div class="row">
 
                                         <div class="col-12">
-                                            <div class="table-responsive">
+                                            <div class="table-responsive overflow-visible">
                                                 <table
                                                     class="table table-responsive card-table table-vcenter text-nowrap table-hover">
                                                     <thead>
@@ -153,8 +153,8 @@
                                                                 <!-- dropdown -->
                                                                 <DropDown :count=report.reports_issues?.length>
                                                                     <h6 class="dropdown-header">قائمة التقارير</h6>
-                                                                    <a v-for="issue in report.reports_issues" 
-                                                                    @click="$router.push({ name: 'report_issue_with_pin', params: {pin: issue.random_pin, issue_uid: issue.issue_uid } })"
+                                                                    <a v-for="issue in report.reports_issues"
+                                                                        @click="$router.push({ name: 'report_issue_with_pin', params: { pin: issue.random_pin, issue_uid: issue.issue_uid } })"
                                                                         href="#" :key="issue.id" class="dropdown-item">
                                                                         <svg v-if="issue.status == 1"
                                                                             xmlns="http://www.w3.org/2000/svg"
@@ -223,10 +223,8 @@
                                                                 </DropDown>
                                                             </td>
                                                             <td class="text-end">
-                                                                <button
-                                                                    @click="$router.push({ name: 'edit_report', params: { id: report.report_uid } })"
-                                                                    class="btn d-sm-inline-block">
-                                                                    <span class="mx-1">تعديل</span>
+                                                                <button class="btn btn-icon"
+                                                                    @click="$router.push({ name: 'edit_report', params: { id: report.report_uid } })">
                                                                     <svg xmlns="http://www.w3.org/2000/svg"
                                                                         class="icon icon-tabler icon-tabler-edit"
                                                                         width="24" height="24" viewBox="0 0 24 24"
@@ -314,6 +312,7 @@ export default {
         },
 
         async creat_new_issue(report) {
+            if (confirm("إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة.") != true) return false;
             await this.axios.post('/api/report-issue/', { 'report': report.id }).then((issue_response) => {
                 //Perform Success Action
                 report.reports_issues.forEach(function (issue) {
