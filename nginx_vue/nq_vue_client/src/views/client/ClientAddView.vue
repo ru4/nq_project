@@ -42,12 +42,12 @@
                                                     <input class="form-control" :class="form_errors.name ? 'is-invalid' : ''" v-model="form.name" placeholder="الأسم" />
                                                     <div class="invalid-feedback">{{ form_errors.name }}</div>
 												</div>
-												<div class="col-4 mb-3">
+												<div class="col-12 mb-3">
 													<label class="form-label">تاريخ الميلاد</label>
                                                     <Datepicker class="form-control"  :class="form_errors.dob ? 'is-invalid' : ''" v-model="form.dob" placeholder="تاريخ الميلاد" />
                                                     <div class="invalid-feedback">{{ form_errors.dob }}</div>
 												</div>
-												<div class="col-4 mb-3">
+												<div class="col-6 mb-3">
 													<label class="form-label">الحالة الاجتماعية</label>
                                                     <select class="form-control"  :class="form_errors.marital_status ? 'is-invalid' : ''" v-model="form.marital_status" placeholder="الحالةالإجتماعية ..">
                                                     <option value="" disabled hidden>الحالة الإجتماعية ..</option>
@@ -55,7 +55,7 @@
                                                     </select>                                                    
                                                     <div  class="invalid-feedback">{{ form_errors.marital_status }}</div>
 												</div>
-												<div class="col-4 mb-3">
+												<div class="col-6 mb-3">
 													<label class="form-label">الجنسية</label>
                                                     <select class="form-control" :class="form_errors.nationality ? 'is-invalid' : ''" v-model="form.nationality">
 													<option value="" disabled hidden>الجنسية ..</option>
@@ -84,11 +84,11 @@
 										<label class="form-label">جواز العميل</label>
 										<fieldset class="form-fieldset col-12 mb-4">
 											<div class="row">
-												<div class="col-12 col-lg-4 mb-3">
+												<div class="col-12 col-lg-6 mb-3">
 													<label class="form-label">رقم الجواز</label>
                                                     <input class="form-control"  :class="form_errors.passport_no ? 'is-invalid' : ''" v-model="form.passport_no" placeholder="رقم الجواز" />
                                                     <div class="invalid-feedback">{{ form_errors.passport_no}}</div>												</div>
-												<div class="col-6 col-lg-4 mb-3">
+                                                <div class="col-12 col-lg-6 mb-3">
 													<label class="form-label">مكان الإصدار</label>
                                                     <select class="form-control"  :class="form_errors.place_of_issue ? 'is-invalid' : ''" v-model="form.place_of_issue">
 													<option value="" disabled hidden>مكان الإصدار ..</option>
@@ -96,7 +96,7 @@
                                                     </select>
                                                     <div class="invalid-feedback">{{ form_errors.place_of_issue }}</div>
 												</div>
-												<div class="col-6 col-lg-4 mb-3">
+												<div class="col-12 mb-3">
 													<label class="form-label">تاريخ الإصدار</label>
                                                     <Datepicker class="form-control" :class="form_errors.date_of_issue ? 'is-invalid' : ''" v-model="form.date_of_issue"  />
                                                     <div class="invalid-feedback">{{ form_errors.date_of_issue}}</div>												

@@ -47,7 +47,7 @@
                                                         <div class="invalid-feedback">{{ form_errors.report_client?.name
                                                         }}</div>
                                                     </div>
-                                                    <div class="col-4 mb-3">
+                                                    <div class="col-12 mb-3">
                                                         <label class="form-label">تاريخ الميلاد</label>
                                                         <Datepicker class="form-control"
                                                             :class="form_errors.report_client?.dob ? 'is-invalid' : ''"
@@ -56,7 +56,7 @@
                                                         <div class="invalid-feedback">{{ form_errors.report_client?.dob
                                                         }}</div>
                                                     </div>
-                                                    <div class="col-4 mb-3">
+                                                    <div class="col-6 mb-3">
                                                         <label class="form-label">الحالة الاجتماعية</label>
                                                         <select class="form-control"
                                                             :class="form_errors.report_client?.marital_status ? 'is-invalid' : ''"
@@ -73,7 +73,7 @@
                                                                 form_errors.report_client?.marital_status
                                                         }}</div>
                                                     </div>
-                                                    <div class="col-4 mb-3">
+                                                    <div class="col-6 mb-3">
                                                         <label class="form-label">الجنسية</label>
                                                         <select class="form-control"
                                                             :class="form_errors.report_client?.nationality ? 'is-invalid' : ''"
@@ -115,7 +115,7 @@
                                             <label class="form-label">جواز العميل</label>
                                             <fieldset class="form-fieldset col-12 mb-4">
                                                 <div class="row">
-                                                    <div class="col-12 col-lg-4 mb-3">
+                                                    <div class="col-12 col-lg-6 mb-3">
                                                         <label class="form-label">رقم الجواز</label>
                                                         <input class="form-control"
                                                             :class="form_errors.report_client?.passport_no ? 'is-invalid' : ''"
@@ -126,7 +126,7 @@
                                                         }}
                                                         </div>
                                                     </div>
-                                                    <div class="col-6 col-lg-4 mb-3">
+                                                    <div class="col-12 col-lg-6 mb-3">
                                                         <label class="form-label">مكان الإصدار</label>
                                                         <select class="form-control"
                                                             :class="form_errors.report_client?.place_of_issue ? 'is-invalid' : ''"
@@ -141,7 +141,7 @@
                                                                 form_errors.report_client?.place_of_issue
                                                         }}</div>
                                                     </div>
-                                                    <div class="col-6 col-lg-4 mb-3">
+                                                    <div class="col-12 mb-3">
                                                         <label class="form-label">تاريخ الإصدار</label>
                                                         <Datepicker class="form-control"
                                                             :class="form_errors.report_client?.date_of_issue ? 'is-invalid' : ''"
