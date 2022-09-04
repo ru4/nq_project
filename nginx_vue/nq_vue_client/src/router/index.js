@@ -10,6 +10,7 @@ import ReportIssueView from '@/views/report/ReportIssueView.vue';
 import ReportIssueAuthView from '@/views/report/ReportIssueAuthView.vue';
 import ReportAddView from '@/views/report/ReportAddView.vue';
 import LoginView from '@/views/LoginView.vue';
+import PageNotFound from '@/views/PageNotFound.vue';
 import store from '@/store';
 
 const routes = [
@@ -137,6 +138,7 @@ const routes = [
       requiresAuth: true,
     }
   },
+  { path: '/:pathMatch(.*)*', component: PageNotFound },
 ]
 
 const router = createRouter({
