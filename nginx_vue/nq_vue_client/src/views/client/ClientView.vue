@@ -161,11 +161,7 @@ export default {
     },
 
     methods: {
-        searchForm() {
-            if (this.searchTerm) {
-                this.getData(`${this.dataUrl}?search=${this.searchTerm}`)
-            }
-        },
+
         loadNext() {
             this.getData(this.nextUrl)
         },
