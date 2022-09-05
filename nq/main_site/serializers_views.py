@@ -78,7 +78,7 @@ class ClientViewSet(ModelViewSet):
     queryset = Client.objects.all()
     serializer_class = ClientSerializer
     filter_backends = [filters.SearchFilter]
-    search_fields = ['name', '=passport_no']
+    search_fields = ['name', 'normalized_name', '=passport_no']
 
     #
     # def get_permissions(self):

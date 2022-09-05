@@ -48,10 +48,11 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     reports_count = serializers.SerializerMethodField(read_only=True)
     reports_issues_count = serializers.SerializerMethodField(read_only=True)
     last_report_date = serializers.SerializerMethodField(read_only=True)
+    normalized_name = serializers.CharField(read_only=True)
 
     class Meta:
         model = Client
-        fields = ['id', 'name', 'mobile', 'passport_no', 'dob', 'date_of_issue', 'place_of_issue',
+        fields = ['id', 'name', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue', 'place_of_issue',
                   'nationality', 'marital_status', 'occupation', 'reports', 'created_by', 'status',
                   'reports_count', 'reports_issues_count', 'last_report_date']
         extra_kwargs = {

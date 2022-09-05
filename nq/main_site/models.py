@@ -13,6 +13,8 @@ from random import randint, randrange
 # Create your models here.
 from rest_framework.authtoken.models import Token
 
+from main_site import utilis
+
 marital_status_CHOICES = (
     (0, _('single')),
     (1, _('married')),
@@ -88,6 +90,7 @@ class Client(models.Model):
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
 
     name = models.CharField(max_length=500)
+    normalized_name = models.CharField(max_length=500,null=True, blank=True,)
     dob = models.DateField()
     passport_no = models.CharField(max_length=20, unique=True, db_index=True)
     date_of_issue = models.DateField()
@@ -104,6 +107,11 @@ class Client(models.Model):
 
     class Meta:
         ordering = ['-id']
+
+    def save(self, *args, **kwargs):
+        self.name = utilis.de_noise(self.name)
+        self.normalized_name = utilis.normalize_arabic(self.name)
+        super().save()
 
     def __str__(self):
         return "%s" % self.name
