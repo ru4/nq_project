@@ -40,12 +40,12 @@
 												<div class="col-12 mb-3">
 													<label class="form-label">الاسم</label>
                                                     <input class="form-control" :class="form_errors.name ? 'is-invalid' : ''" v-model="form.name" placeholder="الأسم" />
-                                                    <div class="invalid-feedback">{{ form_errors.name }}</div>
+                                                    <div class="invalid-feedback">{{ form_errors.name?.[0] }}</div>
 												</div>
 												<div class="col-12 mb-3">
 													<label class="form-label">مركز الطبيب </label>
                                                     <input class="form-control"  :class="form_errors.title ? 'is-invalid' : ''" v-model="form.title" placeholder=" مركز الطبيب" />
-                                                    <div class="invalid-feedback">{{ form_errors.title }}</div>
+                                                    <div class="invalid-feedback">{{ form_errors.title?.[0] }}</div>
 												</div>
 												
 												

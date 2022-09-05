@@ -150,7 +150,7 @@ class TestsIssueReportViewSet(ModelViewSet):
             if issue:
                 return [permissions.AllowAny()]
             else:
-                raise ValidationError({"detail": _("wrong pin code or ID!")})
+                raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})
 
         return [permissions.IsAuthenticated()]
 

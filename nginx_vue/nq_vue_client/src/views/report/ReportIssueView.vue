@@ -20,7 +20,7 @@
 										<p style="font-size: 10pt; margin: 0" class="nowrap dir-ltr text-bold">
 										SABERTESTS.COM
 										<br />
-										ID: {{ issue_uid }}
+										ID: {{ get_issue_uid(issue_uid) }}
 										</p>
 									</td>
 								</tr>
@@ -559,6 +559,10 @@ export default {
     },
     methods:
     {
+		get_issue_uid(val)
+		{
+			return  val.match(/.{1,4}/g).join('-');   
+		},
         async getData() {
 
             const response = await this.axios.get(`/api/report-issue/${this.issue_uid}/?pin=${this.pin}`);

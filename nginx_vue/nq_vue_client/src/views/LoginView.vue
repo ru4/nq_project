@@ -12,14 +12,14 @@
             <label class="form-label">اسم المستخدم</label>
             <input type="text" class="form-control mb-2" :class="form_errors.username ? 'is-invalid' : ''"
               placeholder="أدخل اسم المستخدم" v-model="username" />
-            <div v-if="form_errors" class="invalid-feedback">{{ form_errors.username }}</div>
+            <div v-if="form_errors" class="invalid-feedback">{{ form_errors.username?.[0] }}</div>
 
           </div>
           <div class="mb-2">
             <label class="form-label">كلمة المرور</label>
             <input type="password" class="form-control mb-2"  :class="form_errors.password ? 'is-invalid' : ''" 
             placeholder="أدخل كلمة المرور" autocomplete="off" v-model="password" />
-            <div v-if="form_errors" class="invalid-feedback">{{ form_errors.password }}</div>
+            <div v-if="form_errors" class="invalid-feedback">{{ form_errors.password?.[0] }}</div>
           </div>
           <div class="form-footer">
             <button type="submit" class="btn btn-primary w-100">دخول</button>

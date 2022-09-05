@@ -38,7 +38,7 @@ axios.interceptors.response.use(
         store.dispatch('http_error', { error});
         notify({
 
-            text: error.message,
+            text: "حدث خطأ ما!",
             type: 'error',
         
           });

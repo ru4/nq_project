@@ -259,7 +259,7 @@ class Report(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.report_uid:
-            self.report_uid = random.getrandbits(46)
+            self.report_uid = randint(10000000000000, 99999999999999)
             # to insure no dublicate report id
             if Report.objects.filter(report_uid=self.report_uid).exists():
                 return self.save()
@@ -293,7 +293,7 @@ class TestsIssueReport(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.issue_uid:
-            self.issue_uid = random.getrandbits(46)
+            self.issue_uid = randint(10000000000000, 99999999999999)
             # to insure no dublicate report id
             if TestsIssueReport.objects.filter(issue_uid=self.issue_uid).exists():
                 return self.save()

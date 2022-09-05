@@ -8,11 +8,11 @@
                 <div class="card-body">
                     <h2 class="card-title text-center mb-4">معاينة تقرير طبي</h2>
                     <div class="mb-3"><label class="form-label">ID</label>
-                        <input :class="form_errors.detail ? 'is-invalid' : ''" v-model="form.issue_uid" type="text"
+                        <input :class="form_errors.detail ? 'is-invalid' : ''" v-model="form.issue_uid" type="number"
                             class="form-control mb-2" placeholder="أدخل معرّف التقرير المكون من 14 أرقام">
                     </div>
                     <div class="mb-2"><label class="form-label">PIN</label>
-                        <input :class="form_errors.detail ? 'is-invalid' : ''" v-model="form.pin" type="password"
+                        <input type="number" :class="form_errors.detail ? 'is-invalid' : ''" v-model="form.pin" 
                             class="form-control mb-2" placeholder="أدخل رمز الأمان المكون من 5 أرقام"
                             autocomplete="off">
                         <div class="invalid-feedback">{{ form_errors.detail }}</div>
@@ -23,6 +23,22 @@
         </div>
     </div>
 </template>
+
+
+<style>
+    /* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+-webkit-appearance: none;
+margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+-moz-appearance: textfield;
+}
+
+</style>
 
 <script>
 
@@ -48,7 +64,7 @@ export default {
     methods:
     {
         async submitForm() {
-            // if (!this.form.issue_uid || !this.form.pin) this.form_errors.detail = "pin/ID لايمكن ان يكون فارغا";
+            if (!this.form.issue_uid || !this.form.pin) {this.form_errors.detail = "الكود ورمز التحقق لايمكن ان يكونا فارغين!"; return;}
 
           
                 await this.axios.get(`/api/report-issue/${this.form.issue_uid || 0}/?pin=${this.form.pin}`).then(() => {
