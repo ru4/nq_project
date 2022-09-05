@@ -76,11 +76,11 @@
                                                 {{ client.passport_no }}
                                             </td>
                                             <td class="text-center">
-                                                1
+                                               {{ client.reports_count }}
                                             </td>
-                                            <td class="text-center">15-8-2022</td>
+                                            <td class="text-center">{{ client.last_report_date }}</td>
                                             <td class="text-center">
-                                                2
+                                                {{ client.reports_issues_count }}
                                             </td>
                                             <td class="text-end">
                                                 <button class="btn d-sm-inline-block"

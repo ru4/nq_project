@@ -45,14 +45,31 @@ class UserSerializer(serializers.ModelSerializer):
 
 class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     reports = serializers.StringRelatedField(many=True, read_only=True)
+    reports_count = serializers.SerializerMethodField(read_only=True)
+    reports_issues_count = serializers.SerializerMethodField(read_only=True)
+    last_report_date = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Client
         fields = ['id', 'name', 'mobile', 'passport_no', 'dob', 'date_of_issue', 'place_of_issue',
-                  'nationality', 'marital_status', 'occupation', 'reports', 'created_by', 'status']
+                  'nationality', 'marital_status', 'occupation', 'reports', 'created_by', 'status',
+                  'reports_count', 'reports_issues_count', 'last_report_date']
         extra_kwargs = {
             'passport_no': {'validators': []},
         }
+
+
+    def get_last_report_date(self, obj):
+        try:
+            return obj.reports.all()[0].report_date
+        except:
+            return "N.A."
+
+    def get_reports_count(self, obj):
+        return obj.reports.count()
+
+    def get_reports_issues_count(self, obj):
+        return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
 
     def create(self, validated_data):
         try:
