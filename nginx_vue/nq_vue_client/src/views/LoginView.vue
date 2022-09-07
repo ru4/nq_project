@@ -58,8 +58,8 @@ export default {
             }
         else
         {
-        const token = response.data.token;
-        const user = response.data.user;
+        const token = response?.data?.token;
+        const user = response?.data?.user;
 
         this.$store.dispatch('login', { token , user});
         this.$router.push('/');
