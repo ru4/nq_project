@@ -202,9 +202,9 @@ export default {
             const test_response = await this.axios.get('/api/report/');
             const report_response = await this.axios.get('/api/report-issue/');
             // set the data returned as tasks
-            this.client_count = client_response.data.count
-            this.test_count = test_response.data.count
-            this.report_count = report_response.data.count
+            this.client_count = client_response?.data.count
+            this.test_count = test_response?.data.count
+            this.report_count = report_response?.data.count
            
 
         },
