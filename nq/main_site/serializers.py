@@ -1,6 +1,7 @@
 import json
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ObjectDoesNotExist, MultipleObjectsReturned
+from django.db import transaction
 from django_countries.serializers import CountryFieldMixin
 from rest_framework import serializers
 from django.utils.translation import gettext_lazy as _
@@ -179,8 +180,10 @@ class ReportSerializer(serializers.ModelSerializer):
             Client.objects.get(passport_no=passport_no)
             return Report.objects.create(**validated_data)
         except ObjectDoesNotExist:
-            report_client = Client.objects.create(passport_no=passport_no, name=name,
-                                                  date_of_issue=date_of_issue, place_of_issue=place_of_issue,
-                                                  nationality=nationality, occupation=occupation, age=age,
-                                                  marital_status=marital_status, mobile=mobile)
-            return Report.objects.create(report_client=report_client, **validated_data)
+            with transaction.atomic():
+                report_client = Client.objects.create(passport_no=passport_no, name=name,
+                                                      date_of_issue=date_of_issue, place_of_issue=place_of_issue,
+                                                      nationality=nationality, occupation=occupation, age=age,
+                                                      marital_status=marital_status, mobile=mobile)
+                report = Report.objects.create(report_client=report_client, **validated_data)
+            return report
