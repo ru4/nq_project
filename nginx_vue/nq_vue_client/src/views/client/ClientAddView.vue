@@ -43,7 +43,7 @@
                                                     <div class="invalid-feedback">{{ form_errors.name?.[0] }}</div>
 												</div>
 												<div class="col-12 mb-3">
-													<label class="form-label">تاريخ الميلاد</label>
+													<label class="form-label">العمر</label>
                                                     <input type="number" class="form-control"  :class="form_errors.age ? 'is-invalid' : ''" v-model="form.age" placeholder="تاريخ الميلاد" />
                                                     <div class="invalid-feedback">{{ form_errors.age?.[0] }}</div>
 												</div>
@@ -154,7 +154,7 @@ export default {
             name: '',
             age :'',
             passport_no: '',
-            date_of_issue: new Date(),
+            date_of_issue: null,
             place_of_issue: '',
             nationality: '',
             marital_status: '',

@@ -48,7 +48,7 @@
                                                         }}</div>
                                                     </div>
                                                     <div class="col-12 mb-3">
-                                                        <label class="form-label">تاريخ الميلاد</label>
+                                                        <label class="form-label"> العمر</label>
                                                         <input type="number" class="form-control"
                                                             :class="form_errors?.age ? 'is-invalid' : ''"
                                                             v-model="form.age"
@@ -613,7 +613,7 @@ export default {
                 mobile:'',
                 age: '',
                 passport_no: '',
-                date_of_issue: new Date(),
+                date_of_issue: null,
                 place_of_issue: '',
                 nationality: '',
                 marital_status: '',
@@ -623,7 +623,7 @@ export default {
                 id: '',
                 report_uid: '',
                 report_doctor: '',
-                report_date: new Date(),
+                report_date: null,
                 blood_pressure: '',
                
                 b_sugar: '',

@@ -168,7 +168,7 @@ class Report(models.Model):
     report_client = models.ForeignKey(Client, related_name='reports', on_delete=models.CASCADE, db_index=True,
                                       null=True, blank=True)
 
-    report_date = models.DateField(blank=True, null=True)
+    report_date = models.DateField()
 
     status = models.SmallIntegerField(choices=status_CHOICES,
                                       default=1, null=True, blank=True, db_index=True)
