@@ -68,7 +68,7 @@
                                                 {{ report.report_uid }}
                                             </td>
                                             <td class="text-center">
-                                                {{ report.report_client.name }}
+                                                {{ report.report_client?.name }}
                                             </td>
 
                                             <td class="text-center">{{ report.report_date }}</td>

@@ -178,7 +178,11 @@ class ReportSerializer(serializers.ModelSerializer):
 
         try:
             Client.objects.get(passport_no=passport_no)
-            return Report.objects.create(**validated_data)
+            raise serializers.ValidationError({
+                "passport_no": [
+                    _("already exists!")
+                ]
+            })
         except ObjectDoesNotExist:
             with transaction.atomic():
                 report_client = Client.objects.create(passport_no=passport_no, name=name,

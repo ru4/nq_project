@@ -52,7 +52,7 @@
                                                         <input type="number" class="form-control"
                                                             :class="form_errors?.age ? 'is-invalid' : ''"
                                                             v-model="form.age"
-                                                            placeholder="تاريخ الميلاد" />
+                                                           />
                                                         <div class="invalid-feedback">{{ form_errors?.age?.[0]
                                                         }}</div>
                                                     </div>

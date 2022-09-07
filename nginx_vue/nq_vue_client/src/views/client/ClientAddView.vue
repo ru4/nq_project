@@ -44,7 +44,7 @@
 												</div>
 												<div class="col-12 mb-3">
 													<label class="form-label">العمر</label>
-                                                    <input type="number" class="form-control"  :class="form_errors.age ? 'is-invalid' : ''" v-model="form.age" placeholder="تاريخ الميلاد" />
+                                                    <input type="number" class="form-control"  :class="form_errors.age ? 'is-invalid' : ''" v-model="form.age"  />
                                                     <div class="invalid-feedback">{{ form_errors.age?.[0] }}</div>
 												</div>
 												<div class="col-6 mb-3">
