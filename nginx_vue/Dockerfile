@@ -21,6 +21,6 @@ COPY proxy.conf /etc/nginx/
 
 COPY ./conf.d/ /etc/nginx/conf.d/
 
-RUN rm -rf /usr/share/nginx/html/*
+#RUN rm -rf /usr/share/nginx/html/*
 
 COPY --from=builder /vue-ui/dist /usr/share/nginx/html
