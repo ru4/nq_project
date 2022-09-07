@@ -90,7 +90,7 @@ class Client(models.Model):
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
 
     name = models.CharField(max_length=500)
-    normalized_name = models.CharField(max_length=500,null=True, blank=True,)
+    normalized_name = models.CharField(max_length=500, null=True, blank=True, )
     # dob = models.DateField()
     age = models.SmallIntegerField(null=True, blank=True)
     passport_no = models.CharField(max_length=20, unique=True, db_index=True)
@@ -142,17 +142,17 @@ class Doctor(models.Model):
 class Report(models.Model):
     ##client details
     name = models.CharField(max_length=500)
-    normalized_name = models.CharField(max_length=500,null=True, blank=True,)
+    normalized_name = models.CharField(max_length=500, null=True, blank=True, )
     age = models.SmallIntegerField(null=True, blank=True)
-    passport_no = models.CharField(max_length=20, db_index=True,null=True, blank=True,)
+    passport_no = models.CharField(max_length=20, db_index=True)
     date_of_issue = models.DateField()
     place_of_issue = models.CharField(max_length=100, choices=place_of_issue_CHOICES, )
     nationality = CountryField(blank_label=_('select a country..'))
     marital_status = models.SmallIntegerField(choices=marital_status_CHOICES,
-                                              default=0, null=True, blank=True)
+                                              default=0, )
     occupation = models.CharField(max_length=100)
 
-    mobile = PhoneNumberField(null=False, blank=False)
+    mobile = PhoneNumberField()
 
     ##test details
 
@@ -301,7 +301,7 @@ class TestsIssueReport(models.Model):
     created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
 
-    report = models.ForeignKey(Report,  related_name='reports_issues', on_delete=models.CASCADE, db_index=True)
+    report = models.ForeignKey(Report, related_name='reports_issues', on_delete=models.CASCADE, db_index=True)
 
     status = models.SmallIntegerField(choices=status_CHOICES,
                                       default=1, null=True, blank=True, db_index=True)
@@ -337,6 +337,7 @@ def save_report(sender, instance, using, **kwargs):
         instance.qr_code = img_relative_path
         instance.save()
     pass
+
 
 @receiver(models.signals.post_save, sender=settings.AUTH_USER_MODEL)
 def create_auth_token(sender, instance=None, created=False, **kwargs):
