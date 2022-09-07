@@ -40,7 +40,7 @@
                                                 <br>
                                                 <div class="col-2">
                                                     <label class="form-label">العمر</label>
-                                                    <div class="form-control-plaintext">{{ client.dob }}</div>
+                                                    <div class="form-control-plaintext">{{ client.age }}</div>
                                                 </div>
                                                 <div class="col-2">
                                                     <label class="form-label">الجنسية</label>
@@ -154,7 +154,7 @@
                                                                 <DropDown :count=report.reports_issues?.length>
                                                                     <h6 class="dropdown-header">قائمة التقارير</h6>
                                                                     <a v-for="issue in report.reports_issues"
-                                                                        @click="$router.push({ name: 'report_issue_with_pin', params: { pin: issue.random_pin, issue_uid: issue.issue_uid } })"
+                                                                        @click="open_report_issue(issue)"
                                                                         href="#" :key="issue.id" class="dropdown-item">
                                                                         <svg v-if="issue.status == 1"
                                                                             xmlns="http://www.w3.org/2000/svg"
@@ -291,6 +291,12 @@ export default {
     },
     methods:
     {
+        open_report_issue(issue)
+        {
+            let url = this.$router.resolve({ name: 'report_issue_with_pin', params: { pin: issue.random_pin, issue_uid: issue.issue_uid } });
+            window.open(url.href, '_blank');
+
+        },
         async getData() {
 
             const response = await this.axios.get(`/api/client/${this.client.id}/`);

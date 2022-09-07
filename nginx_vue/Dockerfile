@@ -12,8 +12,9 @@ COPY nq_vue_client/ .
 # Build the project
 RUN npm run build
 
-FROM ranadeeppolavarapu/nginx-http3 as production-build
+FROM macbre/nginx-http3 as production-build
 
+#FROM ranadeeppolavarapu/nginx-http3 as production-build
 
 COPY nginx.conf /etc/nginx/
 COPY proxy.conf /etc/nginx/

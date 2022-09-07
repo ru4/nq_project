@@ -91,7 +91,8 @@ class Client(models.Model):
 
     name = models.CharField(max_length=500)
     normalized_name = models.CharField(max_length=500,null=True, blank=True,)
-    dob = models.DateField()
+    # dob = models.DateField()
+    age = models.SmallIntegerField(null=True, blank=True)
     passport_no = models.CharField(max_length=20, unique=True, db_index=True)
     date_of_issue = models.DateField()
     place_of_issue = models.CharField(max_length=100, choices=place_of_issue_CHOICES, )
@@ -139,6 +140,22 @@ class Doctor(models.Model):
 
 ##the test perform on client
 class Report(models.Model):
+    ##client details
+    name = models.CharField(max_length=500)
+    normalized_name = models.CharField(max_length=500,null=True, blank=True,)
+    age = models.SmallIntegerField(null=True, blank=True)
+    passport_no = models.CharField(max_length=20, db_index=True,null=True, blank=True,)
+    date_of_issue = models.DateField()
+    place_of_issue = models.CharField(max_length=100, choices=place_of_issue_CHOICES, )
+    nationality = CountryField(blank_label=_('select a country..'))
+    marital_status = models.SmallIntegerField(choices=marital_status_CHOICES,
+                                              default=0, null=True, blank=True)
+    occupation = models.CharField(max_length=100)
+
+    mobile = PhoneNumberField(null=False, blank=False)
+
+    ##test details
+
     report_uid = models.SmallIntegerField(blank=True, null=True, db_index=True, unique=True)
 
     created = models.DateTimeField(auto_now_add=True, db_index=True)
@@ -148,7 +165,8 @@ class Report(models.Model):
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
 
     report_doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, db_index=True)
-    report_client = models.ForeignKey(Client, related_name='reports', on_delete=models.CASCADE, db_index=True)
+    report_client = models.ForeignKey(Client, related_name='reports', on_delete=models.CASCADE, db_index=True,
+                                      null=True, blank=True)
 
     report_date = models.DateField(blank=True, null=True)
 
@@ -258,6 +276,9 @@ class Report(models.Model):
         return "%s" % self.report_uid
 
     def save(self, *args, **kwargs):
+        self.name = utilis.de_noise(self.name)
+        self.normalized_name = utilis.normalize_arabic(self.name)
+
         if not self.report_uid:
             self.report_uid = randint(10000000000000, 99999999999999)
             # to insure no dublicate report id

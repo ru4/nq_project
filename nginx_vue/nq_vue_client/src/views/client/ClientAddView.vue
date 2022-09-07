@@ -44,8 +44,8 @@
 												</div>
 												<div class="col-12 mb-3">
 													<label class="form-label">تاريخ الميلاد</label>
-                                                    <input type="date" class="form-control"  :class="form_errors.dob ? 'is-invalid' : ''" v-model="form.dob" placeholder="تاريخ الميلاد" />
-                                                    <div class="invalid-feedback">{{ form_errors.dob?.[0] }}</div>
+                                                    <input type="number" class="form-control"  :class="form_errors.age ? 'is-invalid' : ''" v-model="form.age" placeholder="تاريخ الميلاد" />
+                                                    <div class="invalid-feedback">{{ form_errors.age?.[0] }}</div>
 												</div>
 												<div class="col-6 mb-3">
 													<label class="form-label">الحالة الاجتماعية</label>
@@ -152,7 +152,7 @@ export default {
         form:{
             id:'',
             name: '',
-            dob :new Date(),
+            age :'',
             passport_no: '',
             date_of_issue: new Date(),
             place_of_issue: '',
@@ -173,9 +173,7 @@ export default {
     methods: {
 
         async submitForm(){
-            this.form.dob = utilis.removeTime(this.form.dob);
             this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
-            console.log(this.form.dob);
             let post_method = this.axios.post;
             let url = `/api/client/`
             if(this.form.id)

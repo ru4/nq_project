@@ -9,7 +9,7 @@
 				<table style="width: 100%;">
 					<tr>
 						<td class="text-bold nowrap font-16">الاسم: {{ issue.client.name }}</td>
-						<td class="text-bold font-16">العمر: {{ issue.client.dob }}</td>
+						<td class="text-bold font-16">العمر: {{ issue.client.age }}</td>
 						<td rowspan="4">
 							<!-- <img src="./static/avatars/010m.jpg" style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle" /> -->
 						</td>

@@ -35,32 +35,32 @@
                                     <div class="row">
 
                                         <div class="col-12 col-lg-6">
-                                            <template  v-if="!form.id && !form.report_client.id">
+                                            <template  v-if="!form.id && !form.report_client">
                                             <label class="form-label">بيانات العميل </label>
                                             <fieldset class="form-fieldset col-12 mb-4">
                                                 <div class="row divide-y">
                                                     <div class="col-12 mb-3">
                                                         <label class="form-label">الاسم</label>
                                                         <input class="form-control"
-                                                            :class="form_errors.report_client?.name ? 'is-invalid' : ''"
-                                                            v-model="form.report_client.name" placeholder="الأسم" />
-                                                        <div class="invalid-feedback">{{ form_errors.report_client?.name?.[0]
+                                                            :class="form_errors?.name ? 'is-invalid' : ''"
+                                                            v-model="form.name" placeholder="الأسم" />
+                                                        <div class="invalid-feedback">{{ form_errors?.name?.[0]
                                                         }}</div>
                                                     </div>
                                                     <div class="col-12 mb-3">
                                                         <label class="form-label">تاريخ الميلاد</label>
-                                                        <input type="date" class="form-control"
-                                                            :class="form_errors.report_client?.dob ? 'is-invalid' : ''"
-                                                            v-model="form.report_client.dob"
+                                                        <input type="number" class="form-control"
+                                                            :class="form_errors?.age ? 'is-invalid' : ''"
+                                                            v-model="form.age"
                                                             placeholder="تاريخ الميلاد" />
-                                                        <div class="invalid-feedback">{{ form_errors.report_client?.dob?.[0]
+                                                        <div class="invalid-feedback">{{ form_errors?.age?.[0]
                                                         }}</div>
                                                     </div>
                                                     <div class="col-6 mb-3">
                                                         <label class="form-label">الحالة الاجتماعية</label>
                                                         <select class="form-control"
-                                                            :class="form_errors.report_client?.marital_status ? 'is-invalid' : ''"
-                                                            v-model="form.report_client.marital_status"
+                                                            :class="form_errors?.marital_status ? 'is-invalid' : ''"
+                                                            v-model="form.marital_status"
                                                             placeholder="الحالةالإجتماعية ..">
                                                             <option value="" disabled hidden>الحالة الإجتماعية ..
                                                             </option>
@@ -70,14 +70,14 @@
                                                                 }}</option>
                                                         </select>
                                                         <div class="invalid-feedback">{{
-                                                                form_errors.report_client?.marital_status?.[0]
+                                                                form_errors?.marital_status?.[0]
                                                         }}</div>
                                                     </div>
                                                     <div class="col-6 mb-3">
                                                         <label class="form-label">الجنسية</label>
                                                         <select class="form-control"
-                                                            :class="form_errors.report_client?.nationality ? 'is-invalid' : ''"
-                                                            v-model="form.report_client.nationality">
+                                                            :class="form_errors?.nationality ? 'is-invalid' : ''"
+                                                            v-model="form.nationality">
                                                             <option value="" disabled hidden>الجنسية ..</option>
                                                             <option v-for="choice in nationality_choices"
                                                                 :value="choice.value" :key="choice.value">{{
@@ -85,27 +85,27 @@
                                                                 }}</option>
                                                         </select>
                                                         <div class="invalid-feedback">{{
-                                                                form_errors.report_client?.nationality?.[0]
+                                                                form_errors?.nationality?.[0]
                                                         }}</div>
                                                     </div>
                                                     <div class="col-6 mb-3">
                                                         <label class="form-label">المهنة</label>
                                                         <input class="form-control"
-                                                            :class="form_errors.report_client?.occupation ? 'is-invalid' : ''"
-                                                            v-model="form.report_client.occupation"
+                                                            :class="form_errors?.occupation ? 'is-invalid' : ''"
+                                                            v-model="form.occupation"
                                                             placeholder="المهنة" />
                                                         <div class="invalid-feedback">{{
-                                                                form_errors.report_client?.occupation?.[0]
+                                                                form_errors?.occupation?.[0]
                                                         }}</div>
                                                     </div>
                                                     <div class="col-6 mb-3">
                                                         <label class="form-label">رقم الهاتف</label>
                                                         <input class="form-control"
-                                                            :class="form_errors.report_client?.mobile ? 'is-invalid' : ''"
-                                                            v-model="form.report_client.mobile"
+                                                            :class="form_errors?.mobile ? 'is-invalid' : ''"
+                                                            v-model="form.mobile"
                                                             placeholder="رقم الهاتف" />
                                                         <div class="invalid-feedback">{{
-                                                                form_errors.report_client?.mobile?.[0]
+                                                                form_errors?.mobile?.[0]
                                                         }}</div>
                                                     </div>
 
@@ -118,19 +118,19 @@
                                                     <div class="col-12 col-lg-6 mb-3">
                                                         <label class="form-label">رقم الجواز</label>
                                                         <input class="form-control"
-                                                            :class="form_errors.report_client?.passport_no ? 'is-invalid' : ''"
-                                                            v-model="form.report_client.passport_no"
+                                                            :class="form_errors?.passport_no ? 'is-invalid' : ''"
+                                                            v-model="form.passport_no"
                                                             placeholder="رقم الجواز" />
                                                         <div class="invalid-feedback">{{
-                                                                form_errors.report_client?.passport_no?.[0]
+                                                                form_errors?.passport_no?.[0]
                                                         }}
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-3">
                                                         <label class="form-label">مكان الإصدار</label>
                                                         <select class="form-control"
-                                                            :class="form_errors.report_client?.place_of_issue ? 'is-invalid' : ''"
-                                                            v-model="form.report_client.place_of_issue">
+                                                            :class="form_errors?.place_of_issue ? 'is-invalid' : ''"
+                                                            v-model="form.place_of_issue">
                                                             <option value="" disabled hidden>مكان الإصدار ..</option>
                                                             <option v-for="choice in place_of_issue_choices"
                                                                 :value="choice.value" :key="choice.value">{{
@@ -138,16 +138,16 @@
                                                                 }}</option>
                                                         </select>
                                                         <div class="invalid-feedback">{{
-                                                                form_errors.report_client?.place_of_issue?.[0]
+                                                                form_errors?.place_of_issue?.[0]
                                                         }}</div>
                                                     </div>
                                                     <div class="col-12 mb-3">
                                                         <label class="form-label">تاريخ الإصدار</label>
                                                         <input type="date" class="form-control"
-                                                            :class="form_errors.report_client?.date_of_issue ? 'is-invalid' : ''"
-                                                            v-model="form.report_client.date_of_issue" />
+                                                            :class="form_errors?.date_of_issue ? 'is-invalid' : ''"
+                                                            v-model="form.date_of_issue" />
                                                         <div class="invalid-feedback">{{
-                                                                form_errors.report_client?.date_of_issue?.[0]
+                                                                form_errors?.date_of_issue?.[0]
                                                         }}
                                                         </div>
                                                     </div>
@@ -608,16 +608,18 @@ export default {
     data() {
         return {
             form: {
-                report_client: {
-                    name: '',
-                    dob: new Date(),
-                    passport_no: '',
-                    date_of_issue: new Date(),
-                    place_of_issue: '',
-                    nationality: '',
-                    marital_status: '',
-                    occupation: '',
-                },
+                report_client:'',
+                name: '',
+                mobile:'',
+                age: '',
+                passport_no: '',
+                date_of_issue: new Date(),
+                place_of_issue: '',
+                nationality: '',
+                marital_status: '',
+                occupation: '',
+                
+
                 id: '',
                 report_uid: '',
                 report_doctor: '',
@@ -679,11 +681,10 @@ export default {
 
         async submitForm() {
 
-            if(this.form.report_client?.dob)this.form.report_client.dob = utilis.removeTime(this.form.report_client.dob);
-            if(this.form.report_client?.date_of_issue)this.form.report_client.date_of_issue = utilis.removeTime(this.form.report_client.date_of_issue);
+            if(this.form?.date_of_issue)this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
             if(this.form.report_date)this.form.report_date = utilis.removeTime(this.form.report_date);
 
-
+            
             await this.post_method(this.url, this.form).then(() => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
@@ -700,35 +701,44 @@ export default {
         },
         async getData() {
 
-            const response = await this.axios.options('/api/report/');
+            const response = await this.axios.options('/api/client/');
             const doctors_response = await this.axios.get('/api/doctor-list/');
             // set the data returned as tasks
             if (response) {
-                this.nationality_choices = response.data.actions.POST.report_client.children.nationality.choices;
-                this.marital_status_choices = response.data.actions.POST.report_client.children.marital_status.choices;
+                this.nationality_choices = response.data.actions.POST.nationality.choices;
+                this.marital_status_choices = response.data.actions.POST.marital_status.choices;
                 this.report_doctor_choices = doctors_response.data;
-                this.place_of_issue_choices = response.data.actions.POST.report_client.children.place_of_issue.choices;
+                this.place_of_issue_choices = response.data.actions.POST.place_of_issue.choices;
             }
             if (this.form.id) {
                 const response = await this.axios.get(`/api/report/${this.form.id}/`);
                 // set the data returned as tasks
                 if (response) {
                     this.form = response.data;
-                    this.report_client_name = this.form.report_client.name;
+                    this.report_client_name = this.form.name;
                 }
                 delete this.form.report_client;
 
                 this.post_method = this.axios.put;
                 this.url = `/api/report/${this.form.report_uid}/`;
             }
-            else if (this.form.report_client.id) {
-                const response = await this.axios.get(`/api/client/${this.form.report_client.id}/`);
+            else if (this.form.report_client) {
+                const response = await this.axios.get(`/api/client/${this.form.report_client}/`);
                 // set the data returned as tasks
                 if (response) {
-                    this.form.report_client = response.data;
-                    this.report_client_name = this.form.report_client.name;
+                    this.report_client_name = response.data.name;
+
+                    this.form.age = response.data.age;
+                    this.form.mobile = response.data.mobile;
+                    this.form.name = response.data.name;
+                    this.form.passport_no = response.data.passport_no;
+                    this.form.date_of_issue = response.data.date_of_issue;
+                    this.form.place_of_issue = response.data.place_of_issue;
+                    this.form.nationality = response.data.nationality;
+                    this.form.marital_status = response.data.marital_status;
+                    this.form.occupation = response.data.occupation;
                 }
-                this.form.report_client_id = this.form.report_client.id;
+                this.form.report_client_id = this.form.report_client;
                 this.post_method = this.axios.post;
                 this.url = `/api/report/`;
 
@@ -740,7 +750,7 @@ export default {
 
     async created() {
         this.form.id = this.$route.params.id;
-        this.form.report_client.id = this.$route.params.client_id
+        this.form.report_client = this.$route.params.client_id
         this.getData();
         // Object.assign(this.form_errors, this.form);
 

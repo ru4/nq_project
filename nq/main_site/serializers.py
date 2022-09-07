@@ -52,13 +52,12 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Client
-        fields = ['id', 'name', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue', 'place_of_issue',
+        fields = ['id', 'name', 'normalized_name', 'mobile', 'passport_no', 'age', 'date_of_issue', 'place_of_issue',
                   'nationality', 'marital_status', 'occupation', 'reports', 'created_by', 'status',
                   'reports_count', 'reports_issues_count', 'last_report_date']
         extra_kwargs = {
             'passport_no': {'validators': []},
         }
-
 
     def get_last_report_date(self, obj):
         try:
@@ -141,9 +140,10 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
 
 
 class ReportSerializer(serializers.ModelSerializer):
-    report_client = ClientSerializer(required=False)
     report_uid = serializers.IntegerField(required=False, read_only=True)
     reports_issues = TestsIssueReportSerializer(many=True, read_only=True)
+    # report_client = serializers.IntegerField(required=False)
+    normalized_name = serializers.CharField(read_only=True)
 
     class Meta:
         model = Report
@@ -156,14 +156,31 @@ class ReportSerializer(serializers.ModelSerializer):
                   'blood_pressure', 'general_examination_notes', 'general_urine_examination',
                   'sugar', 'albumin', 'general_stool_examination', 'worms', 'bacteria', 'v_cholera',
                   'hiv', 'hbsag', 'hcv', 'vdrl', 'mps', 'b_sugar', 'b_urea', 'tbs', 'lab_tests_notes',
-                  'result', 'created_by', 'status', 'reports_issues'
+                  'result', 'created_by', 'status', 'reports_issues',
+
+                  'name', 'normalized_name', 'age', 'passport_no', 'date_of_issue', 'place_of_issue',
+                  'nationality', 'occupation', 'marital_status', 'mobile'
                   ]
 
+
     def create(self, validated_data):
-        report_client = validated_data.pop('report_client')
+        # report_client = validated_data.pop('report_client')
+        passport_no = validated_data.get('passport_no')
+        name = validated_data.get('name')
+        date_of_issue = validated_data.get('date_of_issue')
+        place_of_issue = validated_data.get('place_of_issue')
+        nationality = validated_data.get('nationality')
+        occupation = validated_data.get('occupation')
+        age = validated_data.get('age')
+        marital_status = validated_data.get('marital_status')
+        mobile = validated_data.get('mobile')
+
         try:
-            report_client = Client.objects.get(passport_no=report_client["passport_no"])
-            return Report.objects.create(report_client=report_client, **validated_data)
+            Client.objects.get(passport_no=passport_no)
+            return Report.objects.create(**validated_data)
         except ObjectDoesNotExist:
-            report_client = Client.objects.create(**report_client)
+            report_client = Client.objects.create(passport_no=passport_no, name=name,
+                                                  date_of_issue=date_of_issue, place_of_issue=place_of_issue,
+                                                  nationality=nationality, occupation=occupation, age=age,
+                                                  marital_status=marital_status, mobile=mobile)
             return Report.objects.create(report_client=report_client, **validated_data)

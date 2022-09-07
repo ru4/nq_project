@@ -39,7 +39,7 @@
                         <div class="card">
                             <SearchBar :dataUrl=dataUrl />
                             <!-- search -->
-                            <div v-if="reports.length" class="table-responsive">
+                            <div v-if="reports.length" class="table-responsive  overflow-visible">
                                 <table
                                     class="table card-table table-vcenter text-nowrap datatable table-striped table-hover">
                                     <thead>
@@ -76,7 +76,7 @@
                                                 <!-- dropdown -->
                                                 <DropDown :count=report.reports_issues?.length>
                                                     <h6 class="dropdown-header">قائمة التقارير</h6>
-                                                    <a v-for="issue in report.reports_issues" @click="$router.push({ name: 'report_issue_with_pin', params: {pin: issue.random_pin||0, issue_uid: issue.issue_uid } })"
+                                                    <a v-for="issue in report.reports_issues" @click="open_report_issue(issue)"
                                                          :key="issue.id" class="dropdown-item" href="#">
                                                         <svg v-if="issue.status == 1" xmlns="http://www.w3.org/2000/svg"
                                                             class="icon icon-tabler text-green icon-tabler-printer"
@@ -199,6 +199,12 @@ export default {
 
     methods: {
 
+        open_report_issue(issue)
+        {
+            let url = this.$router.resolve({ name: 'report_issue_with_pin', params: { pin: issue.random_pin, issue_uid: issue.issue_uid } });
+            window.open(url.href, '_blank');
+
+        },
 
         async getData(url) {
 
