@@ -45,7 +45,7 @@ axios.interceptors.response.use(
       }
     });
 
-    axios.defaults.baseURL = "http://api.sabertests.com";
+    axios.defaults.baseURL = "https://api.sabertests.com";
     if(process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8000";
 
 

@@ -103,6 +103,8 @@ class Client(models.Model):
 
     mobile = PhoneNumberField(null=False, blank=False)
 
+    photo = models.ImageField(upload_to='clients', null=True, blank=True)
+
     status = models.SmallIntegerField(choices=status_CHOICES,
                                       default=1, null=True, blank=True, db_index=True)
 
@@ -153,6 +155,7 @@ class Report(models.Model):
     occupation = models.CharField(max_length=100)
 
     mobile = PhoneNumberField()
+    photo = models.ImageField(upload_to='clients', null=True, blank=True)
 
     ##test details
 
@@ -268,6 +271,8 @@ class Report(models.Model):
 
     result = models.SmallIntegerField(choices=fittness_CHOICES,
                                       default=0, null=True, blank=True)
+
+    attachment = models.ImageField(upload_to='attachment', null=True, blank=True)
 
     class Meta:
         ordering = ['-report_date']

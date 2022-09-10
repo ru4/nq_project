@@ -73,6 +73,12 @@
 													<input class="form-control" :class="form_errors.mobile ? 'is-invalid' : ''" v-model="form.mobile" placeholder="رقم الهاتف" />
                                                     <div  class="invalid-feedback">{{ form_errors.mobile?.[0]}}</div>
 												</div>
+                                                <div class="col-12">
+													<div class="form-label">الصورة الشخصية للعميل</div>
+													<input ref="file" type="file" class="form-control" :class="form_errors.photo ? 'is-invalid' : ''" @change="editImage" accept="image/*">
+                                                    <div  class="invalid-feedback">{{ form_errors.photo?.[0]}}</div>
+
+												</div>
 												
 											</div>
 										</fieldset>
@@ -160,6 +166,7 @@ export default {
             marital_status: '',
             occupation: '',
             mobile:'',
+            photo:'',
         },
         nationality_choices :[],
         marital_status_choices:[],
@@ -171,8 +178,14 @@ export default {
   },
      
     methods: {
+        editImage()
+        {
+            this.form.photo = this.$refs.file.files[0];
+            console.log(this.form.photo);
 
+        },
         async submitForm(){
+            const headers = { 'Content-Type': 'multipart/form-data' };
             this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
             let post_method = this.axios.post;
             let url = `/api/client/`
@@ -182,7 +195,7 @@ export default {
                 url = `/api/client/${this.form.id}/`
             } 
 
-            await post_method(url, this.form).then(() => {
+            await post_method(url, this.form, {headers}).then(() => {
                      //Perform Success Action
                      if (this.$store.getters.getHttpError) 
                      {

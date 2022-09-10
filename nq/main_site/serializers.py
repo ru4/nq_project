@@ -55,7 +55,7 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
         model = Client
         fields = ['id', 'name', 'normalized_name', 'mobile', 'passport_no', 'age', 'date_of_issue', 'place_of_issue',
                   'nationality', 'marital_status', 'occupation', 'reports', 'created_by', 'status',
-                  'reports_count', 'reports_issues_count', 'last_report_date']
+                  'reports_count', 'reports_issues_count', 'last_report_date', 'photo']
         extra_kwargs = {
             'passport_no': {'validators': []},
         }
@@ -157,10 +157,10 @@ class ReportSerializer(serializers.ModelSerializer):
                   'blood_pressure', 'general_examination_notes', 'general_urine_examination',
                   'sugar', 'albumin', 'general_stool_examination', 'worms', 'bacteria', 'v_cholera',
                   'hiv', 'hbsag', 'hcv', 'vdrl', 'mps', 'b_sugar', 'b_urea', 'tbs', 'lab_tests_notes',
-                  'result', 'created_by', 'status', 'reports_issues',
+                  'result', 'created_by', 'status', 'reports_issues','attachment'
 
                   'name', 'normalized_name', 'age', 'passport_no', 'date_of_issue', 'place_of_issue',
-                  'nationality', 'occupation', 'marital_status', 'mobile'
+                  'nationality', 'occupation', 'marital_status', 'mobile', 'photo'
                   ]
 
 
