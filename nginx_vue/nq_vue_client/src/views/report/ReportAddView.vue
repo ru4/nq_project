@@ -35,126 +35,134 @@
                                     <div class="row">
 
                                         <div class="col-12 col-lg-6">
-                                            <template  v-if="!form.id && !form.report_client">
-                                            <label class="form-label">بيانات العميل </label>
-                                            <fieldset class="form-fieldset col-12 mb-4">
-                                                <div class="row divide-y">
-                                                    <div class="col-12 mb-3">
-                                                        <label class="form-label">الاسم</label>
-                                                        <input class="form-control"
-                                                            :class="form_errors?.name ? 'is-invalid' : ''"
-                                                            v-model="form.name" placeholder="الأسم" />
-                                                        <div class="invalid-feedback">{{ form_errors?.name?.[0]
-                                                        }}</div>
-                                                    </div>
-                                                    <div class="col-12 mb-3">
-                                                        <label class="form-label"> العمر</label>
-                                                        <input type="number" class="form-control"
-                                                            :class="form_errors?.age ? 'is-invalid' : ''"
-                                                            v-model="form.age"
-                                                           />
-                                                        <div class="invalid-feedback">{{ form_errors?.age?.[0]
-                                                        }}</div>
-                                                    </div>
-                                                    <div class="col-6 mb-3">
-                                                        <label class="form-label">الحالة الاجتماعية</label>
-                                                        <select class="form-control"
-                                                            :class="form_errors?.marital_status ? 'is-invalid' : ''"
-                                                            v-model="form.marital_status"
-                                                            placeholder="الحالةالإجتماعية ..">
-                                                            <option value="" disabled hidden>الحالة الإجتماعية ..
-                                                            </option>
-                                                            <option v-for="choice in marital_status_choices"
-                                                                :value="choice.value" :key="choice.value">{{
-                                                                        choice.display_name
-                                                                }}</option>
-                                                        </select>
-                                                        <div class="invalid-feedback">{{
-                                                                form_errors?.marital_status?.[0]
-                                                        }}</div>
-                                                    </div>
-                                                    <div class="col-6 mb-3">
-                                                        <label class="form-label">الجنسية</label>
-                                                        <select class="form-control"
-                                                            :class="form_errors?.nationality ? 'is-invalid' : ''"
-                                                            v-model="form.nationality">
-                                                            <option value="" disabled hidden>الجنسية ..</option>
-                                                            <option v-for="choice in nationality_choices"
-                                                                :value="choice.value" :key="choice.value">{{
-                                                                        choice.display_name
-                                                                }}</option>
-                                                        </select>
-                                                        <div class="invalid-feedback">{{
-                                                                form_errors?.nationality?.[0]
-                                                        }}</div>
-                                                    </div>
-                                                    <div class="col-6 mb-3">
-                                                        <label class="form-label">المهنة</label>
-                                                        <input class="form-control"
-                                                            :class="form_errors?.occupation ? 'is-invalid' : ''"
-                                                            v-model="form.occupation"
-                                                            placeholder="المهنة" />
-                                                        <div class="invalid-feedback">{{
-                                                                form_errors?.occupation?.[0]
-                                                        }}</div>
-                                                    </div>
-                                                    <div class="col-6 mb-3">
-                                                        <label class="form-label">رقم الهاتف</label>
-                                                        <input class="form-control"
-                                                            :class="form_errors?.mobile ? 'is-invalid' : ''"
-                                                            v-model="form.mobile"
-                                                            placeholder="رقم الهاتف" />
-                                                        <div class="invalid-feedback">{{
-                                                                form_errors?.mobile?.[0]
-                                                        }}</div>
-                                                    </div>
+                                            <template v-if="!form.id && !form.report_client">
+                                                <label class="form-label">بيانات العميل </label>
+                                                <fieldset class="form-fieldset col-12 mb-4">
+                                                    <div class="row divide-y">
+                                                        <div class="col-12 mb-3">
+                                                            <label class="form-label">الاسم</label>
+                                                            <input class="form-control"
+                                                                :class="form_errors?.name ? 'is-invalid' : ''"
+                                                                v-model="form.name" placeholder="الأسم" />
+                                                            <div class="invalid-feedback">{{ form_errors?.name?.[0]
+                                                            }}</div>
+                                                        </div>
+                                                        <div class="col-12 mb-3">
+                                                            <label class="form-label"> العمر</label>
+                                                            <input type="number" class="form-control"
+                                                                :class="form_errors?.age ? 'is-invalid' : ''"
+                                                                v-model="form.age" />
+                                                            <div class="invalid-feedback">{{ form_errors?.age?.[0]
+                                                            }}</div>
+                                                        </div>
+                                                        <div class="col-6 mb-3">
+                                                            <label class="form-label">الحالة الاجتماعية</label>
+                                                            <select class="form-control"
+                                                                :class="form_errors?.marital_status ? 'is-invalid' : ''"
+                                                                v-model="form.marital_status"
+                                                                placeholder="الحالةالإجتماعية ..">
+                                                                <option value="" disabled hidden>الحالة الإجتماعية ..
+                                                                </option>
+                                                                <option v-for="choice in marital_status_choices"
+                                                                    :value="choice.value" :key="choice.value">{{
+                                                                            choice.display_name
+                                                                    }}</option>
+                                                            </select>
+                                                            <div class="invalid-feedback">{{
+                                                                    form_errors?.marital_status?.[0]
+                                                            }}</div>
+                                                        </div>
+                                                        <div class="col-6 mb-3">
+                                                            <label class="form-label">الجنسية</label>
+                                                            <select class="form-control"
+                                                                :class="form_errors?.nationality ? 'is-invalid' : ''"
+                                                                v-model="form.nationality">
+                                                                <option value="" disabled hidden>الجنسية ..</option>
+                                                                <option v-for="choice in nationality_choices"
+                                                                    :value="choice.value" :key="choice.value">{{
+                                                                            choice.display_name
+                                                                    }}</option>
+                                                            </select>
+                                                            <div class="invalid-feedback">{{
+                                                                    form_errors?.nationality?.[0]
+                                                            }}</div>
+                                                        </div>
+                                                        <div class="col-6 mb-3">
+                                                            <label class="form-label">المهنة</label>
+                                                            <input class="form-control"
+                                                                :class="form_errors?.occupation ? 'is-invalid' : ''"
+                                                                v-model="form.occupation" placeholder="المهنة" />
+                                                            <div class="invalid-feedback">{{
+                                                                    form_errors?.occupation?.[0]
+                                                            }}</div>
+                                                        </div>
+                                                        <div class="col-6 mb-3">
+                                                            <label class="form-label">رقم الهاتف</label>
+                                                            <input class="form-control"
+                                                                :class="form_errors?.mobile ? 'is-invalid' : ''"
+                                                                v-model="form.mobile" placeholder="رقم الهاتف" />
+                                                            <div class="invalid-feedback">{{
+                                                                    form_errors?.mobile?.[0]
+                                                            }}</div>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <div class="form-label">الصورة الشخصية للعميل</div>
+                                                            <input ref="file" type="file" class="form-control"
+                                                                :class="form_errors.photo ? 'is-invalid' : ''"
+                                                                @change="editImage" accept="image/*">
+                                                            <div class="invalid-feedback">{{ form_errors.photo?.[0] }}
+                                                            </div>
+                                                            <a v-if="form.photo && !form.photo?.name" :href="form.photo"
+                                                                target="_blank">{{ form.photo }}</a>
 
-                                                </div>
-                                            </fieldset>
+                                                        </div>
 
-                                            <label class="form-label">جواز العميل</label>
-                                            <fieldset class="form-fieldset col-12 mb-4">
-                                                <div class="row">
-                                                    <div class="col-12 col-lg-6 mb-3">
-                                                        <label class="form-label">رقم الجواز</label>
-                                                        <input class="form-control"
-                                                            :class="form_errors?.passport_no ? 'is-invalid' : ''"
-                                                            v-model="form.passport_no"
-                                                            placeholder="رقم الجواز" />
-                                                        <div class="invalid-feedback">{{
-                                                                form_errors?.passport_no?.[0]
-                                                        }}
+                                                    </div>
+                                                </fieldset>
+
+                                                <label class="form-label">جواز العميل</label>
+                                                <fieldset class="form-fieldset col-12 mb-4">
+                                                    <div class="row">
+                                                        <div class="col-12 col-lg-6 mb-3">
+                                                            <label class="form-label">رقم الجواز</label>
+                                                            <input class="form-control"
+                                                                :class="form_errors?.passport_no ? 'is-invalid' : ''"
+                                                                v-model="form.passport_no" placeholder="رقم الجواز" />
+                                                            <div class="invalid-feedback">{{
+                                                                    form_errors?.passport_no?.[0]
+                                                            }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-12 col-lg-6 mb-3">
+                                                            <label class="form-label">مكان الإصدار</label>
+                                                            <select class="form-control"
+                                                                :class="form_errors?.place_of_issue ? 'is-invalid' : ''"
+                                                                v-model="form.place_of_issue">
+                                                                <option value="" disabled hidden>مكان الإصدار ..
+                                                                </option>
+                                                                <option v-for="choice in place_of_issue_choices"
+                                                                    :value="choice.value" :key="choice.value">{{
+                                                                            choice.display_name
+                                                                    }}</option>
+                                                            </select>
+                                                            <div class="invalid-feedback">{{
+                                                                    form_errors?.place_of_issue?.[0]
+                                                            }}</div>
+                                                        </div>
+                                                        <div class="col-12 mb-3">
+                                                            <label class="form-label">تاريخ الإصدار</label>
+                                                            <input type="date" class="form-control"
+                                                                :class="form_errors?.date_of_issue ? 'is-invalid' : ''"
+                                                                v-model="form.date_of_issue" />
+                                                            <div class="invalid-feedback">{{
+                                                                    form_errors?.date_of_issue?.[0]
+                                                            }}
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-6 mb-3">
-                                                        <label class="form-label">مكان الإصدار</label>
-                                                        <select class="form-control"
-                                                            :class="form_errors?.place_of_issue ? 'is-invalid' : ''"
-                                                            v-model="form.place_of_issue">
-                                                            <option value="" disabled hidden>مكان الإصدار ..</option>
-                                                            <option v-for="choice in place_of_issue_choices"
-                                                                :value="choice.value" :key="choice.value">{{
-                                                                        choice.display_name
-                                                                }}</option>
-                                                        </select>
-                                                        <div class="invalid-feedback">{{
-                                                                form_errors?.place_of_issue?.[0]
-                                                        }}</div>
-                                                    </div>
-                                                    <div class="col-12 mb-3">
-                                                        <label class="form-label">تاريخ الإصدار</label>
-                                                        <input type="date" class="form-control"
-                                                            :class="form_errors?.date_of_issue ? 'is-invalid' : ''"
-                                                            v-model="form.date_of_issue" />
-                                                        <div class="invalid-feedback">{{
-                                                                form_errors?.date_of_issue?.[0]
-                                                        }}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </fieldset>
+                                                </fieldset>
                                             </template>
-                                             <label class="form-label">الفحـص الطــبي الـعـام</label>
+                                            <label class="form-label">الفحـص الطــبي الـعـام</label>
                                             <fieldset class="form-fieldset col-12">
                                                 <div class="row">
                                                     <div class="col-12 col-lg-6 mb-4">
@@ -164,7 +172,7 @@
                                                             v-model="form.right_eye">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.right_eye?.[0] }}
                                                         </div>
@@ -176,7 +184,7 @@
                                                             v-model="form.left_eye">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.left_eye?.[0] }}
                                                         </div>
@@ -185,9 +193,11 @@
                                                         <label class="form-label">امراض العيون الأخرى </label>
                                                         <input class="form-control"
                                                             :class="form_errors.other_eyes_illnesses ? 'is-invalid' : ''"
-                                                            v-model="form.other_eyes_illnesses"/>
-                                                          
-                                                        <div class="invalid-feedback">{{ form_errors.other_eyes_illnesses?.[0] }}
+                                                            v-model="form.other_eyes_illnesses" />
+
+                                                        <div class="invalid-feedback">{{
+                                                                form_errors.other_eyes_illnesses?.[0]
+                                                        }}
                                                         </div>
                                                     </div>
 
@@ -198,31 +208,31 @@
                                                             v-model="form.hearing">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hearing?.[0] }}
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label"> أشعة الصدر C.X.R	</label>
+                                                        <label class="form-label"> أشعة الصدر C.X.R </label>
                                                         <select class="form-control"
                                                             :class="form_errors.chest_xray ? 'is-invalid' : ''"
                                                             v-model="form.chest_xray">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.chest_xray?.[0] }}
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label"> تخطيط القلب ECG	</label>
+                                                        <label class="form-label"> تخطيط القلب ECG </label>
                                                         <select class="form-control"
                                                             :class="form_errors.ecg ? 'is-invalid' : ''"
                                                             v-model="form.ecg">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.ecg?.[0] }}
                                                         </div>
@@ -234,7 +244,7 @@
                                                             v-model="form.hearing">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hearing?.[0] }}
                                                         </div>
@@ -246,9 +256,11 @@
                                                             v-model="form.clinical_examination_of_lungs">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
-                                                        <div class="invalid-feedback">{{ form_errors.clinical_examination_of_lungs?.[0] }}
+                                                        <div class="invalid-feedback">{{
+                                                                form_errors.clinical_examination_of_lungs?.[0]
+                                                        }}
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
@@ -258,9 +270,11 @@
                                                             v-model="form.abdominal_clinical_examination">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
-                                                        <div class="invalid-feedback">{{ form_errors.abdominal_clinical_examination?.[0] }}
+                                                        <div class="invalid-feedback">{{
+                                                                form_errors.abdominal_clinical_examination?.[0]
+                                                        }}
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
@@ -270,9 +284,11 @@
                                                             v-model="form.clinical_examination_of_limbs">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
-                                                        <div class="invalid-feedback">{{ form_errors.clinical_examination_of_limbs?.[0] }}
+                                                        <div class="invalid-feedback">{{
+                                                                form_errors.clinical_examination_of_limbs?.[0]
+                                                        }}
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
@@ -282,12 +298,14 @@
                                                             v-model="form.clinical_examination_of_skin">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
-                                                        <div class="invalid-feedback">{{ form_errors.clinical_examination_of_skin?.[0] }}
+                                                        <div class="invalid-feedback">{{
+                                                                form_errors.clinical_examination_of_skin?.[0]
+                                                        }}
                                                         </div>
                                                     </div>
-                                                   
+
                                                     <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">طول العميل</label>
                                                         <div class="input-group mb-2">
@@ -297,7 +315,8 @@
                                                             <span class="input-group-text">
                                                                 سنتيمتر
                                                             </span>
-                                                            <div class="invalid-feedback">{{ form_errors.height?.[0] }}</div>
+                                                            <div class="invalid-feedback">{{ form_errors.height?.[0] }}
+                                                            </div>
                                                         </div>
                                                     </div>
 
@@ -310,18 +329,20 @@
                                                             <span class="input-group-text">
                                                                 ملم زئبقي
                                                             </span>
-                                                            <div class="invalid-feedback">{{ form_errors.blood_pressure?.[0]
+                                                            <div class="invalid-feedback">{{
+                                                                    form_errors.blood_pressure?.[0]
                                                             }}</div>
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">ملاحظة</label>
-                                                            <textarea class="form-control"
-                                                                :class="form_errors.general_examination_notes ? 'is-invalid' : ''"
-                                                                v-model="form.general_examination_notes" />
-                                                        
-                                                            <div class="invalid-feedback">{{ form_errors.general_examination_notes?.[0]
-                                                            }}</div>
+                                                        <textarea class="form-control"
+                                                            :class="form_errors.general_examination_notes ? 'is-invalid' : ''"
+                                                            v-model="form.general_examination_notes" />
+
+                                                        <div class="invalid-feedback">{{
+                                                                form_errors.general_examination_notes?.[0]
+                                                        }}</div>
                                                     </div>
                                                 </div>
                                             </fieldset>
@@ -330,12 +351,13 @@
                                         <div class="col-12 col-lg-6">
                                             <fieldset class="fieldset col-12">
                                                 <div class="col-12 col-lg12 mb-4">
-                                                        <label class="form-label">تاريخ الفحص</label>
-                                                        <input type="date" class="form-control"
-                                                            :class="form_errors.report_date ? 'is-invalid' : ''"
-                                                            v-model="form.report_date" />
-                                                        <div class="invalid-feedback">{{ form_errors.report_date?.[0] }}</div>
+                                                    <label class="form-label">تاريخ الفحص</label>
+                                                    <input type="date" class="form-control"
+                                                        :class="form_errors.report_date ? 'is-invalid' : ''"
+                                                        v-model="form.report_date" />
+                                                    <div class="invalid-feedback">{{ form_errors.report_date?.[0] }}
                                                     </div>
+                                                </div>
 
                                             </fieldset>
                                             <label class="form-label">التاريخ المرضي لأي أمراض سابقة</label>
@@ -356,12 +378,14 @@
                                                         <input type="checkbox" class="form-check-input form-control"
                                                             :class="form_errors.mental_illnesses ? 'is-invalid' : ''"
                                                             v-model="form.mental_illnesses" />
-                                                        <div class="invalid-feedback">{{ form_errors.mental_illnesses?.[0] }}
+                                                        <div class="invalid-feedback">{{
+                                                                form_errors.mental_illnesses?.[0]
+                                                        }}
                                                         </div>
                                                     </div>
                                                 </div>
                                             </fieldset>
-                                           
+
                                             <label class="form-label">الفحوصات المخبـريـة</label>
                                             <fieldset class="form-fieldset col-12">
                                                 <div class="row">
@@ -372,24 +396,27 @@
                                                             v-model="form.general_urine_examination">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
-                                                        <div class="invalid-feedback">{{ form_errors.general_urine_examination?.[0] }}
+                                                        <div class="invalid-feedback">{{
+                                                                form_errors.general_urine_examination?.[0]
+                                                        }}
                                                         </div>
                                                     </div>
-                                                     <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> Sugar </label>
-                                                            <input class="form-control"
-                                                                :class="form_errors.sugar ? 'is-invalid' : ''"
-                                                                v-model="form.sugar" />
-                                                            <div class="invalid-feedback">{{ form_errors.sugar?.[0] }}</div>
+                                                        <input class="form-control"
+                                                            :class="form_errors.sugar ? 'is-invalid' : ''"
+                                                            v-model="form.sugar" />
+                                                        <div class="invalid-feedback">{{ form_errors.sugar?.[0] }}</div>
                                                     </div>
-                                                     <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> Albumin </label>
-                                                            <input class="form-control"
-                                                                :class="form_errors.albumin ? 'is-invalid' : ''"
-                                                                v-model="form.albumin" />
-                                                            <div class="invalid-feedback">{{ form_errors.albumin?.[0] }}</div>
+                                                        <input class="form-control"
+                                                            :class="form_errors.albumin ? 'is-invalid' : ''"
+                                                            v-model="form.albumin" />
+                                                        <div class="invalid-feedback">{{ form_errors.albumin?.[0] }}
+                                                        </div>
                                                     </div>
 
                                                     <div class="col-12 col-lg-12 mb-4">
@@ -399,34 +426,38 @@
                                                             v-model="form.general_stool_examination">
                                                             <option value='0'>طبيعي</option>
                                                             <option value='1'>غير طبيغي</option>
-                                                           
+
                                                         </select>
-                                                        <div class="invalid-feedback">{{ form_errors.general_stool_examination?.[0] }}
+                                                        <div class="invalid-feedback">{{
+                                                                form_errors.general_stool_examination?.[0]
+                                                        }}
                                                         </div>
                                                     </div>
-                                                     <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> Worms </label>
-                                                            <input class="form-control"
-                                                                :class="form_errors.worms ? 'is-invalid' : ''"
-                                                                v-model="form.worms" />
-                                                            <div class="invalid-feedback">{{ form_errors.worms?.[0] }}</div>
+                                                        <input class="form-control"
+                                                            :class="form_errors.worms ? 'is-invalid' : ''"
+                                                            v-model="form.worms" />
+                                                        <div class="invalid-feedback">{{ form_errors.worms?.[0] }}</div>
                                                     </div>
-                                                     <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> Bacteria </label>
-                                                            <input class="form-control"
-                                                                :class="form_errors.bacteria ? 'is-invalid' : ''"
-                                                                v-model="form.bacteria" />
-                                                            <div class="invalid-feedback">{{ form_errors.bacteria?.[0] }}</div>
+                                                        <input class="form-control"
+                                                            :class="form_errors.bacteria ? 'is-invalid' : ''"
+                                                            v-model="form.bacteria" />
+                                                        <div class="invalid-feedback">{{ form_errors.bacteria?.[0] }}
+                                                        </div>
                                                     </div>
-                                                     <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> V.Cholera </label>
-                                                            <input class="form-control"
-                                                                :class="form_errors.v_cholera ? 'is-invalid' : ''"
-                                                                v-model="form.v_cholera" />
-                                                            <div class="invalid-feedback">{{ form_errors.v_cholera?.[0] }}</div>
+                                                        <input class="form-control"
+                                                            :class="form_errors.v_cholera ? 'is-invalid' : ''"
+                                                            v-model="form.v_cholera" />
+                                                        <div class="invalid-feedback">{{ form_errors.v_cholera?.[0] }}
+                                                        </div>
                                                     </div>
-                                                    <hr/>
-                                                    <br/>
+                                                    <hr />
+                                                    <br />
                                                     <div class="col-12 col-lg-12 mb-4">
                                                         <label class="form-label"> فحص الإيدز</label>
                                                         <select class="form-control"
@@ -434,7 +465,7 @@
                                                             v-model="form.hiv">
                                                             <option value='0'>سلبي</option>
                                                             <option value='1'>ايجابي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hiv?.[0] }}
                                                         </div>
@@ -446,7 +477,7 @@
                                                             v-model="form.hbsag">
                                                             <option value='0'>سلبي</option>
                                                             <option value='1'>ايجابي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hbsag?.[0] }}
                                                         </div>
@@ -458,7 +489,7 @@
                                                             v-model="form.hcv">
                                                             <option value='0'>سلبي</option>
                                                             <option value='1'>ايجابي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hcv?.[0] }}
                                                         </div>
@@ -470,7 +501,7 @@
                                                             v-model="form.vdrl">
                                                             <option value='0'>سلبي</option>
                                                             <option value='1'>ايجابي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.vdrl?.[0] }}
                                                         </div>
@@ -482,7 +513,7 @@
                                                             v-model="form.mps">
                                                             <option value='0'>سلبي</option>
                                                             <option value='1'>ايجابي</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.mps?.[0] }}
                                                         </div>
@@ -497,7 +528,8 @@
                                                             <span class="input-group-text">
                                                                 mg/dl
                                                             </span>
-                                                            <div class="invalid-feedback">{{ form_errors.b_sugar?.[0] }}</div>
+                                                            <div class="invalid-feedback">{{ form_errors.b_sugar?.[0] }}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
@@ -509,7 +541,8 @@
                                                             <span class="input-group-text">
                                                                 mg/dl
                                                             </span>
-                                                            <div class="invalid-feedback">{{ form_errors.b_urea?.[0] }}</div>
+                                                            <div class="invalid-feedback">{{ form_errors.b_urea?.[0] }}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
@@ -521,18 +554,20 @@
                                                             <span class="input-group-text">
                                                                 mg/dl
                                                             </span>
-                                                            <div class="invalid-feedback">{{ form_errors.tbs?.[0] }}</div>
+                                                            <div class="invalid-feedback">{{ form_errors.tbs?.[0] }}
+                                                            </div>
                                                         </div>
                                                     </div>
 
                                                     <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">ملاحظة</label>
-                                                            <textarea class="form-control"
-                                                                :class="form_errors.lab_tests_notes ? 'is-invalid' : ''"
-                                                                v-model="form.lab_tests_notes" />
-                                                        
-                                                            <div class="invalid-feedback">{{ form_errors.lab_tests_notes?.[0]
-                                                            }}</div>
+                                                        <textarea class="form-control"
+                                                            :class="form_errors.lab_tests_notes ? 'is-invalid' : ''"
+                                                            v-model="form.lab_tests_notes" />
+
+                                                        <div class="invalid-feedback">{{
+                                                                form_errors.lab_tests_notes?.[0]
+                                                        }}</div>
                                                     </div>
                                                     <div class="col-12 col-lg-12 mb-4">
                                                         <label class="form-label">النتيجة </label>
@@ -541,14 +576,14 @@
                                                             v-model="form.result">
                                                             <option value='0'>لائق</option>
                                                             <option value='1'>فير لائق</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.result?.[0] }}
                                                         </div>
                                                     </div>
-                                                    <hr/>
-                                                    <br/>
-                                                    <div class="col-12 col-lg-6 mb-4">
+                                                    <hr />
+                                                    <br />
+                                                    <div class="col-12 col-lg-12 mb-4">
                                                         <label class="form-label">الدكتور</label>
                                                         <div class="input-group mb-2">
                                                             <select class="form-control"
@@ -559,10 +594,22 @@
                                                                     :value="choice.id" :key="choice.id">{{ choice.name
                                                                     }}</option>
                                                             </select>
-                                                            <div class="invalid-feedback">{{ form_errors.report_doctor?.[0]
+                                                            <div class="invalid-feedback">{{
+                                                                    form_errors.report_doctor?.[0]
                                                             }}</div>
 
                                                         </div>
+                                                    </div>
+
+                                                    <div class="col-12">
+                                                        <div class="form-label">ارفاق ملف</div>
+                                                        <input ref="attachmentFile" type="file" class="form-control"
+                                                            :class="form_errors.attachment ? 'is-invalid' : ''"
+                                                            @change="editAttachment" >
+                                                        <div class="invalid-feedback">{{ form_errors.attachment?.[0] }}</div>
+                                                        <a v-if="form.attachment && !form.attachment?.name" :href="form.attachment"
+                                                            target="_blank">{{ form.attachment }}</a>
+
                                                     </div>
                                                 </div>
                                             </fieldset>
@@ -608,9 +655,9 @@ export default {
     data() {
         return {
             form: {
-                report_client:'',
+                report_client: '',
                 name: '',
-                mobile:'',
+                mobile: '',
                 age: '',
                 passport_no: '',
                 date_of_issue: null,
@@ -618,14 +665,15 @@ export default {
                 nationality: '',
                 marital_status: '',
                 occupation: '',
-                
+                photo: null,
 
+                attachment: null,
                 id: '',
                 report_uid: '',
                 report_doctor: '',
                 report_date: null,
                 blood_pressure: '',
-               
+
                 b_sugar: '',
                 b_urea: "",
                 tbs: "",
@@ -633,33 +681,33 @@ export default {
 
                 history_of_respiratory_diseases: 0,
                 mental_illnesses: 0,
-                right_eye:0,
-                left_eye:0,
-                other_eyes_illnesses:'',
-                hearing:0,
-                chest_xray:0,
-                ecg:0,
-                clinical_examination_of_lungs:0,
-                abdominal_clinical_examination:0,
-                clinical_examination_of_limbs:0,
-                clinical_examination_of_skin:0,
-                general_examination_notes:'',
+                right_eye: 0,
+                left_eye: 0,
+                other_eyes_illnesses: '',
+                hearing: 0,
+                chest_xray: 0,
+                ecg: 0,
+                clinical_examination_of_lungs: 0,
+                abdominal_clinical_examination: 0,
+                clinical_examination_of_limbs: 0,
+                clinical_examination_of_skin: 0,
+                general_examination_notes: '',
 
-                general_urine_examination:0,
-                sugar:'',
-                albumin:'',
-                general_stool_examination:0,
-                worms:'',
-                bacteria:'',
-                v_cholera:'',
+                general_urine_examination: 0,
+                sugar: '',
+                albumin: '',
+                general_stool_examination: 0,
+                worms: '',
+                bacteria: '',
+                v_cholera: '',
 
-                hiv:0,
-                hbsag:0,
-                hcv:0,
-                vdrl:0,
+                hiv: 0,
+                hbsag: 0,
+                hcv: 0,
+                vdrl: 0,
 
-                lab_tests_notes:'',
-                result:0,
+                lab_tests_notes: '',
+                result: 0,
 
 
             },
@@ -678,14 +726,25 @@ export default {
     },
 
     methods: {
+        editImage() {
+            this.form.photo = this.$refs.file.files[0];
+            console.log(this.form.photo);
 
+        },
+        editAttachment() {
+            this.form.attachment = this.$refs.attachmentFile.files[0];
+            console.log(this.form.attachment);
+
+        },
         async submitForm() {
+            const headers = { 'Content-Type': 'multipart/form-data' };
+            if (this.form?.date_of_issue) this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
+            if (this.form.report_date) this.form.report_date = utilis.removeTime(this.form.report_date);
+            if (!this.form.photo?.name) delete this.form.photo;
+            if (!this.form.attachment?.name) delete this.form.attachment;
 
-            if(this.form?.date_of_issue)this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
-            if(this.form.report_date)this.form.report_date = utilis.removeTime(this.form.report_date);
 
-            
-            await this.post_method(this.url, this.form).then(() => {
+            await this.post_method(this.url, this.form, {headers}).then(() => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
                     let error_obj = this.$store.getters.getHttpError

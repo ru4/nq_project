@@ -77,6 +77,7 @@
 													<div class="form-label">الصورة الشخصية للعميل</div>
 													<input ref="file" type="file" class="form-control" :class="form_errors.photo ? 'is-invalid' : ''" @change="editImage" accept="image/*">
                                                     <div  class="invalid-feedback">{{ form_errors.photo?.[0]}}</div>
+                                                    <a v-if="form.photo && !form.photo?.name" :href="form.photo" target="_blank">{{ form.photo }}</a>
 
 												</div>
 												
@@ -166,7 +167,7 @@ export default {
             marital_status: '',
             occupation: '',
             mobile:'',
-            photo:'',
+            photo:null,
         },
         nationality_choices :[],
         marital_status_choices:[],
@@ -194,7 +195,7 @@ export default {
                 post_method = this.axios.put;
                 url = `/api/client/${this.form.id}/`
             } 
-
+            if(!this.form.photo?.name) delete this.form.photo;
             await post_method(url, this.form, {headers}).then(() => {
                      //Perform Success Action
                      if (this.$store.getters.getHttpError) 

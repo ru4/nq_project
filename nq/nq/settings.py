@@ -25,7 +25,7 @@ SITR_URL = "http://sabertests.com/reports/"
 SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG =1# bool(int(os.environ.get("DEBUG", default=False)))
+DEBUG = bool(int(os.environ.get("DEBUG", default=False)))
 
 ALLOWED_HOSTS = ['*']
 CORS_ALLOW_ALL_ORIGINS = True

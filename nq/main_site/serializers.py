@@ -165,7 +165,7 @@ class ReportSerializer(serializers.ModelSerializer):
 
 
     def create(self, validated_data):
-        # report_client = validated_data.pop('report_client')
+        report_client = validated_data.get('report_client')
         passport_no = validated_data.get('passport_no')
         name = validated_data.get('name')
         date_of_issue = validated_data.get('date_of_issue')
@@ -177,12 +177,15 @@ class ReportSerializer(serializers.ModelSerializer):
         mobile = validated_data.get('mobile')
 
         try:
-            Client.objects.get(passport_no=passport_no)
-            raise serializers.ValidationError({
-                "passport_no": [
-                    _("already exists!")
-                ]
-            })
+            if not report_client:
+                Client.objects.get(passport_no=passport_no)
+                raise serializers.ValidationError({
+                    "passport_no": [
+                        _("already exists!")
+                    ]
+                })
+            return Report.objects.create(**validated_data)
+
         except ObjectDoesNotExist:
             with transaction.atomic():
                 report_client = Client.objects.create(passport_no=passport_no, name=name,
