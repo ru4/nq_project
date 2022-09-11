@@ -1,0 +1,18 @@
+from rest_framework import permissions
+
+from .models import User
+
+
+class IsAdmin(permissions.BasePermission):
+    """
+    If user has verified TOTP device, require TOTP OTP.
+    """
+    message = "You do not have permission to perform this action."
+
+    def has_permission(self, request, view):
+        """Returns the permission based on the type of action"""
+        if request.user.role != User.ADMIN:
+            return False
+
+        else:
+            return True

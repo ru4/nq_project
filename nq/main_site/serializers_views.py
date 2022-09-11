@@ -1,7 +1,7 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.exceptions import ValidationError, PermissionDenied
 from rest_framework.viewsets import ModelViewSet
-
+from . import permissions as app_permissions
 from .models import Client, Doctor, Report, User, TestsIssueReport, place_of_issue_CHOICES, marital_status_CHOICES, \
     fittness_CHOICES, positivity_CHOICES, normality_CHOICES, status_CHOICES
 from .serializers import ClientSerializer, DoctorSerializer, ReportSerializer, UserSerializer, \
@@ -82,9 +82,7 @@ class ClientViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
-            """Returns the permission based on the type of action"""
-            if self.request.user.role != User.ADMIN:
-                raise PermissionDenied({"detail": _("غير مصرح لك!")})
+            return [app_permissions.IsAdmin(), permissions.IsAuthenticated()]
 
         return [permissions.IsAuthenticated()]
 
@@ -100,9 +98,7 @@ class DoctorViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
-            """Returns the permission based on the type of action"""
-            if self.request.user.role != User.ADMIN:
-                raise PermissionDenied({"detail": _("غير مصرح لك!")})
+            return [app_permissions.IsAdmin(), permissions.IsAuthenticated()]
 
         return [permissions.IsAuthenticated()]
 
@@ -131,9 +127,7 @@ class ReportViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
-            """Returns the permission based on the type of action"""
-            if self.request.user.role != User.ADMIN:
-                raise PermissionDenied({"detail": _("غير مصرح لك!")})
+            return [app_permissions.IsAdmin(), permissions.IsAuthenticated()]
 
         return [permissions.IsAuthenticated()]
 
@@ -151,9 +145,7 @@ class TestsIssueReportViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
-            """Returns the permission based on the type of action"""
-            if self.request.user.role != User.ADMIN:
-                raise PermissionDenied({"detail": _("غير مصرح لك!")})
+            return [app_permissions.IsAdmin(), permissions.IsAuthenticated()]
 
         if self.action == "retrieve":
             pin = self.request.GET.get("pin")
@@ -183,9 +175,7 @@ class UserViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
-            """Returns the permission based on the type of action"""
-            if self.request.user.role != User.ADMIN:
-                raise PermissionDenied({"detail": _("غير مصرح لك!")})
+            return [app_permissions.IsAdmin(), permissions.IsAuthenticated()]
 
         return [permissions.IsAuthenticated()]
 
