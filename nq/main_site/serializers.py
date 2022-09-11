@@ -1,4 +1,6 @@
 import json
+
+from actstream import action
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ObjectDoesNotExist, MultipleObjectsReturned
 from django.db import transaction
@@ -18,7 +20,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ('id', 'mobile', 'username', 'password', 'password2', 'email', 'first_name', 'last_name')
+        fields = ('id', 'mobile', 'username', 'role', 'password', 'password2', 'email', 'first_name', 'last_name')
         extra_kwargs = {
             'first_name': {'required': True},
             'last_name': {'required': True}
@@ -31,17 +33,31 @@ class UserSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        user = User.objects.create(
-            username=validated_data['username'],
-            email=validated_data['email'],
-            first_name=validated_data['first_name'],
-            last_name=validated_data['last_name']
-        )
+        password = validated_data.pop('password', None)
 
-        user.set_password(validated_data['password'])
-        user.save()
+        with transaction.atomic():
+            user = User.objects.create(**validated_data)
+            user.set_password(validated_data['password'])
+            user.save()
+            action.send(self.context['request'].user, verb=_('created user'), target=user)
 
         return user
+
+    def update(self, instance, validated_data):
+
+        password = validated_data.pop('password', None)
+
+        for (key, value) in validated_data.items():
+            setattr(instance, key, value)
+
+        if password is not None:
+            instance.set_password(password)
+
+        with transaction.atomic():
+            instance.save()
+            action.send(self.context['request'].user, verb=_('updated user'), target=instance)
+
+        return instance
 
 
 class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
@@ -82,7 +98,10 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
             })
 
         except ObjectDoesNotExist:
-            return Client.objects.create(**validated_data)
+            with transaction.atomic():
+                client = Client.objects.create(**validated_data)
+                action.send(self.context['request'].user, verb=_('created client'), target=client)
+            return client
 
     def update(self, instance, validated_data):
         try:
@@ -94,7 +113,10 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
             })
 
         except ObjectDoesNotExist:
-            return super().update(instance=instance, validated_data=validated_data)
+
+            with transaction.atomic():
+                action.send(self.context['request'].user, verb=_('updated client'), target=instance)
+                return super().update(instance=instance, validated_data=validated_data)
 
         except MultipleObjectsReturned:
             raise serializers.ValidationError({
@@ -109,6 +131,16 @@ class DoctorSerializer(serializers.ModelSerializer):
         model = Doctor
         fields = ['id', 'name', 'title', 'created_by', 'status']
 
+    def create(self, validated_data):
+        with transaction.atomic():
+            doctor = Doctor.objects.create(**validated_data)
+            action.send(self.context['request'].user, verb=_('created doctor'), target=doctor)
+        return doctor
+
+    def update(self, instance, validated_data):
+        with transaction.atomic():
+            action.send(self.context['request'].user, verb=_('updated doctor'), target=instance)
+            return super().update(instance=instance, validated_data=validated_data)
 
 class TestsIssueReportSerializer(serializers.ModelSerializer):
     issue_uid = serializers.IntegerField(required=False, read_only=True)
@@ -138,6 +170,18 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
 
     def get_created(self, obj):
         return obj.created.date()
+
+    def create(self, validated_data):
+        with transaction.atomic():
+            report = TestsIssueReport.objects.create(**validated_data)
+            action.send(self.context['request'].user, verb=_('created report'), target=report)
+        return report
+
+    def update(self, instance, validated_data):
+        with transaction.atomic():
+            action.send(self.context['request'].user, verb=_('updated report'), target=instance)
+            return super().update(instance=instance, validated_data=validated_data)
+
 
 
 class ReportSerializer(serializers.ModelSerializer):
@@ -184,7 +228,11 @@ class ReportSerializer(serializers.ModelSerializer):
                         _("already exists!")
                     ]
                 })
-            return Report.objects.create(**validated_data)
+
+            with transaction.atomic():
+                test = Report.objects.create(**validated_data)
+                action.send(self.context['request'].user, verb=_('created test'), target=test)
+            return test
 
         except ObjectDoesNotExist:
             with transaction.atomic():
@@ -192,5 +240,13 @@ class ReportSerializer(serializers.ModelSerializer):
                                                       date_of_issue=date_of_issue, place_of_issue=place_of_issue,
                                                       nationality=nationality, occupation=occupation, age=age,
                                                       marital_status=marital_status, mobile=mobile)
-                report = Report.objects.create(report_client=report_client, **validated_data)
-            return report
+                test = Report.objects.create(report_client=report_client, **validated_data)
+                action.send(self.context['request'].user, verb=_('created test'), target=test)
+
+            return test
+
+    def update(self, instance, validated_data):
+        with transaction.atomic():
+            action.send(self.context['request'].user, verb=_('updated test'), target=instance)
+            return super().update(instance=instance, validated_data=validated_data)
+

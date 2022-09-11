@@ -17,9 +17,10 @@ from django.utils.translation import gettext_lazy as _
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SITR_URL = "http://sabertests.com/reports/"
+SITR_URL = "https://sabertests.com/reports/"
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
+SITE_ID = 1
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get("SECRET_KEY")
@@ -39,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sites',
     'rest_framework',
     'rest_framework.authtoken',
 
@@ -47,7 +49,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'django_filters',
     "phonenumber_field",
-    'trench',
+    'actstream',
+    'moderation',
 ]
 
 MIDDLEWARE = [

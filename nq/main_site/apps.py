@@ -4,3 +4,10 @@ from django.apps import AppConfig
 class MainSiteConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'main_site'
+
+    def ready(self):
+        from actstream import registry
+        registry.register(self.get_model('Client'))
+        registry.register(self.get_model('Report'))
+        registry.register(self.get_model('TestsIssueReport'))
+        registry.register(self.get_model('Doctor'))

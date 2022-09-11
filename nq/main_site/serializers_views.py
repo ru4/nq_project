@@ -1,5 +1,5 @@
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError, PermissionDenied
 from rest_framework.viewsets import ModelViewSet
 
 from .models import Client, Doctor, Report, User, TestsIssueReport, place_of_issue_CHOICES, marital_status_CHOICES, \
@@ -80,15 +80,13 @@ class ClientViewSet(ModelViewSet):
     filter_backends = [filters.SearchFilter]
     search_fields = ['name', 'normalized_name', '=passport_no']
 
-    #
-    # def get_permissions(self):
-    #     """Returns the permission based on the type of action"""
-    #
-    #     if self.action == "OPTIONS":
-    #
-    #         return [permissions.AllowAny()]
-    #
-    #     return [permissions.IsAuthenticated()]
+    def get_permissions(self):
+        if self.action == "create" or self.action == "update":
+            """Returns the permission based on the type of action"""
+            if self.request.user.role != User.ADMIN:
+                raise PermissionDenied({"detail": _("غير مصرح لك!")})
+
+        return [permissions.IsAuthenticated()]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -99,6 +97,14 @@ class DoctorViewSet(ModelViewSet):
     serializer_class = DoctorSerializer
     filter_backends = [filters.SearchFilter]
     search_fields = ['name']
+
+    def get_permissions(self):
+        if self.action == "create" or self.action == "update":
+            """Returns the permission based on the type of action"""
+            if self.request.user.role != User.ADMIN:
+                raise PermissionDenied({"detail": _("غير مصرح لك!")})
+
+        return [permissions.IsAuthenticated()]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -123,6 +129,14 @@ class ReportViewSet(ModelViewSet):
     search_fields = ['=report_uid']
     lookup_field = "report_uid"
 
+    def get_permissions(self):
+        if self.action == "create" or self.action == "update":
+            """Returns the permission based on the type of action"""
+            if self.request.user.role != User.ADMIN:
+                raise PermissionDenied({"detail": _("غير مصرح لك!")})
+
+        return [permissions.IsAuthenticated()]
+
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
@@ -136,7 +150,10 @@ class TestsIssueReportViewSet(ModelViewSet):
     lookup_field = "issue_uid"
 
     def get_permissions(self):
-        """Returns the permission based on the type of action"""
+        if self.action == "create" or self.action == "update":
+            """Returns the permission based on the type of action"""
+            if self.request.user.role != User.ADMIN:
+                raise PermissionDenied({"detail": _("غير مصرح لك!")})
 
         if self.action == "retrieve":
             pin = self.request.GET.get("pin")
@@ -163,6 +180,14 @@ class UserViewSet(ModelViewSet):
     serializer_class = UserSerializer
     filter_backends = [filters.SearchFilter]
     search_fields = ['=username']
+
+    def get_permissions(self):
+        if self.action == "create" or self.action == "update":
+            """Returns the permission based on the type of action"""
+            if self.request.user.role != User.ADMIN:
+                raise PermissionDenied({"detail": _("غير مصرح لك!")})
+
+        return [permissions.IsAuthenticated()]
 
 
 class ChoicesInfo(APIView):

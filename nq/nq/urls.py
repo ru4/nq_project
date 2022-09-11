@@ -23,8 +23,6 @@ urlpatterns = [
     path('api-token-auth/', obtain_auth_token, name='api_token_auth'),  # <-- And here
     path('api/', include(main_site_urls)),
 
-    path('auth/', include('trench.urls')),
-    path('auth/', include('trench.urls.authtoken')),
 ]
 
 

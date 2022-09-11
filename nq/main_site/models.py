@@ -72,6 +72,16 @@ place_of_issue_CHOICES = (
 
 
 class User(AbstractUser):
+    ADMIN = 1
+    STAFF = 2
+
+    ROLE_CHOICES = (
+        (ADMIN, _('Admin')),
+        (STAFF, _('Staff')),
+    )
+    role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=STAFF, blank=True, null=True)
+    # You can create Role model separately and add ManyToMany if user has more than one role
+
     mobile = PhoneNumberField(unique=True, null=False, blank=False)
     username = models.CharField(max_length=50, blank=True, null=True, unique=True)
     email = models.EmailField(_('email address'), unique=True)

@@ -16,4 +16,5 @@ qrcode==7.3.1
 django-cors-headers
 django-filter
 django-phonenumber-field[phonenumbers]
-django-trench
+django-moderation
+git+https://github.com/justquick/django-activity-stream.git

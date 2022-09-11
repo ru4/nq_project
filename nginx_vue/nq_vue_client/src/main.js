@@ -33,6 +33,15 @@ axios.interceptors.response.use(
         router.push('/login/');
 
       } 
+      else if(error.response.status === 403){
+        store.dispatch('http_error', { error});
+        notify({
+
+            text: "غير مصرح لك!",
+            type: 'error',
+        
+          });
+      }
       else 
       {
         store.dispatch('http_error', { error});
