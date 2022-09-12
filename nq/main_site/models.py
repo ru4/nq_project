@@ -84,7 +84,7 @@ class User(AbstractUser):
 
     mobile = PhoneNumberField(unique=True, null=False, blank=False)
     username = models.CharField(max_length=50, blank=True, null=True, unique=True)
-    email = models.EmailField(_('email address'))
+    # email = models.EmailField(_('email address'))
     USERNAME_FIELD = 'username'
     REQUIRED_FIELDS = ['first_name', 'last_name']
 
