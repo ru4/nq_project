@@ -13,7 +13,7 @@ export default {
         }
       }
       )
-      .then(response => response.data);
+      .then(response => response?.data);
   },
   add_device(credentials, axios) {
     return axios
@@ -23,6 +23,6 @@ export default {
         }
       }
       )
-      .then(response => response.data);
+      .then(response => response?.data);
   },
 };

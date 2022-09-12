@@ -66,8 +66,8 @@ class TOTPVerifyView(APIView):
             if not device.confirmed:
                 device.confirmed = True
                 device.save()
-                user.is_two_factor_enabled = True
-                user.save()
+                # user.is_two_factor_enabled = True
+                # user.save()
             token, created = Token.objects.get_or_create(user=user)
             return Response(dict(token=token.key), status=HTTP_200_OK)
 
