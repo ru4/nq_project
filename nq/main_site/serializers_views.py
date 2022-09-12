@@ -1,3 +1,4 @@
+from actstream import action
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.exceptions import ValidationError, PermissionDenied
 from rest_framework.viewsets import ModelViewSet
@@ -18,6 +19,17 @@ from rest_framework.schemas import coreapi as coreapi_schema
 from rest_framework.views import APIView
 from django.utils.translation import gettext_lazy as _
 from django_countries import countries
+
+from rest_framework import filters
+
+
+class CustomSearchFilter(filters.SearchFilter):
+    def get_search_fields(self, view, request):
+        q = request.query_params.get('search')
+        if q:
+            action.send(request.user, verb=_('searched for %s' % q))
+
+        return super().get_search_fields(view, request)
 
 
 class ObtainAuthToken(APIView):
@@ -77,12 +89,12 @@ obtain_auth_token = ObtainAuthToken.as_view()
 class ClientViewSet(ModelViewSet):
     queryset = Client.objects.all()
     serializer_class = ClientSerializer
-    filter_backends = [filters.SearchFilter]
+    filter_backends = [CustomSearchFilter]
     search_fields = ['name', 'normalized_name', '=passport_no']
 
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
-            return [app_permissions.IsAdmin(), permissions.IsAuthenticated()]
+            return [permissions.IsAuthenticated()]
 
         return [permissions.IsAuthenticated()]
 
@@ -93,12 +105,12 @@ class ClientViewSet(ModelViewSet):
 class DoctorViewSet(ModelViewSet):
     queryset = Doctor.objects.all()
     serializer_class = DoctorSerializer
-    filter_backends = [filters.SearchFilter]
+    filter_backends = [CustomSearchFilter]
     search_fields = ['name']
 
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
-            return [app_permissions.IsAdmin(), permissions.IsAuthenticated()]
+            return [permissions.IsAuthenticated()]
 
         return [permissions.IsAuthenticated()]
 
@@ -109,7 +121,7 @@ class DoctorViewSet(ModelViewSet):
 class DoctorViewSetForFormList(ModelViewSet):
     queryset = Doctor.objects.all()
     serializer_class = DoctorSerializer
-    filter_backends = [filters.SearchFilter]
+    filter_backends = [CustomSearchFilter]
     search_fields = ['name']
     paginator = None  # -- add this
 
@@ -120,14 +132,14 @@ class DoctorViewSetForFormList(ModelViewSet):
 class ReportViewSet(ModelViewSet):
     queryset = Report.objects.all()
     serializer_class = ReportSerializer
-    filter_backends = [filters.SearchFilter, DjangoFilterBackend]
+    filter_backends = [CustomSearchFilter, DjangoFilterBackend]
     filterset_fields = ['report_client']
     search_fields = ['=report_uid']
     lookup_field = "report_uid"
 
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
-            return [app_permissions.IsAdmin(), permissions.IsAuthenticated()]
+            return [permissions.IsAuthenticated()]
 
         return [permissions.IsAuthenticated()]
 
@@ -138,28 +150,43 @@ class ReportViewSet(ModelViewSet):
 class TestsIssueReportViewSet(ModelViewSet):
     queryset = TestsIssueReport.objects.all()
     serializer_class = TestsIssueReportSerializer
-    filter_backends = [filters.SearchFilter, DjangoFilterBackend]
+    filter_backends = [CustomSearchFilter, DjangoFilterBackend]
     filterset_fields = ['report']
     search_fields = ['=issue_uid']
     lookup_field = "issue_uid"
 
-    def get_permissions(self):
-        if self.action == "create" or self.action == "update":
-            return [app_permissions.IsAdmin(), permissions.IsAuthenticated()]
+    def retrieve(self, request, *args, **kwargs):
+        # do your customization here
 
-        if self.action == "retrieve":
-            pin = self.request.GET.get("pin")
-            issue_uid = self.kwargs.get('issue_uid')
-            issue = ''
-            try:
-                issue = TestsIssueReport.objects.filter(issue_uid=issue_uid, random_pin=pin)
-            except Exception as e:
-                raise ValidationError({"detail": e})
+        pin = self.request.GET.get("pin")
 
-            if issue:
-                return [permissions.AllowAny()]
+        issue_uid = self.kwargs.get('issue_uid')
+
+        issue = ''
+        try:
+            issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
+        except Exception as e:
+            raise ValidationError({"detail": e})
+
+        if issue:
+            # user = self.request.user
+            if not request.user.is_anonymous:
+                action.send(self.request.user, verb=_('viewed report'), target=issue)
             else:
-                raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})
+                action.send(issue, verb=_('report was viewed from %s' % self.request.META['REMOTE_ADDR']))
+
+        if not issue:
+            raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})
+
+        serializer = self.get_serializer(issue)
+        return Response(serializer.data)
+
+    def get_permissions(self):
+        if self.action == "retrieve":
+            return [permissions.AllowAny()]
+
+        if self.action == "create" or self.action == "update":
+            return [permissions.IsAuthenticated()]
 
         return [permissions.IsAuthenticated()]
 
@@ -170,7 +197,7 @@ class TestsIssueReportViewSet(ModelViewSet):
 class UserViewSet(ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    filter_backends = [filters.SearchFilter]
+    filter_backends = [CustomSearchFilter]
     search_fields = ['=username']
 
     def get_permissions(self):
