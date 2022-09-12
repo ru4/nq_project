@@ -3,12 +3,26 @@ export default {
     return axios
       .post('/api-token-auth/', credentials)
       .then(response => response);
-     
+
   },
-  signUp(credentials, axios) {
+  device_confirm(credentials, axios) {
     return axios
-      .post('/sign-up/', credentials)
+      .post(`/api/totp/login/${credentials.otp}/`,{}, {
+        headers: {
+          Authorization: `token ${credentials.token}`
+        }
+      }
+      )
       .then(response => response.data);
   },
-
+  add_device(credentials, axios) {
+    return axios
+      .get('/api/totp/create/', {
+        headers: {
+          Authorization: `token ${credentials.token}`
+        }
+      }
+      )
+      .then(response => response.data);
+  },
 };

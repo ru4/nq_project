@@ -1,6 +1,20 @@
 from rest_framework import permissions
 
 from .models import User
+from django_otp import user_has_device
+
+
+class IsOtpVerified(permissions.BasePermission):
+    """
+    If user has verified TOTP device, require TOTP OTP.
+    """
+    message = "You do not have permission to perform this action until you verify your OTP device."
+
+    def has_permission(self, request, view):
+        if user_has_device(request.user, confirmed=True):
+            return True
+        else:
+            return False
 
 
 class IsAdmin(permissions.BasePermission):

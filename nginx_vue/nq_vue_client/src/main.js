@@ -45,9 +45,12 @@ axios.interceptors.response.use(
       else 
       {
         store.dispatch('http_error', { error});
+        let msg = "حدث خطأ ما!";
+        if(error.response.data.detail) msg = error.response.data.detail;
+            
         notify({
-
-            text: "حدث خطأ ما!",
+          
+            text: msg,
             type: 'error',
         
           });

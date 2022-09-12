@@ -12,7 +12,10 @@ router.register(r'report-issue', TestsIssueReportViewSet, basename='report-issue
 router.register(r'user', UserViewSet, basename='user')
 
 urlpatterns = [
-    path('choices/', ChoicesInfo.as_view(), name='choices')
+    path('choices/', ChoicesInfo.as_view(), name='choices'),
+
+    re_path(r'^totp/create/$', TOTPCreateView.as_view(), name='totp-create'),
+    re_path(r'^totp/login/(?P<token>[0-9]{6})/$', TOTPVerifyView.as_view(), name='totp-login'),
 ]
 
 urlpatterns += router.urls

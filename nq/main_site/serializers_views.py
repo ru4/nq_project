@@ -1,19 +1,18 @@
 from actstream import action
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.exceptions import ValidationError, PermissionDenied
+from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_200_OK
 from rest_framework.viewsets import ModelViewSet
 from . import permissions as app_permissions
 from .models import Client, Doctor, Report, User, TestsIssueReport, place_of_issue_CHOICES, marital_status_CHOICES, \
     fittness_CHOICES, positivity_CHOICES, normality_CHOICES, status_CHOICES
 from .serializers import ClientSerializer, DoctorSerializer, ReportSerializer, UserSerializer, \
     TestsIssueReportSerializer
-from rest_framework import filters, permissions, status
 
 from rest_framework import parsers, renderers
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.serializers import AuthTokenSerializer
 from rest_framework.compat import coreapi, coreschema
-from rest_framework.response import Response
 from rest_framework.schemas import ManualSchema
 from rest_framework.schemas import coreapi as coreapi_schema
 from rest_framework.views import APIView
@@ -22,14 +21,57 @@ from django_countries import countries
 
 from rest_framework import filters
 
+from rest_framework import views, permissions
+from rest_framework.response import Response
+from rest_framework import status
+from django_otp import devices_for_user
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
-class CustomSearchFilter(filters.SearchFilter):
-    def get_search_fields(self, view, request):
-        q = request.query_params.get('search')
-        if q:
-            action.send(request.user, verb=_('searched for %s' % q))
 
-        return super().get_search_fields(view, request)
+def get_user_totp_device(self, user, confirmed=None):
+    devices = devices_for_user(user, confirmed=confirmed)
+    for device in devices:
+        if isinstance(device, TOTPDevice):
+            return device
+
+
+class TOTPCreateView(views.APIView):
+    """
+    Use this endpoint to set up a new TOTP device
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, format=None):
+        user = request.user
+        device = get_user_totp_device(self, user)
+        if not device:
+            device = user.totpdevice_set.create(confirmed=False)
+        url = device.config_url
+        return Response(url, status=status.HTTP_201_CREATED)
+
+
+class TOTPVerifyView(APIView):
+    """
+    Api to verify/enable a TOTP device
+    """
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def post(self, request, token, format=None):
+        user = request.user
+        device = get_user_totp_device(self, user)
+        if not device:
+            raise ValidationError({"detail": _("This user has not setup two factor authentication")})
+
+        if not device == None and device.verify_token(token):
+            if not device.confirmed:
+                device.confirmed = True
+                device.save()
+                user.is_two_factor_enabled = True
+                user.save()
+            token, created = Token.objects.get_or_create(user=user)
+            return Response(dict(token=token.key), status=HTTP_200_OK)
+
+        raise ValidationError({"detail": _("رمز خاطئ")})
 
 
 class ObtainAuthToken(APIView):
@@ -80,10 +122,30 @@ class ObtainAuthToken(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data['user']
         token, created = Token.objects.get_or_create(user=user)
+
+        # to inforce otp login
+        device = get_user_totp_device(self, user)
+        if not device:
+            return Response({"detail": _("يجب اضافة جهاز اولا!"),
+                             'token': token.key, 'user': user.username, 'is_add_device': 1})
+            # raise ValidationError({"detail": _("يجب اضافة جهاز اولا!"), 'add_device': 1})
+
+        device.confirmed = False
+        device.save()
+
         return Response({'token': token.key, 'user': user.username})
 
 
 obtain_auth_token = ObtainAuthToken.as_view()
+
+
+class CustomSearchFilter(filters.SearchFilter):
+    def get_search_fields(self, view, request):
+        q = request.query_params.get('search')
+        if q:
+            action.send(request.user, verb=_('searched for %s' % q))
+
+        return super().get_search_fields(view, request)
 
 
 class ClientViewSet(ModelViewSet):
@@ -93,10 +155,7 @@ class ClientViewSet(ModelViewSet):
     search_fields = ['name', 'normalized_name', '=passport_no']
 
     def get_permissions(self):
-        if self.action == "create" or self.action == "update":
-            return [permissions.IsAuthenticated()]
-
-        return [permissions.IsAuthenticated()]
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -109,10 +168,7 @@ class DoctorViewSet(ModelViewSet):
     search_fields = ['name']
 
     def get_permissions(self):
-        if self.action == "create" or self.action == "update":
-            return [permissions.IsAuthenticated()]
-
-        return [permissions.IsAuthenticated()]
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -138,10 +194,7 @@ class ReportViewSet(ModelViewSet):
     lookup_field = "report_uid"
 
     def get_permissions(self):
-        if self.action == "create" or self.action == "update":
-            return [permissions.IsAuthenticated()]
-
-        return [permissions.IsAuthenticated()]
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -157,12 +210,10 @@ class TestsIssueReportViewSet(ModelViewSet):
 
     def retrieve(self, request, *args, **kwargs):
         # do your customization here
-
         pin = self.request.GET.get("pin")
-
         issue_uid = self.kwargs.get('issue_uid')
-
         issue = ''
+
         try:
             issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
         except Exception as e:
@@ -185,10 +236,7 @@ class TestsIssueReportViewSet(ModelViewSet):
         if self.action == "retrieve":
             return [permissions.AllowAny()]
 
-        if self.action == "create" or self.action == "update":
-            return [permissions.IsAuthenticated()]
-
-        return [permissions.IsAuthenticated()]
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -201,10 +249,7 @@ class UserViewSet(ModelViewSet):
     search_fields = ['=username']
 
     def get_permissions(self):
-        if self.action == "create" or self.action == "update":
-            return [app_permissions.IsAdmin(), permissions.IsAuthenticated()]
-
-        return [permissions.IsAuthenticated()]
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
 
 class ChoicesInfo(APIView):
