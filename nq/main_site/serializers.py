@@ -12,6 +12,7 @@ from .models import Client, Doctor, Report, User, TestsIssueReport, marital_stat
 from django.db.models import Q
 
 from django.core import serializers as djs
+from moderation.helpers import automoderate
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -67,11 +68,13 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     last_report_date = serializers.SerializerMethodField(read_only=True)
     normalized_name = serializers.CharField(read_only=True)
 
+    moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
+
     class Meta:
         model = Client
         fields = ['id', 'name', 'normalized_name', 'mobile', 'passport_no', 'age', 'date_of_issue', 'place_of_issue',
                   'nationality', 'marital_status', 'occupation', 'reports', 'created_by', 'status',
-                  'reports_count', 'reports_issues_count', 'last_report_date', 'photo']
+                  'reports_count', 'reports_issues_count', 'last_report_date', 'photo', 'moderation_status']
         extra_kwargs = {
             'passport_no': {'validators': []},
         }
@@ -101,6 +104,7 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
             with transaction.atomic():
                 client = Client.objects.create(**validated_data)
                 action.send(self.context['request'].user, verb=_('created client'), target=client)
+                client.moderated_object.approve(by=self.context['request'].user, reason='Created!')
             return client
 
     def update(self, instance, validated_data):
@@ -127,20 +131,24 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 
 
 class DoctorSerializer(serializers.ModelSerializer):
+    moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
+
     class Meta:
         model = Doctor
-        fields = ['id', 'name', 'title', 'created_by', 'status']
+        fields = ['id', 'name', 'title', 'created_by', 'status', 'moderation_status']
 
     def create(self, validated_data):
         with transaction.atomic():
             doctor = Doctor.objects.create(**validated_data)
             action.send(self.context['request'].user, verb=_('created doctor'), target=doctor)
+            doctor.moderated_object.approve(by=self.context['request'].user, reason='Created!')
         return doctor
 
     def update(self, instance, validated_data):
         with transaction.atomic():
             action.send(self.context['request'].user, verb=_('updated doctor'), target=instance)
             return super().update(instance=instance, validated_data=validated_data)
+
 
 class TestsIssueReportSerializer(serializers.ModelSerializer):
     issue_uid = serializers.IntegerField(required=False, read_only=True)
@@ -174,14 +182,15 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         with transaction.atomic():
             report = TestsIssueReport.objects.create(**validated_data)
-            action.send(self.context['request'].user, verb=_('created report'), target=report)
+            action.send(self.context['request'].user, verb=_('created report'), action_object=report,
+                        target=report.report.report_client)
         return report
 
     def update(self, instance, validated_data):
         with transaction.atomic():
-            action.send(self.context['request'].user, verb=_('updated report'), target=instance)
+            action.send(self.context['request'].user, verb=_('updated report'), action_object=instance,
+                        target=instance.report.report_client)
             return super().update(instance=instance, validated_data=validated_data)
-
 
 
 class ReportSerializer(serializers.ModelSerializer):
@@ -189,6 +198,8 @@ class ReportSerializer(serializers.ModelSerializer):
     reports_issues = TestsIssueReportSerializer(many=True, read_only=True)
     # report_client = serializers.IntegerField(required=False)
     normalized_name = serializers.CharField(read_only=True)
+
+    moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
     class Meta:
         model = Report
@@ -201,12 +212,11 @@ class ReportSerializer(serializers.ModelSerializer):
                   'blood_pressure', 'general_examination_notes', 'general_urine_examination',
                   'sugar', 'albumin', 'general_stool_examination', 'worms', 'bacteria', 'v_cholera',
                   'hiv', 'hbsag', 'hcv', 'vdrl', 'mps', 'b_sugar', 'b_urea', 'tbs', 'lab_tests_notes',
-                  'result', 'created_by', 'status', 'reports_issues', 'attachment',
+                  'result', 'created_by', 'status', 'reports_issues', 'attachment', 'moderation_status',
 
                   'name', 'normalized_name', 'age', 'passport_no', 'date_of_issue', 'place_of_issue',
                   'nationality', 'occupation', 'marital_status', 'mobile', 'photo'
                   ]
-
 
     def create(self, validated_data):
         report_client = validated_data.get('report_client')
@@ -231,7 +241,10 @@ class ReportSerializer(serializers.ModelSerializer):
 
             with transaction.atomic():
                 test = Report.objects.create(**validated_data)
-                action.send(self.context['request'].user, verb=_('created test'), target=test)
+                action.send(self.context['request'].user, verb=_('created test'), action_object=test,
+                            target=test.report_client)
+                test.moderated_object.approve(by=self.context['request'].user, reason='Created!')
+
             return test
 
         except ObjectDoesNotExist:
@@ -241,12 +254,14 @@ class ReportSerializer(serializers.ModelSerializer):
                                                       nationality=nationality, occupation=occupation, age=age,
                                                       marital_status=marital_status, mobile=mobile)
                 test = Report.objects.create(report_client=report_client, **validated_data)
-                action.send(self.context['request'].user, verb=_('created test'), target=test)
+                action.send(self.context['request'].user, verb=_('created test'), action_object=test,
+                            target=test.report_client)
+                test.moderated_object.approve(by=self.context['request'].user, reason='Created!')
 
             return test
 
     def update(self, instance, validated_data):
         with transaction.atomic():
-            action.send(self.context['request'].user, verb=_('updated test'), target=instance)
+            action.send(self.context['request'].user, verb=_('updated test'), action_object=instance,
+                        target=instance.report_client)
             return super().update(instance=instance, validated_data=validated_data)
-

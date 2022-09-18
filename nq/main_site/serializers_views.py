@@ -222,9 +222,11 @@ class TestsIssueReportViewSet(ModelViewSet):
         if issue:
             # user = self.request.user
             if not request.user.is_anonymous:
-                action.send(self.request.user, verb=_('viewed report'), target=issue)
+                action.send(self.request.user, verb=_('viewed report'), action_object=issue,
+                            target=issue.report.report_client)
             else:
-                action.send(issue, verb=_('report was viewed from %s' % self.request.META['REMOTE_ADDR']))
+                action.send(issue, verb=_('report was viewed from %s' % self.request.META['REMOTE_ADDR']),
+                            target=issue.report.report_client)
 
         if not issue:
             raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})

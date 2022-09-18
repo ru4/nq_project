@@ -1,138 +1,193 @@
 <template>
-<SideBar/>
+    <SideBar />
 
     <div class="page">
-      <div class="page-wrapper">
-        <div class="container-xl">
-          <!-- Page title -->
-          <div class="page-header d-print-none">
-            <div class="row align-items-center">
-              <div class="col">
-                <!-- Page pre-title -->
-                <div class="page-pretitle">
+        <div class="page-wrapper">
+            <div class="container-xl">
+                <!-- Page title -->
+                <div class="page-header d-print-none">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <!-- Page pre-title -->
+                            <div class="page-pretitle">
+                            </div>
+                            <h2 v-if="form.id" class="page-title">
+                                تعديل عميل
+                            </h2>
+                            <h2 v-else class="page-title">
+                                إضافة عميل جديد
+                            </h2>
+                        </div>
+                    </div>
                 </div>
-                <h2 v-if="form.id" class="page-title">
-				تعديل عميل 
-                </h2>
-                <h2 v-else class="page-title">
-				إضافة عميل جديد
-                </h2>
-              </div>
             </div>
-          </div>
-        </div>
-        <div class="page-body">
-			<div class="container-xl">
-				<div class="row row-cards">
-					<div class="col-12">
-						<form v-on:submit.prevent="submitForm" class="card card-md" >
-                            <div v-if="form_errors" class="invalid-feedback">{{ form_errors.non_field_errors }}</div>
-							<div class="card-header">
-								<h4 class="card-title">بيانات العميل </h4>
-							</div>
-							<div class="card-body">
-								<div class="row">
-								
-									<div class="col-12 col-lg-6">
-										<label class="form-label">البيانات الأساسية</label>
-										<fieldset class="form-fieldset col-12 mb-4">
-											<div class="row divide-y">
-												<div class="col-12 mb-3">
-													<label class="form-label">الاسم</label>
-                                                    <input class="form-control" :class="form_errors.name ? 'is-invalid' : ''" v-model="form.name" placeholder="الأسم" />
-                                                    <div class="invalid-feedback">{{ form_errors.name?.[0] }}</div>
-												</div>
-												<div class="col-12 mb-3">
-													<label class="form-label">العمر</label>
-                                                    <input type="number" class="form-control"  :class="form_errors.age ? 'is-invalid' : ''" v-model="form.age"  />
-                                                    <div class="invalid-feedback">{{ form_errors.age?.[0] }}</div>
-												</div>
-												<div class="col-6 mb-3">
-													<label class="form-label">الحالة الاجتماعية</label>
-                                                    <select class="form-control"  :class="form_errors.marital_status ? 'is-invalid' : ''" v-model="form.marital_status" placeholder="الحالةالإجتماعية ..">
-                                                    <option value="" disabled hidden>الحالة الإجتماعية ..</option>
-                                                    <option v-for="choice in marital_status_choices" :value="choice.value" :key="choice.value">{{ choice.display_name }}</option>
-                                                    </select>                                                    
-                                                    <div  class="invalid-feedback">{{ form_errors.marital_status?.[0] }}</div>
-												</div>
-												<div class="col-6 mb-3">
-													<label class="form-label">الجنسية</label>
-                                                    <select class="form-control" :class="form_errors.nationality ? 'is-invalid' : ''" v-model="form.nationality">
-													<option value="" disabled hidden>الجنسية ..</option>
-                                                    <option v-for="choice in nationality_choices" :value="choice.value" :key="choice.value">{{ choice.display_name }}</option>
-                                                    </select>
-                                                    <div  class="invalid-feedback">{{ form_errors.nationality?.[0] }}</div>
-												</div>
-												<div class="col-6 mb-3">
-													<label class="form-label">المهنة</label>
-													<input class="form-control" :class="form_errors.occupation ? 'is-invalid' : ''" v-model="form.occupation" placeholder="المهنة" />
-                                                    <div class="invalid-feedback">{{ form_errors.occupation?.[0]}}</div>
-												</div>
-												<div class="col-6 mb-3">
-													<label class="form-label">رقم الهاتف</label>
-													<input class="form-control" :class="form_errors.mobile ? 'is-invalid' : ''" v-model="form.mobile" placeholder="رقم الهاتف" />
-                                                    <div  class="invalid-feedback">{{ form_errors.mobile?.[0]}}</div>
-												</div>
-                                                <div class="col-12">
-													<div class="form-label">الصورة الشخصية للعميل</div>
-													<input ref="file" type="file" class="form-control" :class="form_errors.photo ? 'is-invalid' : ''" @change="editImage" accept="image/*">
-                                                    <div  class="invalid-feedback">{{ form_errors.photo?.[0]}}</div>
-                                                    <a v-if="form.photo && !form.photo?.name" :href="form.photo" target="_blank">{{ form.photo }}</a>
-
-												</div>
-												
-											</div>
-										</fieldset>
-										
-									</div>
-										
-									<div class="col-12 col-lg-6">
-									
-										<label class="form-label">جواز العميل</label>
-										<fieldset class="form-fieldset col-12 mb-4">
-											<div class="row">
-												<div class="col-12 col-lg-6 mb-3">
-													<label class="form-label">رقم الجواز</label>
-                                                    <input class="form-control"  :class="form_errors.passport_no ? 'is-invalid' : ''" v-model="form.passport_no" placeholder="رقم الجواز" />
-                                                    <div class="invalid-feedback">{{ form_errors.passport_no?.[0]}}</div>												</div>
-                                                <div class="col-12 col-lg-6 mb-3">
-													<label class="form-label">مكان الإصدار</label>
-                                                    <select class="form-control"  :class="form_errors.place_of_issue ? 'is-invalid' : ''" v-model="form.place_of_issue">
-													<option value="" disabled hidden>مكان الإصدار ..</option>
-                                                    <option v-for="choice in place_of_issue_choices" :value="choice.value" :key="choice.value">{{ choice.display_name }}</option>
-                                                    </select>
-                                                    <div class="invalid-feedback">{{ form_errors.place_of_issue?.[0] }}</div>
-												</div>
-												<div class="col-12 mb-3">
-													<label class="form-label">تاريخ الإصدار</label>
-                                                    <input type="date" class="form-control" :class="form_errors.date_of_issue ? 'is-invalid' : ''" v-model="form.date_of_issue"  />
-                                                    <div class="invalid-feedback">{{ form_errors.date_of_issue?.[0]}}</div>												
+            <div class="page-body">
+                <div class="container-xl">
+                    <div class="row row-cards">
+                        <div class="col-12">
+                            <form v-on:submit.prevent="submitForm" class="card card-md">
+                                <div v-if="form_errors" class="invalid-feedback">{{ form_errors.non_field_errors }}
+                                </div>
+                                <div class="card-header">
+                                    <h4 class="card-title">بيانات العميل </h4>
+                                </div>
+                                <div class="card-body">
+                                    <div v-if="form?.moderation_status == 2" class="row">
+                                        <div class="col-12">
+                                            <div class="alert alert-info alert-dismissible" role="alert">
+                                                <div class="d-flex">
+                                                    <div>
+                                                        <!-- Download SVG icon from http://tabler-icons.io/i/info-circle -->
+                                                        <!-- SVG icon code with class="alert-icon" -->
+                                                    </div>
+                                                    <div>
+                                                        <h4 class="alert-title">تحت الموافقة</h4>
+                                                        <div class="text-muted">هذا العنصر لازال يتطلب موافقة المدير على
+                                                            التعديلات</div>
+                                                    </div>
                                                 </div>
-											</div>
-										</fieldset>
-										
-										
-									</div>
-								</div>
-									
-									
-							</div>
-								
-							<div class="card-footer text-end">
-								<div class="d-flex order-reversed">
-									<!-- <a href="#" class="btn btn-link">إلغاء</a> -->
-									<button type="submit" class="btn btn-primary ms-auto">حفظ  </button>
-								</div>
-							</div>
-						</form>
-					</div>
-				</div>
-			</div>
-        </div>
+                                            </div>
+                                        </div>
+                                    </div>
 
-        <FooterBar/>
-        <!-- footer -->
-      </div>
+                                    ß<div class="row">
+
+                                        <div class="col-12 col-lg-6">
+                                            <label class="form-label">البيانات الأساسية</label>
+                                            <fieldset class="form-fieldset col-12 mb-4">
+                                                <div class="row divide-y">
+                                                    <div class="col-12 mb-3">
+                                                        <label class="form-label">الاسم</label>
+                                                        <input class="form-control"
+                                                            :class="form_errors.name ? 'is-invalid' : ''"
+                                                            v-model="form.name" placeholder="الأسم" />
+                                                        <div class="invalid-feedback">{{ form_errors.name?.[0] }}</div>
+                                                    </div>
+                                                    <div class="col-12 mb-3">
+                                                        <label class="form-label">العمر</label>
+                                                        <input type="number" class="form-control"
+                                                            :class="form_errors.age ? 'is-invalid' : ''"
+                                                            v-model="form.age" />
+                                                        <div class="invalid-feedback">{{ form_errors.age?.[0] }}</div>
+                                                    </div>
+                                                    <div class="col-6 mb-3">
+                                                        <label class="form-label">الحالة الاجتماعية</label>
+                                                        <select class="form-control"
+                                                            :class="form_errors.marital_status ? 'is-invalid' : ''"
+                                                            v-model="form.marital_status"
+                                                            placeholder="الحالةالإجتماعية ..">
+                                                            <option value="" disabled hidden>الحالة الإجتماعية ..
+                                                            </option>
+                                                            <option v-for="choice in marital_status_choices"
+                                                                :value="choice.value" :key="choice.value">{{
+                                                                choice.display_name }}</option>
+                                                        </select>
+                                                        <div class="invalid-feedback">{{ form_errors.marital_status?.[0]
+                                                        }}</div>
+                                                    </div>
+                                                    <div class="col-6 mb-3">
+                                                        <label class="form-label">الجنسية</label>
+                                                        <select class="form-control"
+                                                            :class="form_errors.nationality ? 'is-invalid' : ''"
+                                                            v-model="form.nationality">
+                                                            <option value="" disabled hidden>الجنسية ..</option>
+                                                            <option v-for="choice in nationality_choices"
+                                                                :value="choice.value" :key="choice.value">{{
+                                                                choice.display_name }}</option>
+                                                        </select>
+                                                        <div class="invalid-feedback">{{ form_errors.nationality?.[0] }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6 mb-3">
+                                                        <label class="form-label">المهنة</label>
+                                                        <input class="form-control"
+                                                            :class="form_errors.occupation ? 'is-invalid' : ''"
+                                                            v-model="form.occupation" placeholder="المهنة" />
+                                                        <div class="invalid-feedback">{{ form_errors.occupation?.[0]}}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6 mb-3">
+                                                        <label class="form-label">رقم الهاتف</label>
+                                                        <input class="form-control"
+                                                            :class="form_errors.mobile ? 'is-invalid' : ''"
+                                                            v-model="form.mobile" placeholder="رقم الهاتف" />
+                                                        <div class="invalid-feedback">{{ form_errors.mobile?.[0]}}</div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="form-label">الصورة الشخصية للعميل</div>
+                                                        <input ref="file" type="file" class="form-control"
+                                                            :class="form_errors.photo ? 'is-invalid' : ''"
+                                                            @change="editImage" accept="image/*">
+                                                        <div class="invalid-feedback">{{ form_errors.photo?.[0]}}</div>
+                                                        <a v-if="form.photo && !form.photo?.name" :href="form.photo"
+                                                            target="_blank">{{ form.photo }}</a>
+
+                                                    </div>
+
+                                                </div>
+                                            </fieldset>
+
+                                        </div>
+
+                                        <div class="col-12 col-lg-6">
+
+                                            <label class="form-label">جواز العميل</label>
+                                            <fieldset class="form-fieldset col-12 mb-4">
+                                                <div class="row">
+                                                    <div class="col-12 col-lg-6 mb-3">
+                                                        <label class="form-label">رقم الجواز</label>
+                                                        <input class="form-control"
+                                                            :class="form_errors.passport_no ? 'is-invalid' : ''"
+                                                            v-model="form.passport_no" placeholder="رقم الجواز" />
+                                                        <div class="invalid-feedback">{{ form_errors.passport_no?.[0]}}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12 col-lg-6 mb-3">
+                                                        <label class="form-label">مكان الإصدار</label>
+                                                        <select class="form-control"
+                                                            :class="form_errors.place_of_issue ? 'is-invalid' : ''"
+                                                            v-model="form.place_of_issue">
+                                                            <option value="" disabled hidden>مكان الإصدار ..</option>
+                                                            <option v-for="choice in place_of_issue_choices"
+                                                                :value="choice.value" :key="choice.value">{{
+                                                                choice.display_name }}</option>
+                                                        </select>
+                                                        <div class="invalid-feedback">{{ form_errors.place_of_issue?.[0]
+                                                        }}</div>
+                                                    </div>
+                                                    <div class="col-12 mb-3">
+                                                        <label class="form-label">تاريخ الإصدار</label>
+                                                        <input type="date" class="form-control"
+                                                            :class="form_errors.date_of_issue ? 'is-invalid' : ''"
+                                                            v-model="form.date_of_issue" />
+                                                        <div class="invalid-feedback">{{
+                                                        form_errors.date_of_issue?.[0]}}</div>
+                                                    </div>
+                                                </div>
+                                            </fieldset>
+
+
+                                        </div>
+                                    </div>
+
+
+                                </div>
+
+                                <div class="card-footer text-end">
+                                    <div class="d-flex order-reversed">
+                                        <!-- <a href="#" class="btn btn-link">إلغاء</a> -->
+                                        <button type="submit" class="btn btn-primary ms-auto">حفظ </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <FooterBar />
+            <!-- footer -->
+        </div>
     </div>
 </template>
 
@@ -149,91 +204,88 @@ import * as utilis from '@/script.js';
 
 export default {
     components: {
-    FooterBar,
-    SideBar,
-    
-},
-  data() {
-    return {
-        
-        form:{
-            id:'',
-            name: '',
-            age :'',
-            passport_no: '',
-            date_of_issue: null,
-            place_of_issue: '',
-            nationality: '',
-            marital_status: '',
-            occupation: '',
-            mobile:'',
-            photo:null,
-        },
-        nationality_choices :[],
-        marital_status_choices:[],
-        place_of_issue_choices:[],
+        FooterBar,
+        SideBar,
 
-        msg:'',
-        form_errors:[]
-    }
-  },
-     
+    },
+    data() {
+        return {
+
+            form: {
+                id: '',
+                name: '',
+                age: '',
+                passport_no: '',
+                date_of_issue: null,
+                place_of_issue: '',
+                nationality: '',
+                marital_status: '',
+                occupation: '',
+                mobile: '',
+                photo: null,
+                moderation_status: '',
+            },
+            nationality_choices: [],
+            marital_status_choices: [],
+            place_of_issue_choices: [],
+
+            msg: '',
+            form_errors: []
+        }
+    },
+
     methods: {
-        editImage()
-        {
+        editImage() {
             this.form.photo = this.$refs.file.files[0];
             console.log(this.form.photo);
 
         },
-        async submitForm(){
+        async submitForm() {
             const headers = { 'Content-Type': 'multipart/form-data' };
             this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
             let post_method = this.axios.post;
             let url = `/api/client/`
-            if(this.form.id)
-            {
+            if (this.form.id) {
                 post_method = this.axios.put;
                 url = `/api/client/${this.form.id}/`
-            } 
-            if(!this.form.photo?.name) delete this.form.photo;
-            await post_method(url, this.form, {headers}).then(() => {
-                     //Perform Success Action
-                     if (this.$store.getters.getHttpError) 
-                     {
-                        let error_obj = this.$store.getters.getHttpError
-                        this.msg  = error_obj.message;
-                        if(error_obj.response.data) this.form_errors = error_obj.response.data;
-                     
-                     }
-                     
-                     else this.$router.replace('/client/');
-                 });
-          
+            }
+            if (!this.form.photo?.name) delete this.form.photo;
+            await post_method(url, this.form, { headers }).then(() => {
+                //Perform Success Action
+                if (this.$store.getters.getHttpError) {
+                    let error_obj = this.$store.getters.getHttpError
+                    this.msg = error_obj.message;
+                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
+
+                }
+
+                else this.$router.replace('/client/');
+            });
+
 
         },
         async getData() {
-            
+
             const response = await this.axios.options('/api/client/');
-            
-            if(response){
+
+            if (response) {
                 this.nationality_choices = response.data.actions.POST.nationality.choices;
                 this.marital_status_choices = response.data.actions.POST.marital_status.choices;
                 this.place_of_issue_choices = response.data.actions.POST.place_of_issue.choices;
-             }
+            }
             // set the data returned as tasks
-            if(this.form.id)
-            {
+            if (this.form.id) {
                 const response = await this.axios.get(`/api/client/${this.form.id}/`);
                 // set the data returned as tasks
-                if (response) this.form = response.data; 
+                if (response) this.form = response.data;
             }
             if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
 
         },
     },
-     async created() {
-            this.form.id = this.$route.params.id;
-            this.getData();
+    async created() {
+        this.form.id = this.$route.params.id;
+        this.getData();
 
 
     },

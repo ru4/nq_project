@@ -27,6 +27,24 @@
                                     <h4 class="card-title">نظرة عامة حول العميل</h4>
                                 </div>
                                 <div class="card-body">
+                                    <div v-if="client?.moderation_status == 2" class="row">
+                                        <div class="col-12">
+                                            <div class="alert alert-info alert-dismissible" role="alert">
+                                                <div class="d-flex">
+                                                    <div>
+                                                        <!-- Download SVG icon from http://tabler-icons.io/i/info-circle -->
+                                                        <!-- SVG icon code with class="alert-icon" -->
+                                                    </div>
+                                                    <div>
+                                                        <h4 class="alert-title">تحت الموافقة</h4>
+                                                        <div class="text-muted">هذا العنصر لازال يتطلب موافقة المدير على
+                                                            التعديلات</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div class="row">
 
                                         <div class="col-12">
@@ -45,7 +63,7 @@
                                                 <div class="col-2">
                                                     <label class="form-label">الجنسية</label>
                                                     <div class="form-control-plaintext">{{
-                                                            get_nationality(client.nationality)
+                                                    get_nationality(client.nationality)
                                                     }}</div>
                                                 </div>
                                                 <div class="col-2">
@@ -55,7 +73,7 @@
                                                 <div class="col-3">
                                                     <label class="form-label">الحالة الاجتماعية</label>
                                                     <div class="form-control-plaintext">{{
-                                                            get_marital_status(client.marital_status)
+                                                    get_marital_status(client.marital_status)
                                                     }}
                                                     </div>
                                                 </div>
@@ -77,7 +95,7 @@
                                                 <div class="col-4">
                                                     <label class="form-label">مكان الإصدار</label>
                                                     <div class="form-control-plaintext">{{
-                                                            get_place_of_issue(client.place_of_issue)
+                                                    get_place_of_issue(client.place_of_issue)
                                                     }}
                                                     </div>
                                                 </div>
@@ -154,8 +172,8 @@
                                                                 <DropDown :count=report.reports_issues?.length>
                                                                     <h6 class="dropdown-header">قائمة التقارير</h6>
                                                                     <a v-for="issue in report.reports_issues"
-                                                                        @click="open_report_issue(issue)"
-                                                                        href="#" :key="issue.id" class="dropdown-item">
+                                                                        @click="open_report_issue(issue)" href="#"
+                                                                        :key="issue.id" class="dropdown-item">
                                                                         <svg v-if="issue.status == 1"
                                                                             xmlns="http://www.w3.org/2000/svg"
                                                                             class="icon icon-tabler text-green icon-tabler-printer"
@@ -291,8 +309,7 @@ export default {
     },
     methods:
     {
-        open_report_issue(issue)
-        {
+        open_report_issue(issue) {
             let url = this.$router.resolve({ name: 'report_issue_with_pin', params: { pin: issue.random_pin, issue_uid: issue.issue_uid } });
             window.open(url.href, '_blank');
 
