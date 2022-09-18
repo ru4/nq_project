@@ -16,11 +16,12 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from main_site import urls as main_site_urls
-from main_site.serializers_views import obtain_auth_token  # <-- Here
+from main_site.serializers_views import ObtainAuthToken, Logout  # <-- Here
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api-token-auth/', obtain_auth_token, name='api_token_auth'),  # <-- And here
+    path('api-token-auth/', ObtainAuthToken.as_view(), name='api_token_auth'),  # <-- And here
+    path('logout/', Logout.as_view(), name='log_out'),  # <-- And here
     path('api/', include(main_site_urls)),
 
 ]

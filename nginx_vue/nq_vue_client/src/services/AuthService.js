@@ -5,6 +5,13 @@ export default {
       .then(response => response);
 
   },
+  logout(axios) {
+    return axios
+      .post('/logout/')
+      .then(response => response);
+
+  },
+  
   device_confirm(credentials, axios) {
     return axios
       .post(`/api/totp/login/${credentials.otp}/`,{}, {

@@ -73,6 +73,23 @@ class TOTPVerifyView(APIView):
 
         raise ValidationError({"detail": _("رمز خاطئ")})
 
+class Logout(APIView):
+    """
+    Api to verify/enable a TOTP device
+    """
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def post(self, request):
+        user = request.user
+        device = get_user_totp_device(self, user)
+
+        device.confirmed = False
+        device.save()
+        action.send(user, verb=_('logged out'))
+
+        return Response(dict(detail="logged out!"), status=HTTP_200_OK)
+
+
 
 class ObtainAuthToken(APIView):
     throttle_classes = ()
@@ -132,11 +149,10 @@ class ObtainAuthToken(APIView):
 
         device.confirmed = False
         device.save()
+        action.send(user, verb=_('logged in'))
 
         return Response({'token': token.key, 'user': user.username})
 
-
-obtain_auth_token = ObtainAuthToken.as_view()
 
 
 class CustomSearchFilter(filters.SearchFilter):
