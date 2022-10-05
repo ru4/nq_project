@@ -56,7 +56,6 @@
                                                         <small class="form-hint">
                                                             يستحسن استخدام كلمة مرور معقدة وصعبة التخمين.
                                                         </small>
-                                                        <hr />
                                                         <label class="form-label"> تأكيد كلمة المرور</label>
 
                                                         <input class="form-control"
@@ -64,9 +63,22 @@
                                                             v-model="form.password2" />
                                                         <div class="invalid-feedback">{{ form_errors.password2?.[0] }}
                                                         </div>
-                                                       
+                                                       <hr/>
                                                     </div>
-                                                  
+                                                    
+                                                    <div class="col-12 col-lg-6 mb-3">
+                                                        <label class="form-label"> الدور</label>
+                                                        <select class="form-control"
+                                                            :class="form_errors.role ? 'is-invalid' : ''"
+                                                            v-model="form.role">
+                                                            <option value="2" selected>STAFF</option>
+                                                            <option value="1">ADMIN</option>
+                                                           
+                                                        </select>
+                                                        <div class="invalid-feedback">{{ form_errors.role?.[0]
+                                                        }}</div>
+                                                    </div>
+
                                                     <div class="col-6 mb-3">
                                                         <label class="form-label">الاسم الأول</label>
                                                         <input class="form-control"
@@ -100,6 +112,12 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <div class="col-12 col-lg-6 mb-3">
+                                                        <label class="form-label"> نشط؟</label>
+                                                        <input type="checkbox" v-model="form.is_active" checked>
+                                                        <div class="invalid-feedback">{{ form_errors.is_active?.[0]
+                                                        }}</div>
+                                                    </div>
                                             </fieldset>
 
                                         </div>
@@ -112,7 +130,7 @@
                                 <div class="card-footer text-end">
                                     <div class="d-flex order-reversed">
                                         <!-- <a href="#" class="btn btn-link">إلغاء</a> -->
-                                        <button type="submit" class="btn btn-primary ms-auto">إضافة المستخدم</button>
+                                        <button type="submit" class="btn btn-primary ms-auto">حفظ</button>
                                     </div>
                                 </div>
                             </form>
@@ -143,10 +161,12 @@ export default {
                 username: '',
                 last_name: '',
                 first_name: '',
+                role:2,
                 mobile: '',
                 password: '',
                 password2: '',
                 email: '',
+                is_active:true,
                 moderation_status: ''
 
             },
