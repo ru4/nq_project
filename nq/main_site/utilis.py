@@ -3,6 +3,53 @@ import re
 from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from django.db.models import fields
+from django.db.models.fields.related import ForeignObject
+from django.utils.html import escape
+
+def get_change(model1, model2, field, resolve_foreignkeys=False):
+    try:
+        value1 = getattr(model1, "get_%s_display" % field.name)()
+        value2 = getattr(model2, "get_%s_display" % field.name)()
+    except AttributeError:
+        if isinstance(field, ForeignObject) and resolve_foreignkeys:
+            value1 = str(getattr(model1, field.name))
+            value2 = str(getattr(model2, field.name))
+        else:
+            value1 = field.value_from_object(model1)
+            value2 = field.value_from_object(model2)
+    if value1 != value2:
+        try:
+            change = str(value1), str(value2)
+        except:
+            pass
+
+        return change
+
+def get_changes_between_models(
+    model1, model2, excludes=None, includes=None, resolve_foreignkeys=False
+):
+    changes = {}
+
+    if excludes is None:
+        excludes = []
+
+    if includes is None:
+        includes = []
+
+    for field in model1._meta.fields:
+        if includes and field.name not in includes:
+            continue
+
+        if not (isinstance(field, (fields.AutoField,))):
+            if field.name in excludes:
+                continue
+
+            name = field.name
+            if get_change(model1, model2, field, resolve_foreignkeys):
+                changes[name] = get_change(model1, model2, field, resolve_foreignkeys)
+
+    return changes
 
 def get_user_totp_device(self, user, confirmed=None):
     devices = devices_for_user(user, confirmed=confirmed)

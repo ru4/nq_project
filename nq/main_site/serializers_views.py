@@ -1,6 +1,7 @@
 from actstream import action
 from django.contrib.auth.models import update_last_login
 from django_filters.rest_framework import DjangoFilterBackend
+from moderation.constants import MODERATION_STATUS_PENDING
 from rest_framework.exceptions import ValidationError, PermissionDenied
 from rest_framework.generics import UpdateAPIView
 from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_200_OK
@@ -259,13 +260,13 @@ class TestsIssueReportViewSet(ModelViewSet):
 class ActionViewSet(ModelViewSet):
     queryset = Action.objects.all()
     serializer_class = ActionSerializer
-    # filter_backends = [CustomSearchFilter]
-    # search_fields = ['=verb']
-    #
-    # def get_permissions(self):
-    #
-    #     return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
-    #
+    filter_backends = [CustomSearchFilter]
+    search_fields = ['=verb']
+
+    def get_permissions(self):
+
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+
 
 class UserViewSet(ModelViewSet):
     queryset = User.objects.all()
@@ -276,6 +277,26 @@ class UserViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action == "retrieve":
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+
+class ModeratedObjectViewSet(ModelViewSet):
+    queryset = ModeratedObject.objects.filter(status=MODERATION_STATUS_PENDING).exclude(content_type_id__isnull=True)
+    serializer_class = ModeratedObjectSerializer
+
+    def partial_update(self, request, *args, **kwargs):
+        approve = request.data.get("approve")
+        reject = request.data.get("reject")
+
+        if approve:
+            moderated_object = ModeratedObject.objects.get(pk=approve)
+            moderated_object.approve(by=self.request.user)
+        if reject:
+            moderated_object = ModeratedObject.objects.get(pk=reject)
+            moderated_object.reject(by=self.request.user)
+        return Response({"detail": _("تم")})
+
+    def get_permissions(self):
 
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
 

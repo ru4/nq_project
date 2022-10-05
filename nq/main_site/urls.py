@@ -11,6 +11,7 @@ router.register(r'report', ReportViewSet, basename='report')
 router.register(r'report-issue', TestsIssueReportViewSet, basename='report-issue')
 router.register(r'user', UserViewSet, basename='user')
 router.register(r'activity', ActionViewSet, basename='activity')
+router.register(r'moderation', ModeratedObjectViewSet, basename='moderation')
 
 urlpatterns = [
 

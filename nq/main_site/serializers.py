@@ -4,9 +4,12 @@ from abc import ABC
 from actstream import action
 from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ObjectDoesNotExist, MultipleObjectsReturned
 from django.db import transaction
 from django_countries.serializers import CountryFieldMixin
+from moderation import moderation
+from moderation.models import ModeratedObject
 from rest_framework import serializers
 from django.utils.translation import gettext_lazy as _
 
@@ -16,13 +19,47 @@ from django.db.models import Q
 from django.core import serializers as djs
 from moderation.helpers import automoderate
 
-from .utilis import get_user_totp_device
+from .utilis import get_user_totp_device, get_changes_between_models
 
+
+class ModeratedObjectSerializer(serializers.ModelSerializer):
+    content_type = serializers.SerializerMethodField(read_only=True)
+    status = serializers.SerializerMethodField(read_only=True)
+    change_list = serializers.SerializerMethodField(read_only=True)
+    by = serializers.CharField(read_only=True, source="by.username")
+
+
+    class Meta:
+        model = ModeratedObject
+        fields = ('id', 'changed_object', 'content_type', 'created', 'status', 'by', 'on', 'change_list')
+
+    def get_change_list(self, obj):
+        moderated_object = ModeratedObject.objects.get(pk=obj.id)
+        changed_obj = moderated_object.changed_object
+
+        moderator = moderation.get_moderator(changed_obj.__class__)
+
+        old_object = moderated_object.get_object_for_this_type()
+        new_object = changed_obj
+
+        changes = get_changes_between_models(
+                old_object,
+                new_object,
+                moderator.fields_exclude,
+                resolve_foreignkeys=moderator.resolve_foreignkeys,
+            )
+
+        return changes
+
+    def get_content_type(self, obj):
+        return str(ContentType.objects.get_for_model(obj.changed_object)).split("|")[-1].strip()
+    def get_status(self, obj):
+        return obj.get_status_display()
 
 class ActionSerializer(serializers.ModelSerializer):
-    actor = serializers.CharField(read_only=True,)
-    target = serializers.CharField(read_only=True,)
-    action_object = serializers.CharField(read_only=True,)
+    actor = serializers.CharField(read_only=True, )
+    target = serializers.CharField(read_only=True, )
+    action_object = serializers.CharField(read_only=True, )
 
     timesince = serializers.SerializerMethodField(read_only=True)
 
@@ -33,6 +70,7 @@ class ActionSerializer(serializers.ModelSerializer):
 
     def get_timesince(self, obj):
         return obj.timesince()
+
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
@@ -50,7 +88,6 @@ class UserSerializer(serializers.ModelSerializer):
             'last_name': {'required': True}
         }
 
-
     def get_role_display(self, obj):
         return obj.get_role_display()
 
@@ -62,7 +99,7 @@ class UserSerializer(serializers.ModelSerializer):
         password = validated_data.pop('password', None)
         password2 = validated_data.pop('password2', None)
 
-        if password !=password2:
+        if password != password2:
             raise serializers.ValidationError({
                 "password": [
                     _("كلمة السر غير متطابقة")
