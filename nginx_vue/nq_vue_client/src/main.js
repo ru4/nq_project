@@ -30,6 +30,7 @@ axios.interceptors.response.use(
       if (error.response.status === 401)
       {
         axios.defaults.headers.common['Authorization'] = "";
+        store.dispatch('logout');
         router.push('/login/');
 
       } 
