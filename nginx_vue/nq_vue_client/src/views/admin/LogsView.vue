@@ -78,7 +78,7 @@
                                             </svg>
                                         </button>
                                     </div>
-                                  
+
                                 </div>
                             </div>
                             <div class="table-responsive">
@@ -87,60 +87,24 @@
                                         <tr>
                                             <th class="text-right">المستخدم</th>
                                             <th class="text-right">الوصف</th>
+                                            <th class="text-right">العنصر</th>
                                             <th>الوقت</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr>
+                                        <tr v-for="log in logs" :key="log.id">
                                             <td class="text-right">
-                                                hani
+                                                {{ log.actor }}
                                             </td>
                                             <td class="text-right">
-                                                تعديل بيانات العميل
-                                                -
-                                                <a href="#">محمد سالم علي</a>
-                                                -
-                                                منذ 1 ساعة، 35 دقيقة
+                                               {{ log.verb }} <br/>
+                                               <template v-if="log.action_object">
+                                                 {{ log.action_object }}  <br/>
+                                                </template>
+                                               - {{ log.timesince }}
                                             </td>
                                             <td class="text-right">
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                                                    <line x1="16" y1="3" x2="16" y2="7"></line>
-                                                    <line x1="8" y1="3" x2="8" y2="7"></line>
-                                                    <line x1="4" y1="11" x2="20" y2="11"></line>
-                                                    <rect x="8" y="15" width="2" height="2"></rect>
-                                                </svg>
-                                                12-8-2022
-                                                <br />
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-clock text-muted" width="24"
-                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <circle cx="12" cy="12" r="9"></circle>
-                                                    <polyline points="12 7 12 12 15 15"></polyline>
-                                                </svg>
-                                                20:54:10
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-right">
-                                                hani
-                                            </td>
-                                            <td class="text-right">
-                                                تعديل بيانات
-                                                <a href="#">الفحص 24-5-2022</a>
-                                                -
-                                                العميل
-                                                <a href="#">محمد سالم علي</a>
-                                                -
-                                                منذ 1 ساعة، 35 دقيقة
+                                                {{ log.target }}
                                             </td>
                                             <td class="text-right">
                                                 <svg xmlns="http://www.w3.org/2000/svg"
@@ -155,370 +119,17 @@
                                                     <line x1="4" y1="11" x2="20" y2="11"></line>
                                                     <rect x="8" y="15" width="2" height="2"></rect>
                                                 </svg>
-                                                12-8-2022
-                                                <br />
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-clock text-muted" width="24"
-                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <circle cx="12" cy="12" r="9"></circle>
-                                                    <polyline points="12 7 12 12 15 15"></polyline>
-                                                </svg>
-                                                20:54:10
+                                                {{ log.timestamp }}
+                                               
                                             </td>
+                                           
                                         </tr>
-                                        <tr>
-                                            <td class="text-right">
-                                                hani
-                                            </td>
-                                            <td class="text-right">
-                                                إصدار شهادة
-                                                <a href="#">الفحص 24-5-2022</a>
-                                                -
-                                                العميل
-                                                <a href="#">محمد سالم علي</a>
-                                                -
-                                                منذ 1 ساعة، 37 دقيقة
-                                            </td>
-                                            <td class="text-right">
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                                                    <line x1="16" y1="3" x2="16" y2="7"></line>
-                                                    <line x1="8" y1="3" x2="8" y2="7"></line>
-                                                    <line x1="4" y1="11" x2="20" y2="11"></line>
-                                                    <rect x="8" y="15" width="2" height="2"></rect>
-                                                </svg>
-                                                12-8-2022
-                                                <br />
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-clock text-muted" width="24"
-                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <circle cx="12" cy="12" r="9"></circle>
-                                                    <polyline points="12 7 12 12 15 15"></polyline>
-                                                </svg>
-                                                20:54:10
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-right">
-                                                hani
-                                            </td>
-                                            <td class="text-right">
-                                                تعديل بيانات العميل
-                                                -
-                                                <a href="#">محمد سالم علي</a>
-                                                -
-                                                منذ 1 ساعة، 35 دقيقة
-                                            </td>
-                                            <td class="text-right">
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                                                    <line x1="16" y1="3" x2="16" y2="7"></line>
-                                                    <line x1="8" y1="3" x2="8" y2="7"></line>
-                                                    <line x1="4" y1="11" x2="20" y2="11"></line>
-                                                    <rect x="8" y="15" width="2" height="2"></rect>
-                                                </svg>
-                                                12-8-2022
-                                                <br />
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-clock text-muted" width="24"
-                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <circle cx="12" cy="12" r="9"></circle>
-                                                    <polyline points="12 7 12 12 15 15"></polyline>
-                                                </svg>
-                                                20:54:10
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-right">
-                                                hani
-                                            </td>
-                                            <td class="text-right">
-                                                تعديل بيانات
-                                                <a href="#">الفحص 24-5-2022</a>
-                                                -
-                                                العميل
-                                                <a href="#">محمد سالم علي</a>
-                                                -
-                                                منذ 1 ساعة، 35 دقيقة
-                                            </td>
-                                            <td class="text-right">
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                                                    <line x1="16" y1="3" x2="16" y2="7"></line>
-                                                    <line x1="8" y1="3" x2="8" y2="7"></line>
-                                                    <line x1="4" y1="11" x2="20" y2="11"></line>
-                                                    <rect x="8" y="15" width="2" height="2"></rect>
-                                                </svg>
-                                                12-8-2022
-                                                <br />
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-clock text-muted" width="24"
-                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <circle cx="12" cy="12" r="9"></circle>
-                                                    <polyline points="12 7 12 12 15 15"></polyline>
-                                                </svg>
-                                                20:54:10
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-right">
-                                                hani
-                                            </td>
-                                            <td class="text-right">
-                                                إصدار شهادة
-                                                <a href="#">الفحص 24-5-2022</a>
-                                                -
-                                                العميل
-                                                <a href="#">محمد سالم علي</a>
-                                                -
-                                                منذ 1 ساعة، 37 دقيقة
-                                            </td>
-                                            <td class="text-right">
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                                                    <line x1="16" y1="3" x2="16" y2="7"></line>
-                                                    <line x1="8" y1="3" x2="8" y2="7"></line>
-                                                    <line x1="4" y1="11" x2="20" y2="11"></line>
-                                                    <rect x="8" y="15" width="2" height="2"></rect>
-                                                </svg>
-                                                12-8-2022
-                                                <br />
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-clock text-muted" width="24"
-                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <circle cx="12" cy="12" r="9"></circle>
-                                                    <polyline points="12 7 12 12 15 15"></polyline>
-                                                </svg>
-                                                20:54:10
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-right">
-                                                hani
-                                            </td>
-                                            <td class="text-right">
-                                                تعديل بيانات العميل
-                                                -
-                                                <a href="#">محمد سالم علي</a>
-                                                -
-                                                منذ 1 ساعة، 35 دقيقة
-                                            </td>
-                                            <td class="text-right">
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                                                    <line x1="16" y1="3" x2="16" y2="7"></line>
-                                                    <line x1="8" y1="3" x2="8" y2="7"></line>
-                                                    <line x1="4" y1="11" x2="20" y2="11"></line>
-                                                    <rect x="8" y="15" width="2" height="2"></rect>
-                                                </svg>
-                                                12-8-2022
-                                                <br />
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-clock text-muted" width="24"
-                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <circle cx="12" cy="12" r="9"></circle>
-                                                    <polyline points="12 7 12 12 15 15"></polyline>
-                                                </svg>
-                                                20:54:10
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-right">
-                                                hani
-                                            </td>
-                                            <td class="text-right">
-                                                تعديل بيانات
-                                                <a href="#">الفحص 24-5-2022</a>
-                                                -
-                                                العميل
-                                                <a href="#">محمد سالم علي</a>
-                                                -
-                                                منذ 1 ساعة، 35 دقيقة
-                                            </td>
-                                            <td class="text-right">
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                                                    <line x1="16" y1="3" x2="16" y2="7"></line>
-                                                    <line x1="8" y1="3" x2="8" y2="7"></line>
-                                                    <line x1="4" y1="11" x2="20" y2="11"></line>
-                                                    <rect x="8" y="15" width="2" height="2"></rect>
-                                                </svg>
-                                                12-8-2022
-                                                <br />
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-clock text-muted" width="24"
-                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <circle cx="12" cy="12" r="9"></circle>
-                                                    <polyline points="12 7 12 12 15 15"></polyline>
-                                                </svg>
-                                                20:54:10
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-right">
-                                                hani
-                                            </td>
-                                            <td class="text-right">
-                                                إصدار شهادة
-                                                <a href="#">الفحص 24-5-2022</a>
-                                                -
-                                                العميل
-                                                <a href="#">محمد سالم علي</a>
-                                                -
-                                                منذ 1 ساعة، 37 دقيقة
-                                            </td>
-                                            <td class="text-right">
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                                                    <line x1="16" y1="3" x2="16" y2="7"></line>
-                                                    <line x1="8" y1="3" x2="8" y2="7"></line>
-                                                    <line x1="4" y1="11" x2="20" y2="11"></line>
-                                                    <rect x="8" y="15" width="2" height="2"></rect>
-                                                </svg>
-                                                12-8-2022
-                                                <br />
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-clock text-muted" width="24"
-                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <circle cx="12" cy="12" r="9"></circle>
-                                                    <polyline points="12 7 12 12 15 15"></polyline>
-                                                </svg>
-                                                20:54:10
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-right">
-                                                hani
-                                            </td>
-                                            <td class="text-right">
-                                                تعديل بيانات العميل
-                                                -
-                                                <a href="#">محمد سالم علي</a>
-                                                -
-                                                منذ 1 ساعة، 35 دقيقة
-                                            </td>
-                                            <td class="text-right">
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                                                    <line x1="16" y1="3" x2="16" y2="7"></line>
-                                                    <line x1="8" y1="3" x2="8" y2="7"></line>
-                                                    <line x1="4" y1="11" x2="20" y2="11"></line>
-                                                    <rect x="8" y="15" width="2" height="2"></rect>
-                                                </svg>
-                                                12-8-2022
-                                                <br />
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                    class="icon icon-tabler icon-tabler-clock text-muted" width="24"
-                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <circle cx="12" cy="12" r="9"></circle>
-                                                    <polyline points="12 7 12 12 15 15"></polyline>
-                                                </svg>
-                                                20:54:10
-                                            </td>
-                                        </tr>
+
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="card-footer d-flex align-items-center">
-                                <p class="m-0 text-muted">عرض المستخدمين من <span>1</span> إلى <span>8</span> من مجموع
-                                    <span>16</span> مستخدم
-                                </p>
-                                <ul class="pagination m-0 ms-auto">
-                                    <li class="page-item disabled">
-                                        <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <polyline points="9 6 15 12 9 18" />
-                                            </svg>
-                                            السابق
-                                        </a>
-                                    </li>
-                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                                    <li class="page-item"><a class="page-link" href="#">2</a></li>
-                                    <li class="page-item"><a class="page-link" href="#">3</a></li>
-                                    <li class="page-item"><a class="page-link" href="#">4</a></li>
-                                    <li class="page-item"><a class="page-link" href="#">5</a></li>
-                                    <li class="page-item">
-                                        <a class="page-link" href="#">التالي
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <polyline points="15 6 9 12 15 18" />
-                                            </svg>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
+                            <!-- pagination -->
+                            <PaginationBar :pagination_data=pagination_data />
                         </div>
                     </div>
 
@@ -533,68 +144,62 @@
 <script>
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
+import PaginationBar from '@/components/PaginationBar.vue';
 
 export default {
     components: {
         FooterBar,
-        SideBar
+        SideBar,
+        PaginationBar
     },
     data() {
         return {
-            form: {
-                id: '',
-                name: '',
-                title: '',
-                moderation_status: ''
-            },
+            logs: [],
 
-            msg: '',
-            form_errors: []
+            dataUrl: '/api/activity/',
+            pagination_data: {},
+            urlArgs: '',
         }
     },
 
     methods: {
 
-        async submitForm() {
-            let post_method = this.axios.post;
-            let url = `/api/doctor/`
-            if (this.form.id) {
-                post_method = this.axios.put;
-                url = `/api/doctor/${this.form.id}/`
-            }
 
-            await post_method(url, this.form).then(() => {
-                //Perform Success Action
-                if (this.$store.getters.getHttpError) {
-                    let error_obj = this.$store.getters.getHttpError
-                    this.msg = error_obj.message;
-                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
+        async getData(url) {
 
-                }
-
-                else this.$router.replace('/doctor/');
-            });
-
-
-        },
-        async getData() {
-
+            const response = await this.axios.get(url);
             // set the data returned as tasks
-            if (this.form.id) {
-                const response = await this.axios.get(`/api/doctor/${this.form.id}/`);
-                // set the data returned as tasks
-                if (response) this.form = response.data;
+            if (response) {
+                this.logs = response.data.results;
+                this.pagination_data = response.data;
+                const urlParams = new URL(response.request.responseURL);
+                this.urlArgs = urlParams.search
+
+                this.$router.replace(this.urlArgs, { silent: true })
             }
             if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
 
+
+
+
         },
+
     },
     async created() {
-        this.form.id = this.$route.params.id;
-        this.getData();
-
-
+        this.urlArgs = window.location.search;
+        this.getData(this.dataUrl + this.urlArgs);
     },
-}
+
+
+    watch: {
+        '$route.query': function (query) {
+            if (Object.keys(query).length === 0) {
+                this.getData(this.dataUrl);
+            }
+        }
+    }
+
+};
+
 </script>
   

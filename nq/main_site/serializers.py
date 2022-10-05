@@ -19,22 +19,20 @@ from moderation.helpers import automoderate
 from .utilis import get_user_totp_device
 
 
-class ActionSerializer(serializers.Serializer):
+class ActionSerializer(serializers.ModelSerializer):
+    actor = serializers.CharField(read_only=True,)
+    target = serializers.CharField(read_only=True,)
+    action_object = serializers.CharField(read_only=True,)
+
+    timesince = serializers.SerializerMethodField(read_only=True)
+
     class Meta:
         model = Action
-        fields = ('id', 'actor', 'verb', 'action_object', 'target', 'public', 'description', 'timestamp')
+        fields = ('id', 'actor', 'verb', 'action_object', 'target', 'public', 'description',
+                  'timesince', 'timestamp')
 
-
-class ChangePasswordSerializer(serializers.Serializer):
-    model = User
-
-    """
-    Serializer for password change endpoint.
-    """
-    old_password = serializers.CharField(required=True)
-    new_password = serializers.CharField(required=True)
-    user_id = serializers.IntegerField(required=True)
-
+    def get_timesince(self, obj):
+        return obj.timesince()
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
@@ -44,7 +42,8 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ('id', 'mobile', 'username', 'role', 'role_display', 'is_active', 'password', 'password2', 'email', 'first_name', 'last_name',
+        fields = ('id', 'mobile', 'username', 'role', 'role_display', 'is_active', 'password', 'password2',
+                  'email', 'first_name', 'last_name',
                   'two_step_ver', 'last_login', 'date_joined')
         extra_kwargs = {
             'first_name': {'required': True},

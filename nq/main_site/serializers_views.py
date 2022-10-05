@@ -255,16 +255,17 @@ class TestsIssueReportViewSet(ModelViewSet):
         serializer.save(created_by=self.request.user)
 
 
+
 class ActionViewSet(ModelViewSet):
     queryset = Action.objects.all()
     serializer_class = ActionSerializer
-    filter_backends = [CustomSearchFilter]
-    search_fields = ['=verb']
-
-    def get_permissions(self):
-
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
-
+    # filter_backends = [CustomSearchFilter]
+    # search_fields = ['=verb']
+    #
+    # def get_permissions(self):
+    #
+    #     return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+    #
 
 class UserViewSet(ModelViewSet):
     queryset = User.objects.all()
