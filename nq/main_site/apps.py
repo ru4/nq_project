@@ -11,6 +11,7 @@ class MainSiteConfig(AppConfig):
         registry.register(self.get_model('Report'))
         registry.register(self.get_model('TestsIssueReport'))
         registry.register(self.get_model('Doctor'))
+        registry.register(self.get_model('User'))
 
         from moderation import moderation
         moderation.register(self.get_model('Doctor'))  # Uses default moderation settings

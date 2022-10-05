@@ -6,6 +6,7 @@ const getDefaultState = () => {
   return {
     token: '',
     user: '',
+    role: '',
     http_error:''
   };
 };
@@ -15,10 +16,14 @@ export default new Vuex.Store({
   state: getDefaultState(),
   getters: {
     isLoggedIn: state => {
-      return state.token;
+      if (state.token) return true
+      return false;
     },
     getUser: state => {
       return state.user;
+    },
+    getRole: state => {
+      return state.role;
     },
     getHttpError: state => {
       return state.http_error;
@@ -30,6 +35,9 @@ export default new Vuex.Store({
     },
     SET_USER: (state, user) => {
       state.user = user;
+    },
+    SET_ROLE: (state, role) => {
+      state.role = role;
     },
     SET_HTTP_ERROR:(state, http_error)=>{
       state.http_error = http_error;
@@ -43,9 +51,11 @@ export default new Vuex.Store({
       commit('SET_HTTP_ERROR', error);
     
     },
-    login: ({ commit }, { token, user }) => {
+    login: ({ commit }, { token, user, role}) => {
       commit('SET_TOKEN', token);
       commit('SET_USER', user);
+      commit('SET_ROLE', role);
+
       // set auth header
       Axios.defaults.headers.common['Authorization'] = `token ${token}`;
     },

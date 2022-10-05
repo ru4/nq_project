@@ -1,6 +1,8 @@
 import json
+from abc import ABC
 
 from actstream import action
+from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ObjectDoesNotExist, MultipleObjectsReturned
 from django.db import transaction
@@ -14,31 +16,63 @@ from django.db.models import Q
 from django.core import serializers as djs
 from moderation.helpers import automoderate
 
+from .utilis import get_user_totp_device
+
+
+class ActionSerializer(serializers.Serializer):
+    class Meta:
+        model = Action
+        fields = ('id', 'actor', 'verb', 'action_object', 'target', 'public', 'description', 'timestamp')
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    model = User
+
+    """
+    Serializer for password change endpoint.
+    """
+    old_password = serializers.CharField(required=True)
+    new_password = serializers.CharField(required=True)
+    user_id = serializers.IntegerField(required=True)
+
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
     password2 = serializers.CharField(write_only=True, required=True)
+    two_step_ver = serializers.SerializerMethodField(read_only=True)
+    role_display = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = User
-        fields = ('id', 'mobile', 'username', 'role', 'password', 'password2', 'email', 'first_name', 'last_name')
+        fields = ('id', 'mobile', 'username', 'role', 'role_display', 'is_active', 'password', 'password2', 'email', 'first_name', 'last_name',
+                  'two_step_ver', 'last_login', 'date_joined')
         extra_kwargs = {
             'first_name': {'required': True},
             'last_name': {'required': True}
         }
 
-    def validate(self, attrs):
-        if attrs['password'] != attrs['password2']:
-            raise serializers.ValidationError({"password": "Password fields didn't match."})
 
-        return attrs
+    def get_role_display(self, obj):
+        return obj.get_role_display()
+
+    def get_two_step_ver(self, obj):
+        device = get_user_totp_device(self, obj)
+        return True if device else False
 
     def create(self, validated_data):
         password = validated_data.pop('password', None)
+        password2 = validated_data.pop('password2', None)
+
+        if password !=password2:
+            raise serializers.ValidationError({
+                "password": [
+                    _("كلمة السر غير متطابقة")
+                ]
+            })
 
         with transaction.atomic():
             user = User.objects.create(**validated_data)
-            user.set_password(validated_data['password'])
+            user.set_password(password)
             user.save()
             action.send(self.context['request'].user, verb=_('created user'), target=user)
 
@@ -47,6 +81,14 @@ class UserSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
 
         password = validated_data.pop('password', None)
+        password2 = validated_data.pop('password2', None)
+
+        if password != password2:
+            raise serializers.ValidationError({
+                "password": [
+                    _("كلمة السر غير متطابقة")
+                ]
+            })
 
         for (key, value) in validated_data.items():
             setattr(instance, key, value)

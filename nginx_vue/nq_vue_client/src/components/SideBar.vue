@@ -1,7 +1,8 @@
 <template>
     <aside class="navbar navbar-vertical navbar-expand-lg navbar-dark">
         <div class="container-fluid">
-            <button @click="sideToggle()" class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu">
+            <button @click="sideToggle()" class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar-menu">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <h1 class="navbar-brand navbar-brand-autodark">
@@ -16,8 +17,8 @@
             <div class="collapse navbar-collapse" :class="isMenuShowen?'show':''" id="navbar-menu">
                 <ul class="navbar-nav pt-lg-3">
                     <li class="nav-item dropdown">
-                        <a @click="dropdownToggle()" class="nav-link dropdown-toggle" href="#"
-                            role="button" aria-expanded="false">
+                        <a @click="dropdownToggle()" class="nav-link dropdown-toggle" href="#" role="button"
+                            aria-expanded="false">
                             <!-- <span class="nav-link-icon d-md-none d-lg-inline-block"> -->
                             <!-- <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-settings" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"></path><circle cx="12" cy="12" r="3"></circle></svg> -->
                             <!-- </span> -->
@@ -41,7 +42,7 @@
                                             </svg>
                                         </span>
                                         <span class="nav-link-title">تسجيل خروج</span>
-                                    </button >
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -188,7 +189,31 @@
                             </span>
                         </router-link>
                     </li>
+                    <template v-if="role==1">
+                        <li class="nav-item" :class="{'active': $route.name.includes('user')}">
+                            <router-link to="/admin/users/" class="nav-link">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                    <!-- Download SVG icon from http://tabler-icons.io/i/home -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-users"
+                                        width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
+                                        stroke="currentColor" fill="none" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                        <circle cx="9" cy="7" r="4"></circle>
+                                        <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                        <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path>
+                                    </svg>
+                                </span>
+                                <span class="nav-link-title">
+                                    المستخدمين
+                                </span>
+                            </router-link>
+                        </li>
+                    </template>
                 </ul>
+
+
             </div>
         </div>
     </aside>
@@ -201,6 +226,7 @@ export default {
     data() {
         return {
             username: '',
+            role: '',
             isLoggedIn: '',
             isUserDropActive: false,
             isMenuShowen: false,
@@ -214,12 +240,10 @@ export default {
             this.$router.push('/login/');
 
         },
-        dropdownToggle()
-        {
+        dropdownToggle() {
             this.isUserDropActive = !this.isUserDropActive;
         },
-        sideToggle()
-        {
+        sideToggle() {
             this.isMenuShowen = !this.isMenuShowen;
         }
     },
@@ -227,6 +251,8 @@ export default {
 
     created() {
         this.username = this.$store.getters.getUser;
+        this.role = this.$store.getters.getRole;
+
         this.isLoggedIn = this.$store.getters.isLoggedIn;
     },
 

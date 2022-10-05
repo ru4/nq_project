@@ -60,6 +60,8 @@
         form_errors:[],
         token: '',
         user:'',
+        role:'',
+
         is_add_device:false,
         qr:'',
       };
@@ -82,6 +84,8 @@
           {
           this.token = response?.data?.token;
           this.user = response?.data?.user;
+          this.role = response?.data?.role;
+
           this.is_add_device = response?.data?.is_add_device;
             
           }
@@ -104,7 +108,8 @@
         {
           const token = this.token;
           const user = this.user;
-          this.$store.dispatch('login', { token , user});
+          const role = this.role;
+          this.$store.dispatch('login', { token , user, role});
           this.$router.push('/');
           
         }

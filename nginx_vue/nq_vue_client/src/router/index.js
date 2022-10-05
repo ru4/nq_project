@@ -9,13 +9,56 @@ import ReportView from '@/views/report/ReportView.vue';
 import ReportIssueView from '@/views/report/ReportIssueView.vue';
 import ReportIssueAuthView from '@/views/report/ReportIssueAuthView.vue';
 import ReportAddView from '@/views/report/ReportAddView.vue';
-// import LoginView from '@/views/LoginView.vue';
+import LogsView from '@/views/admin/LogsView.vue';
+import ModerationsView from '@/views/admin/ModerationsView.vue';
+import UserAddView from '@/views/admin/UserAddView.vue';
+import UserView from '@/views/admin/UserView.vue';
 import LoginOTPView from '@/views/LoginOTPView.vue';
 import PageNotFound from '@/views/PageNotFound.vue';
 import store from '@/store';
 
 const routes = [
+  {
+    path: '/admin/users/:id/',
+    name: 'edit_user',
+    component: UserAddView,
+    meta: {
+      requiresAuth: true,
+    }
+  },  
+  {
+    path: '/admin/users/add/',
+    name: 'add_user',
+    component: UserAddView,
+    meta: {
+      requiresAuth: true,
+    }
+  },  
 
+  {
+    path: '/admin/users/',
+    name: 'users',
+    component: UserView,
+    meta: {
+      requiresAuth: true,
+    }
+  },
+  {
+    path: '/admin/logs/',
+    name: 'logs',
+    component: LogsView,
+    meta: {
+      requiresAuth: true,
+    }
+  },
+  {
+    path: '/admin/moderations/',
+    name: 'moderations',
+    component: ModerationsView,
+    meta: {
+      requiresAuth: true,
+    }
+  },
   {
     path: '/reports/:uid/',
     name: 'report_issue_issue_uid',

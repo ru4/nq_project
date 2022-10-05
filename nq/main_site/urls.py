@@ -10,8 +10,10 @@ router.register(r'client', ClientViewSet, basename='client')
 router.register(r'report', ReportViewSet, basename='report')
 router.register(r'report-issue', TestsIssueReportViewSet, basename='report-issue')
 router.register(r'user', UserViewSet, basename='user')
+router.register(r'activity', ActionViewSet, basename='activity')
 
 urlpatterns = [
+
     path('choices/', ChoicesInfo.as_view(), name='choices'),
 
     re_path(r'^totp/create/$', TOTPCreateView.as_view(), name='totp-create'),

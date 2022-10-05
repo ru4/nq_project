@@ -1,13 +1,14 @@
 from actstream import action
+from django.contrib.auth.models import update_last_login
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.exceptions import ValidationError, PermissionDenied
+from rest_framework.generics import UpdateAPIView
 from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_200_OK
 from rest_framework.viewsets import ModelViewSet
 from . import permissions as app_permissions
 from .models import Client, Doctor, Report, User, TestsIssueReport, place_of_issue_CHOICES, marital_status_CHOICES, \
     fittness_CHOICES, positivity_CHOICES, normality_CHOICES, status_CHOICES
-from .serializers import ClientSerializer, DoctorSerializer, ReportSerializer, UserSerializer, \
-    TestsIssueReportSerializer
+from .serializers import *
 
 from rest_framework import parsers, renderers
 from rest_framework.authtoken.models import Token
@@ -27,12 +28,7 @@ from rest_framework import status
 from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-
-def get_user_totp_device(self, user, confirmed=None):
-    devices = devices_for_user(user, confirmed=confirmed)
-    for device in devices:
-        if isinstance(device, TOTPDevice):
-            return device
+from .utilis import get_user_totp_device
 
 
 class TOTPCreateView(views.APIView):
@@ -73,6 +69,7 @@ class TOTPVerifyView(APIView):
 
         raise ValidationError({"detail": _("رمز خاطئ")})
 
+
 class Logout(APIView):
     """
     Api to verify/enable a TOTP device
@@ -88,7 +85,6 @@ class Logout(APIView):
         action.send(user, verb=_('logged out'))
 
         return Response(dict(detail="logged out!"), status=HTTP_200_OK)
-
 
 
 class ObtainAuthToken(APIView):
@@ -150,9 +146,8 @@ class ObtainAuthToken(APIView):
         device.confirmed = False
         device.save()
         action.send(user, verb=_('logged in'))
-
-        return Response({'token': token.key, 'user': user.username})
-
+        update_last_login(None, user)
+        return Response({'token': token.key, 'user': user.username, 'role': user.role})
 
 
 class CustomSearchFilter(filters.SearchFilter):
@@ -260,6 +255,17 @@ class TestsIssueReportViewSet(ModelViewSet):
         serializer.save(created_by=self.request.user)
 
 
+class ActionViewSet(ModelViewSet):
+    queryset = Action.objects.all()
+    serializer_class = ActionSerializer
+    filter_backends = [CustomSearchFilter]
+    search_fields = ['=verb']
+
+    def get_permissions(self):
+
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+
+
 class UserViewSet(ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
@@ -267,7 +273,10 @@ class UserViewSet(ModelViewSet):
     search_fields = ['=username']
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+        if self.action == "retrieve":
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
 
 
 class ChoicesInfo(APIView):
