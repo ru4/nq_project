@@ -287,13 +287,18 @@ class ModeratedObjectViewSet(ModelViewSet):
     def partial_update(self, request, *args, **kwargs):
         approve = request.data.get("approve")
         reject = request.data.get("reject")
-
+        instance = self.get_object()
+        obj_type = str(instance.content_type).split("|")[-1].strip()
         if approve:
-            moderated_object = ModeratedObject.objects.get(pk=approve)
-            moderated_object.approve(by=self.request.user)
+            with transaction.atomic():
+                instance.approve(by=self.request.user)
+                action.send(request.user, verb=_('approved %s' %obj_type), target=instance.content_object)
+
         if reject:
-            moderated_object = ModeratedObject.objects.get(pk=reject)
-            moderated_object.reject(by=self.request.user)
+            with transaction.atomic():
+                instance.reject(by=self.request.user)
+                action.send(request.user, verb=_('reject %s' %obj_type), target=instance.content_object)
+
         return Response({"detail": _("تم")})
 
     def get_permissions(self):
