@@ -38,21 +38,20 @@
                                     <div class="text-muted">
                                         السجل
                                         <div class="col-12 col-lg-2 mx-2 mb-2 d-inline-block">
-                                            <select name="filter-user" class="form-select">
+                                            <select v-model="log_type"  name="filter-user" class="form-select">
                                                 <option value="" selected="">- جميع السجلات -</option>
-                                                <option value="">عمليات الدخول والخروج</option>
-                                                <option value="">عمليات الفحوصات</option>
-                                                <option value="">عمليات البحث للمستخدمين</option>
-                                                <option value="">التحقق الخارجي من التقارير</option>
+                                                <option value="logged">عمليات الدخول والخروج</option>
+                                                <option value="test">عمليات الفحوصات</option>
+                                                <option value="searched">عمليات البحث للمستخدمين</option>
+                                                <option value="report was viewed">التحقق الخارجي من التقارير</option>
                                             </select>
                                         </div>
                                         المستخدم
                                         <div class="col-12 col-lg-2 mx-2 mb-2 d-inline-block">
-                                            <select name="filter-user" class="form-select">
+                                            <select v-model="actor"  name="filter-user" class="form-select">
                                                 <option value="" selected="">- جميع المستخدمين -</option>
-                                                <option value="">hani</option>
-                                                <option value="">ibrahim</option>
-                                                <option value="">root</option>
+                                                <option v-for="user in users" :key="user.id" :value=user.id>{{ user.username }}</option>
+                                              
                                             </select>
                                         </div>
                                         من
@@ -65,7 +64,7 @@
                                             <input type="datetime-local" class="form-control " placeholder="إلى" id=""
                                                 value="" max="9999-12-31">
                                         </div>
-                                        <button type="button" onclick="" class="btn btn-primary">
+                                        <button type="button" @click="onfilterClick()" class="btn btn-primary">
                                             ترشيح
                                             <svg xmlns="http://www.w3.org/2000/svg" style="margin: 0 0.5rem 0 -0.25rem"
                                                 class="icon icon-tabler icon-tabler-filter" width="24" height="24"
@@ -155,7 +154,9 @@ export default {
     data() {
         return {
             logs: [],
-
+            users:[],
+            actor:'',
+            log_type:'',
             dataUrl: '/api/activity/',
             pagination_data: {},
             urlArgs: '',
@@ -164,7 +165,13 @@ export default {
 
     methods: {
 
+        async onfilterClick()
+        {
 
+            let url = `${this.dataUrl}?actor=${this.actor}&search=${this.log_type}`;
+            await this.getData(url);
+
+        },
         async getData(url) {
 
             const response = await this.axios.get(url);
@@ -183,11 +190,22 @@ export default {
 
 
         },
+        async getUsers(){
+            const response = await this.axios.get('/api/user/');
+            if (response) {
+                this.users = response.data.results;
+            }
+
+        },
 
     },
     async created() {
         this.urlArgs = window.location.search;
         this.getData(this.dataUrl + this.urlArgs);
+        await this.getUsers();
+
+        this.actor=this.$route.query.actor || '';
+        this.log_type=this.$route.query.search || '';
     },
 
 

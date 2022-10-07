@@ -260,8 +260,17 @@ class TestsIssueReportViewSet(ModelViewSet):
 class ActionViewSet(ModelViewSet):
     queryset = Action.objects.all()
     serializer_class = ActionSerializer
-    filter_backends = [CustomSearchFilter]
-    search_fields = ['=verb']
+    filter_backends =[filters.SearchFilter]
+
+    search_fields = ['verb']
+
+    def get_queryset(self):
+        queryset = self.queryset
+        actor_id = self.request.GET.get('actor')
+        if actor_id:
+            ctype = ContentType.objects.get(model="user")
+            queryset = queryset.filter(actor_object_id=actor_id, actor_content_type=ctype)
+        return queryset
 
     def get_permissions(self):
 
