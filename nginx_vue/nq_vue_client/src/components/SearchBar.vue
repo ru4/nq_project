@@ -33,7 +33,8 @@ methods: {
         {
             if(this.searchTerm)
             {
-                this.$parent.getData(`${this.dataUrl}?search=${this.searchTerm}`)
+                this.$router.push(`/doctor/?search=${this.searchTerm}`);
+                
             }
         },
 

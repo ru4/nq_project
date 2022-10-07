@@ -256,11 +256,10 @@ class TestsIssueReportViewSet(ModelViewSet):
         serializer.save(created_by=self.request.user)
 
 
-
 class ActionViewSet(ModelViewSet):
     queryset = Action.objects.all()
     serializer_class = ActionSerializer
-    filter_backends =[filters.SearchFilter]
+    filter_backends = [filters.SearchFilter]
 
     search_fields = ['verb']
 
@@ -273,7 +272,6 @@ class ActionViewSet(ModelViewSet):
         return queryset
 
     def get_permissions(self):
-
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
 
 
@@ -289,6 +287,7 @@ class UserViewSet(ModelViewSet):
 
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
 
+
 class ModeratedObjectViewSet(ModelViewSet):
     queryset = ModeratedObject.objects.filter(status=MODERATION_STATUS_PENDING).exclude(content_type_id__isnull=True)
     serializer_class = ModeratedObjectSerializer
@@ -301,12 +300,12 @@ class ModeratedObjectViewSet(ModelViewSet):
         if approve:
             with transaction.atomic():
                 instance.approve(by=self.request.user)
-                action.send(request.user, verb=_('approved %s' %obj_type), target=instance.content_object)
+                action.send(request.user, verb=_('approved %s' % obj_type), target=instance.content_object)
 
         if reject:
             with transaction.atomic():
                 instance.reject(by=self.request.user)
-                action.send(request.user, verb=_('reject %s' %obj_type), target=instance.content_object)
+                action.send(request.user, verb=_('reject %s' % obj_type), target=instance.content_object)
 
         return Response({"detail": _("تم")})
 
