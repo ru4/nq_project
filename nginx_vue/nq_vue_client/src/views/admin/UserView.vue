@@ -86,7 +86,6 @@
                                                  </template>
                                             </td>
                                             <td class="text-right">
-                                                <span class="badge bg-success me-1 align-middle"></span>
                                                 {{ user.role_display }}
                                             </td>
 
@@ -114,7 +113,7 @@
                                                     <line x1="4" y1="11" x2="20" y2="11"></line>
                                                     <rect x="8" y="15" width="2" height="2"></rect>
                                                 </svg>
-                                                {{ user.last_login }}
+                                                {{ formate_datetime(user.last_login) }}
                                                
                                             </td>
                                             <td class="text-right">
@@ -130,7 +129,7 @@
                                                     <line x1="4" y1="11" x2="20" y2="11"></line>
                                                     <rect x="8" y="15" width="2" height="2"></rect>
                                                 </svg>
-                                              {{ user.date_joined }}
+                                              {{ formate_datetime(user.date_joined) }}
                                             </td>
                                             <td class="text-right" style="direction: ltr; text-align: right">
                                                 {{ user.mobile }}
@@ -188,6 +187,7 @@ import PaginationBar from '@/components/PaginationBar.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import FooterBar from '@/components/FooterBar.vue';
+import  { formate_datetime } from '@/script.js'
 
 export default {
     components: {
@@ -195,6 +195,9 @@ export default {
         SearchBar,
         SideBar,
         FooterBar
+    },
+    setup(){
+      return { formate_datetime }
     },
     data() {
         return {

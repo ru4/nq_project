@@ -56,13 +56,13 @@
                                         </div>
                                         من
                                         <div class="col-12 col-lg-2 mx-2 d-inline-block">
-                                            <input type="datetime-local" class="form-control " placeholder="من" id=""
-                                                value="" max="9999-12-31">
+                                            <input v-model="date_from" type="datetime-local" class="form-control " placeholder="من" 
+                                                 max="9999-12-31">
                                         </div>
                                         إلى
                                         <div class="col-12 col-lg-2 mx-2 d-inline-block">
-                                            <input type="datetime-local" class="form-control " placeholder="إلى" id=""
-                                                value="" max="9999-12-31">
+                                            <input  v-model="date_to" type="datetime-local" class="form-control " placeholder="إلى" 
+                                                 max="9999-12-31">
                                         </div>
                                         <button type="button" @click="onfilterClick()" class="btn btn-primary">
                                             ترشيح
@@ -118,7 +118,7 @@
                                                     <line x1="4" y1="11" x2="20" y2="11"></line>
                                                     <rect x="8" y="15" width="2" height="2"></rect>
                                                 </svg>
-                                                {{ log.timestamp }}
+                                                {{ formate_datetime(log.timestamp) }}
                                                
                                             </td>
                                            
@@ -144,6 +144,7 @@
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import PaginationBar from '@/components/PaginationBar.vue';
+import  { formate_datetime } from '@/script.js'
 
 export default {
     components: {
@@ -151,12 +152,18 @@ export default {
         SideBar,
         PaginationBar
     },
+    setup(){
+      return { formate_datetime }
+    },
+
     data() {
         return {
             logs: [],
             users:[],
             actor:'',
             log_type:'',
+            date_from:'',
+            date_to:'',
             dataUrl: '/api/activity/',
             pagination_data: {},
             urlArgs: '',
@@ -164,11 +171,11 @@ export default {
     },
 
     methods: {
-
+       
         async onfilterClick()
         {
 
-            let url = `${this.dataUrl}?actor=${this.actor}&search=${this.log_type}`;
+            let url = `${this.dataUrl}?actor=${this.actor}&search=${this.log_type}&fromDate=${this.date_from}&toDate=${this.date_to}`;
             await this.getData(url);
 
         },
@@ -206,6 +213,10 @@ export default {
 
         this.actor=this.$route.query.actor || '';
         this.log_type=this.$route.query.search || '';
+        this.date_from=this.$route.query.fromDate || '';
+        this.date_to=this.$route.query.toDate || '';
+
+
     },
 
 

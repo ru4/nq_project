@@ -266,9 +266,18 @@ class ActionViewSet(ModelViewSet):
     def get_queryset(self):
         queryset = self.queryset
         actor_id = self.request.GET.get('actor')
+        from_date = self.request.GET.get('fromDate')
+        to_date = self.request.GET.get('toDate')
+
         if actor_id:
             ctype = ContentType.objects.get(model="user")
             queryset = queryset.filter(actor_object_id=actor_id, actor_content_type=ctype)
+        if from_date:
+            queryset = queryset.filter(timestamp__gte=from_date)
+
+        if to_date:
+            queryset = queryset.filter(timestamp__lte=to_date)
+
         return queryset
 
     def get_permissions(self):

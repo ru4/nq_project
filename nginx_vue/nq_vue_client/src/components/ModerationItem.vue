@@ -18,16 +18,16 @@
                 <line x1="4" y1="11" x2="20" y2="11"></line>
                 <rect x="8" y="15" width="2" height="2"></rect>
             </svg>
-            {{ moderation_object.created }}
+            {{ formate_datetime(moderation_object.created) }}
         </td>
         <td class="text-right">
             {{ moderation_object.status }}
         </td>
         <td class="text-right">
-            {{ moderation_object.by }}
+            {{ formate_datetime(moderation_object.by) }}
         </td>
         <td class="text-right">
-            {{ moderation_object.on }}
+            {{ formate_datetime(moderation_object.on) }}
         </td>
         <td>
             <div class="btn-list flex-nowrap">
@@ -82,8 +82,8 @@
                             <tbody>
                                 <tr v-for="value, key in moderation_object.change_list" :key="key">
                                     <td>{{ key }}</td>
-                                    <td>{{ value[0] }}</td>
-                                    <td class="fw-bold">{{ value[1] }}</td>
+                                    <td>{{ formate_datetime(value[0]) }}</td>
+                                    <td class="fw-bold">{{ formate_datetime(value[1]) }}</td>
                                 </tr>
                                 
                             </tbody>
@@ -97,10 +97,13 @@
 </template>
 
 <script>
+import  { formate_datetime } from '@/script.js'
 
 export default {
     props: ['moderation_object'],
-
+    setup(){
+      return { formate_datetime }
+    },
     data() {
         return {
             finish_mod: true,

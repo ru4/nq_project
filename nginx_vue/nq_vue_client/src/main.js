@@ -63,8 +63,10 @@ axios.interceptors.response.use(
 
 
 
-const app = createApp(App).use(i18n).use(store).use(router).use(Notifications).use(VueClickAway)
+const app = createApp(App).use(i18n).use(store).use(router).use(Notifications).use(VueClickAway);
 app.config.globalProperties.axios=axios;
+
+
 
 
 app.mount('#app');
