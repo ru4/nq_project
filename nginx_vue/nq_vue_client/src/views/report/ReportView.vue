@@ -109,8 +109,7 @@
                                                     </a>
 
                                                     <div class="dropdown-divider"></div>
-                                                    <a @click="creat_new_issue(report)" class="dropdown-item" href="#"
-                                                        data-bs-toggle="modal" data-bs-target="#modal-sign-new-result">
+                                                    <button @click="creat_new_issue(report)" class="dropdown-item">
                                                         <svg xmlns="http://www.w3.org/2000/svg"
                                                             class="icon icon-tabler icon-tabler-certificate" width="24"
                                                             height="24" viewBox="0 0 24 24" stroke-width="2"
@@ -128,7 +127,7 @@
                                                             <line x1="6" y1="15" x2="8" y2="15"></line>
                                                         </svg>
                                                         <span class="mx-2">إصدار تقرير جديد</span>
-                                                    </a>
+                                                    </button>
                                                 </DropDown>
                                             </td>
                                             <td class="text-end">
@@ -232,7 +231,7 @@ export default {
                     issue.status = 0;
                 });
 
-                report.reports_issues.unshift(issue_response.data);
+                report.reports_issues.push(issue_response.data);
 
             });
         },
