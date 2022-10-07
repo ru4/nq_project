@@ -163,7 +163,6 @@ const routes = [
     name: 'report_issue_with_pin',
     component: ReportIssueView,
     meta: {
-      requiresAuth: true,
       title: 'مستشفى صابر | تقرير ',
 
     }
