@@ -159,40 +159,42 @@
                                                     </button>
 
 
-                                                     <!-- dropdown -->
-                                                     <DropDown count="إجراءات أخرى" >
-                                                        
-                                                            <button class="dropdown-item" @click="$router.push(`/admin/logs/?actor=${user.id}`)">
-                                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                                    class="icon icon-tabler icon-tabler-history"
-                                                                    width="24" height="24" viewBox="0 0 24 24"
-                                                                    stroke-width="2" stroke="currentColor" fill="none"
-                                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                                    </path>
-                                                                    <polyline points="12 8 12 12 14 14"></polyline>
-                                                                    <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"></path>
-                                                                </svg>
-                                                                <span class="mx-1">سجل الحركة</span>
-                                                            </button>
-                                                            <button v-if="user.two_step_ver" @click="reset2fa(user)" class="dropdown-item"  data-bs-toggle="modal"
-                                                                data-bs-target="#modal-reset2fa">
-                                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                                    class="icon icon-tabler icon-tabler-2fa" width="24"
-                                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                                    stroke="currentColor" fill="none"
-                                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                                    </path>
-                                                                    <path d="M7 16h-4l3.47 -4.66a2 2 0 1 0 -3.47 -1.54">
-                                                                    </path>
-                                                                    <path d="M10 16v-8h4"></path>
-                                                                    <line x1="10" y1="12" x2="13" y2="12"></line>
-                                                                    <path d="M17 16v-6a2 2 0 0 1 4 0v6"></path>
-                                                                    <line x1="17" y1="13" x2="21" y2="13"></line>
-                                                                </svg>
-                                                                <span class="mx-1">إعادة تعيين التحقق بخطوتين</span>
-                                                            </button>
+                                                    <!-- dropdown -->
+                                                    <DropDown class="users" count="إجراءات أخرى">
+
+                                                        <button class="dropdown-item"
+                                                            @click="$router.push(`/admin/logs/?actor=${user.id}`)">
+                                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                                class="icon icon-tabler icon-tabler-history" width="24"
+                                                                height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                                stroke="currentColor" fill="none" stroke-linecap="round"
+                                                                stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none">
+                                                                </path>
+                                                                <polyline points="12 8 12 12 14 14"></polyline>
+                                                                <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"></path>
+                                                            </svg>
+                                                            <span class="mx-1">سجل الحركة</span>
+                                                        </button>
+                                                        <button v-if="user.two_step_ver" @click="reset2fa(user)"
+                                                            class="dropdown-item" data-bs-toggle="modal"
+                                                            data-bs-target="#modal-reset2fa">
+                                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                                class="icon icon-tabler icon-tabler-2fa" width="24"
+                                                                height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                                stroke="currentColor" fill="none" stroke-linecap="round"
+                                                                stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none">
+                                                                </path>
+                                                                <path d="M7 16h-4l3.47 -4.66a2 2 0 1 0 -3.47 -1.54">
+                                                                </path>
+                                                                <path d="M10 16v-8h4"></path>
+                                                                <line x1="10" y1="12" x2="13" y2="12"></line>
+                                                                <path d="M17 16v-6a2 2 0 0 1 4 0v6"></path>
+                                                                <line x1="17" y1="13" x2="21" y2="13"></line>
+                                                            </svg>
+                                                            <span class="mx-1">إعادة تعيين التحقق بخطوتين</span>
+                                                        </button>
                                                     </DropDown>
 
                                                 </div>
@@ -217,6 +219,12 @@
 </template>
 
 
+<style>
+.users .dropdown-menu {
+    inset: auto auto 0px 0px;
+
+}
+</style>
 
 <script>
 import PaginationBar from '@/components/PaginationBar.vue';
@@ -249,11 +257,10 @@ export default {
 
     methods: {
 
-        async reset2fa(user)
-        {
+        async reset2fa(user) {
             if (confirm("سيتم اعادة ضبط جهاز التحقق بخطونين!") != true) return false;
 
-            await this.axios.patch(this.dataUrl+user.id+'/',{'reset2fa':user.id}).then(() => {
+            await this.axios.patch(this.dataUrl + user.id + '/', { 'reset2fa': user.id }).then(() => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
                     let error_obj = this.$store.getters.getHttpError
