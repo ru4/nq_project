@@ -290,6 +290,18 @@ class UserViewSet(ModelViewSet):
     filter_backends = [CustomSearchFilter]
     search_fields = ['=username']
 
+    def partial_update(self, request, *args, **kwargs):
+        reset2fa = request.data.get("reset2fa")
+        instance = self.get_object()
+        if reset2fa:
+            device = get_user_totp_device(self, instance)
+            if device:
+                with transaction.atomic():
+                    device.delete()
+                    action.send(request.user, verb=_('reset two steps auth'), target=instance)
+
+        return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
+
     def get_permissions(self):
         if self.action == "retrieve":
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]

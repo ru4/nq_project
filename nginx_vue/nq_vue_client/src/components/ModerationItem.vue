@@ -118,7 +118,8 @@ export default {
 
         async approve(id) {
            
-            
+            if (confirm("الموافقة على التعديلات؟") != true) return false;
+
             await this.post_method(this.url+id+'/',{'approve':id}).then(() => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
@@ -134,7 +135,8 @@ export default {
         },
         async reject(id) {
            
-            
+            if (confirm("إلغاء التعديلات؟") != true) return false;
+
             await this.post_method(this.url+id+'/',{'reject':id}).then(() => {
                //Perform Success Action
                if (this.$store.getters.getHttpError) {
