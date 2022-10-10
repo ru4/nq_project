@@ -300,7 +300,9 @@ class UserViewSet(ModelViewSet):
                     device.delete()
                     action.send(request.user, verb=_('reset two steps auth'), target=instance)
 
-        return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
+            return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
+        else:
+            return super().partial_update(request, *args, **kwargs)
 
     def get_permissions(self):
         if self.action == "retrieve":

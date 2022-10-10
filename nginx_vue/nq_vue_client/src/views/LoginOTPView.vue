@@ -68,7 +68,8 @@
     },
     methods: {
       async login() {
-        
+          this.$store.dispatch('logout');
+
           const credentials = {
             username: this.username,
             password: this.password
