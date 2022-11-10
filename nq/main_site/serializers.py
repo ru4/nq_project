@@ -13,7 +13,7 @@ from moderation.models import ModeratedObject
 from rest_framework import serializers
 from django.utils.translation import gettext_lazy as _
 
-from .models import Client, Doctor, Report, User, TestsIssueReport, marital_status_CHOICES, place_of_issue_CHOICES
+from .models import *
 from django.db.models import Q
 
 from django.core import serializers as djs
@@ -150,7 +150,7 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Client
-        fields = ['id', 'name', 'normalized_name', 'mobile', 'passport_no', 'age', 'date_of_issue', 'place_of_issue',
+        fields = ['id', 'name', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue', 'place_of_issue',
                   'nationality', 'marital_status', 'occupation', 'reports', 'created_by', 'status',
                   'reports_count', 'reports_issues_count', 'last_report_date', 'photo', 'moderation_status']
         extra_kwargs = {
@@ -273,15 +273,28 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
 
 class ReportSerializer(serializers.ModelSerializer):
     report_uid = serializers.IntegerField(required=False, read_only=True)
+    client_uid = serializers.IntegerField(required=False, read_only=True)
     reports_issues = TestsIssueReportSerializer(many=True, read_only=True)
     # report_client = serializers.IntegerField(required=False)
     normalized_name = serializers.CharField(read_only=True)
 
     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
+    name = serializers.CharField(read_only=True)
+    normalized_name = serializers.CharField(read_only=True)
+    dob = serializers.CharField(read_only=True)
+    passport_no = serializers.CharField(read_only=True)
+    date_of_issue = serializers.CharField(read_only=True)
+    place_of_issue = serializers.CharField(read_only=True)
+    nationality = serializers.CharField(read_only=True)
+    occupation = serializers.CharField(read_only=True)
+    marital_status = serializers.CharField(read_only=True)
+    mobile = serializers.CharField(read_only=True)
+    photo = serializers.CharField(read_only=True)
+
     class Meta:
         model = Report
-        fields = ['id', 'report_uid', 'report_doctor', 'report_client', 'report_date',
+        fields = ['id', 'report_uid', 'client_uid', 'report_doctor', 'report_client', 'report_date',
                   'history_of_respiratory_diseases',
                   'mental_illnesses',
                   'right_eye', 'left_eye', 'other_eyes_illnesses', 'hearing',
@@ -292,54 +305,58 @@ class ReportSerializer(serializers.ModelSerializer):
                   'hiv', 'hbsag', 'hcv', 'vdrl', 'mps', 'b_sugar', 'b_urea', 'tbs', 'lab_tests_notes',
                   'result', 'created_by', 'status', 'reports_issues', 'attachment', 'moderation_status',
 
-                  'name', 'normalized_name', 'age', 'passport_no', 'date_of_issue', 'place_of_issue',
+                  'name', 'normalized_name', 'dob', 'passport_no', 'date_of_issue', 'place_of_issue',
                   'nationality', 'occupation', 'marital_status', 'mobile', 'photo'
                   ]
 
     def create(self, validated_data):
         report_client = validated_data.get('report_client')
-        passport_no = validated_data.get('passport_no')
-        name = validated_data.get('name')
-        date_of_issue = validated_data.get('date_of_issue')
-        place_of_issue = validated_data.get('place_of_issue')
-        nationality = validated_data.get('nationality')
-        occupation = validated_data.get('occupation')
-        age = validated_data.get('age')
-        marital_status = validated_data.get('marital_status')
-        mobile = validated_data.get('mobile')
-
-        try:
-            if not report_client:
-                Client.objects.get(passport_no=passport_no)
+        client_uid = self.initial_data.get('client_uid')
+        report_client_dict={}
+        if not report_client:
+            client_test_code = ClientTestCode.objects.filter(client_uid=client_uid)
+            if not client_test_code:
                 raise serializers.ValidationError({
-                    "passport_no": [
-                        _("already exists!")
+                    "client_uid": [
+                        _("Client code doesn't exists!")
                     ]
                 })
+            report_client = client_test_code.first().client
+            validated_data['report_client'] = report_client
 
-            with transaction.atomic():
-                test = Report.objects.create(**validated_data)
-                action.send(self.context['request'].user, verb=_('created test'), action_object=test,
-                            target=test.report_client)
-                test.moderated_object.approve(by=self.context['request'].user, reason='Created!')
+        report_client_dict['name'] = report_client.name
+        report_client_dict['normalized_name'] = report_client.normalized_name
+        report_client_dict['dob'] = report_client.dob
+        report_client_dict['passport_no'] = report_client.passport_no
+        report_client_dict['date_of_issue'] = report_client.date_of_issue
+        report_client_dict['place_of_issue'] = report_client.place_of_issue
+        report_client_dict['nationality'] = report_client.nationality
+        report_client_dict['occupation'] = report_client.occupation
+        report_client_dict['marital_status'] = report_client.marital_status
+        report_client_dict['mobile'] = report_client.mobile
+        report_client_dict['photo'] = report_client.photo
 
-            return test
 
-        except ObjectDoesNotExist:
-            with transaction.atomic():
-                report_client = Client.objects.create(passport_no=passport_no, name=name,
-                                                      date_of_issue=date_of_issue, place_of_issue=place_of_issue,
-                                                      nationality=nationality, occupation=occupation, age=age,
-                                                      marital_status=marital_status, mobile=mobile)
-                test = Report.objects.create(report_client=report_client, **validated_data)
-                action.send(self.context['request'].user, verb=_('created test'), action_object=test,
-                            target=test.report_client)
-                test.moderated_object.approve(by=self.context['request'].user, reason='Created!')
+        with transaction.atomic():
 
-            return test
+            test = Report.objects.create(**validated_data, **report_client_dict)
+            action.send(self.context['request'].user, verb=_('created test'), action_object=test,
+                        target=test.report_client)
+            test.moderated_object.approve(by=self.context['request'].user, reason='Created!')
+
+        return test
+
+
 
     def update(self, instance, validated_data):
         with transaction.atomic():
             action.send(self.context['request'].user, verb=_('updated test'), action_object=instance,
                         target=instance.report_client)
             return super().update(instance=instance, validated_data=validated_data)
+
+
+class ClientTestCodeSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = ClientTestCode
+        fields = ['id', 'client_uid']

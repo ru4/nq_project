@@ -3,6 +3,8 @@ import HomeView from '@/views/HomeView.vue';
 import ClientView from '@/views/client/ClientView.vue';
 import ClientAddView from '@/views/client/ClientAddView.vue';
 import ClientDetailView from '@/views/client/ClientDetailView.vue';
+import ClientCodeView from '@/views/client/ClientCodeView.vue';
+
 import DoctorView from '@/views/doctor/DoctorView.vue';
 import DoctorAddView from '@/views/doctor/DoctorAddView.vue';
 import ReportView from '@/views/report/ReportView.vue';
@@ -137,7 +139,16 @@ const routes = [
 
     }
   },
+  {
+    path: '/client/detail/:id/code/',
+    name: 'code_client',
+    component: ClientCodeView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | كود العميل ',
 
+    }
+  },
   {
     path: '/client/:id/',
     name: 'edit_client',

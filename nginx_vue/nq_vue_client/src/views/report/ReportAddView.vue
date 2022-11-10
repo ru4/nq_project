@@ -53,131 +53,21 @@
 
                                         <div class="col-12 col-lg-6">
                                             <template v-if="!form.id && !form.report_client">
-                                                <label class="form-label">بيانات العميل </label>
+                                                <label class="form-label">  كود العميل </label>
                                                 <fieldset class="form-fieldset col-12 mb-4">
                                                     <div class="row divide-y">
                                                         <div class="col-12 mb-3">
-                                                            <label class="form-label">الاسم</label>
+                                                            <label class="form-label">الكود</label>
                                                             <input class="form-control"
-                                                                :class="form_errors?.name ? 'is-invalid' : ''"
-                                                                v-model="form.name" placeholder="الأسم" />
-                                                            <div class="invalid-feedback">{{ form_errors?.name?.[0]
+                                                                :class="form_errors?.client_uid ? 'is-invalid' : ''"
+                                                                v-model="form.client_uid" />
+                                                            <div class="invalid-feedback">{{ form_errors?.client_uid?.[0]
                                                             }}</div>
                                                         </div>
-                                                        <div class="col-12 mb-3">
-                                                            <label class="form-label"> العمر</label>
-                                                            <input type="number" class="form-control"
-                                                                :class="form_errors?.age ? 'is-invalid' : ''"
-                                                                v-model="form.age" />
-                                                            <div class="invalid-feedback">{{ form_errors?.age?.[0]
-                                                            }}</div>
-                                                        </div>
-                                                        <div class="col-6 mb-3">
-                                                            <label class="form-label">الحالة الاجتماعية</label>
-                                                            <select class="form-control"
-                                                                :class="form_errors?.marital_status ? 'is-invalid' : ''"
-                                                                v-model="form.marital_status"
-                                                                placeholder="الحالةالإجتماعية ..">
-                                                                <option value="" disabled hidden>الحالة الإجتماعية ..
-                                                                </option>
-                                                                <option v-for="choice in marital_status_choices"
-                                                                    :value="choice.value" :key="choice.value">{{
-                                                                    choice.display_name
-                                                                    }}</option>
-                                                            </select>
-                                                            <div class="invalid-feedback">{{
-                                                            form_errors?.marital_status?.[0]
-                                                            }}</div>
-                                                        </div>
-                                                        <div class="col-6 mb-3">
-                                                            <label class="form-label">الجنسية</label>
-                                                            <select class="form-control"
-                                                                :class="form_errors?.nationality ? 'is-invalid' : ''"
-                                                                v-model="form.nationality">
-                                                                <option value="" disabled hidden>الجنسية ..</option>
-                                                                <option v-for="choice in nationality_choices"
-                                                                    :value="choice.value" :key="choice.value">{{
-                                                                    choice.display_name
-                                                                    }}</option>
-                                                            </select>
-                                                            <div class="invalid-feedback">{{
-                                                            form_errors?.nationality?.[0]
-                                                            }}</div>
-                                                        </div>
-                                                        <div class="col-6 mb-3">
-                                                            <label class="form-label">المهنة</label>
-                                                            <input class="form-control"
-                                                                :class="form_errors?.occupation ? 'is-invalid' : ''"
-                                                                v-model="form.occupation" placeholder="المهنة" />
-                                                            <div class="invalid-feedback">{{
-                                                            form_errors?.occupation?.[0]
-                                                            }}</div>
-                                                        </div>
-                                                        <div class="col-6 mb-3">
-                                                            <label class="form-label">رقم الهاتف</label>
-                                                            <input class="form-control"
-                                                                :class="form_errors?.mobile ? 'is-invalid' : ''"
-                                                                v-model="form.mobile" placeholder="رقم الهاتف" />
-                                                            <div class="invalid-feedback">{{
-                                                            form_errors?.mobile?.[0]
-                                                            }}</div>
-                                                        </div>
-                                                        <div class="col-12">
-                                                            <div class="form-label">الصورة الشخصية للعميل</div>
-                                                            <input ref="file" type="file" class="form-control"
-                                                                :class="form_errors.photo ? 'is-invalid' : ''"
-                                                                @change="editImage" accept="image/*">
-                                                            <div class="invalid-feedback">{{ form_errors.photo?.[0] }}
-                                                            </div>
-                                                            <a v-if="form.photo && !form.photo?.name" :href="form.photo"
-                                                                target="_blank">{{ form.photo }}</a>
-
-                                                        </div>
-
                                                     </div>
                                                 </fieldset>
 
-                                                <label class="form-label">جواز العميل</label>
-                                                <fieldset class="form-fieldset col-12 mb-4">
-                                                    <div class="row">
-                                                        <div class="col-12 col-lg-6 mb-3">
-                                                            <label class="form-label">رقم الجواز</label>
-                                                            <input class="form-control"
-                                                                :class="form_errors?.passport_no ? 'is-invalid' : ''"
-                                                                v-model="form.passport_no" placeholder="رقم الجواز" />
-                                                            <div class="invalid-feedback">{{
-                                                            form_errors?.passport_no?.[0]
-                                                            }}
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-12 col-lg-6 mb-3">
-                                                            <label class="form-label">مكان الإصدار</label>
-                                                            <select class="form-control"
-                                                                :class="form_errors?.place_of_issue ? 'is-invalid' : ''"
-                                                                v-model="form.place_of_issue">
-                                                                <option value="" disabled hidden>مكان الإصدار ..
-                                                                </option>
-                                                                <option v-for="choice in place_of_issue_choices"
-                                                                    :value="choice.value" :key="choice.value">{{
-                                                                    choice.display_name
-                                                                    }}</option>
-                                                            </select>
-                                                            <div class="invalid-feedback">{{
-                                                            form_errors?.place_of_issue?.[0]
-                                                            }}</div>
-                                                        </div>
-                                                        <div class="col-12 mb-3">
-                                                            <label class="form-label">تاريخ الإصدار</label>
-                                                            <input type="date" class="form-control"
-                                                                :class="form_errors?.date_of_issue ? 'is-invalid' : ''"
-                                                                v-model="form.date_of_issue" />
-                                                            <div class="invalid-feedback">{{
-                                                            form_errors?.date_of_issue?.[0]
-                                                            }}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </fieldset>
+                                               
                                             </template>
                                             <label class="form-label">الفحـص الطــبي الـعـام</label>
                                             <fieldset class="form-fieldset col-12">
@@ -674,17 +564,9 @@ export default {
     data() {
         return {
             form: {
+                client_uid :'',
                 report_client: '',
-                name: '',
-                mobile: '',
-                age: '',
-                passport_no: '',
-                date_of_issue: null,
-                place_of_issue: '',
-                nationality: '',
-                marital_status: '',
-                occupation: '',
-                photo: null,
+               
 
                 attachment: null,
                 id: '',
@@ -759,9 +641,7 @@ export default {
         },
         async submitForm() {
             const headers = { 'Content-Type': 'multipart/form-data' };
-            if (this.form?.date_of_issue) this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
             if (this.form.report_date) this.form.report_date = utilis.removeTime(this.form.report_date);
-            if (!this.form.photo?.name) delete this.form.photo;
             if (!this.form.attachment?.name) delete this.form.attachment;
 
 
@@ -785,10 +665,7 @@ export default {
             const doctors_response = await this.axios.get('/api/doctor-list/');
             // set the data returned as tasks
             if (response) {
-                this.nationality_choices = response.data.actions.POST.nationality.choices;
-                this.marital_status_choices = response.data.actions.POST.marital_status.choices;
                 this.report_doctor_choices = doctors_response.data;
-                this.place_of_issue_choices = response.data.actions.POST.place_of_issue.choices;
             }
             if (this.form.id) {
                 const response = await this.axios.get(`/api/report/${this.form.id}/`);
@@ -808,7 +685,7 @@ export default {
                 if (response) {
                     this.report_client_name = response.data.name;
 
-                    this.form.age = response.data.age;
+                    this.form.dob = response.data.dob;
                     this.form.mobile = response.data.mobile;
                     this.form.name = response.data.name;
                     this.form.passport_no = response.data.passport_no;

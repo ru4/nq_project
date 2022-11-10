@@ -25,6 +25,11 @@
                             <div class="card">
                                 <div class="card-header">
                                     <h4 class="card-title">نظرة عامة حول العميل</h4>
+                                    <div class="card-actions">
+                                    <button class="btn btn-icon"  @click="$router.push({ name: 'code_client', params: { id: client?.id } })">
+                                                                    كود العميل
+                                    </button>
+                                    </div>
                                 </div>
                                 <div class="card-body">
                                     <div v-if="client?.moderation_status == 2" class="row">
@@ -58,7 +63,7 @@
                                                 <br>
                                                 <div class="col-2">
                                                     <label class="form-label">العمر</label>
-                                                    <div class="form-control-plaintext">{{ client.age }}</div>
+                                                    <div class="form-control-plaintext">{{ client.dob }}</div>
                                                 </div>
                                                 <div class="col-2">
                                                     <label class="form-label">الجنسية</label>

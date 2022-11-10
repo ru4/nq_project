@@ -64,11 +64,11 @@
                                                         <div class="invalid-feedback">{{ form_errors.name?.[0] }}</div>
                                                     </div>
                                                     <div class="col-12 mb-3">
-                                                        <label class="form-label">العمر</label>
-                                                        <input type="number" class="form-control"
-                                                            :class="form_errors.age ? 'is-invalid' : ''"
-                                                            v-model="form.age" />
-                                                        <div class="invalid-feedback">{{ form_errors.age?.[0] }}</div>
+                                                        <label class="form-label">تاريخ الميلاد</label>
+                                                        <input type="date" class="form-control"
+                                                            :class="form_errors.dob ? 'is-invalid' : ''"
+                                                            v-model="form.dob" />
+                                                        <div class="invalid-feedback">{{ form_errors.dob?.[0] }}</div>
                                                     </div>
                                                     <div class="col-6 mb-3">
                                                         <label class="form-label">الحالة الاجتماعية</label>
@@ -214,7 +214,7 @@ export default {
             form: {
                 id: '',
                 name: '',
-                age: '',
+                dob: '',
                 passport_no: '',
                 date_of_issue: null,
                 place_of_issue: '',
@@ -243,6 +243,7 @@ export default {
         async submitForm() {
             const headers = { 'Content-Type': 'multipart/form-data' };
             this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
+            this.form.dob = utilis.removeTime(this.form.dob);
             let post_method = this.axios.post;
             let url = `/api/client/`
             if (this.form.id) {
@@ -250,7 +251,7 @@ export default {
                 url = `/api/client/${this.form.id}/`
             }
             if (!this.form.photo?.name) delete this.form.photo;
-            await post_method(url, this.form, { headers }).then(() => {
+            await post_method(url, this.form, { headers }).then((response) => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
                     let error_obj = this.$store.getters.getHttpError
@@ -259,7 +260,8 @@ export default {
 
                 }
 
-                else this.$router.replace('/client/');
+                // else this.$router.replace('/client/');
+                else this.$router.replace({ name: 'code_client', params: { id: response.data.id } })
             });
 
 

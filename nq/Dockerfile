@@ -24,7 +24,7 @@ RUN apk update
 # install pillow support
 
 RUN apk add --update  libressl-dev libffi-dev git\
-	&& apk add --virtual .build-deps \
+	&& apk add --virtual .build-deps mariadb-dev \
         zlib-dev jpeg-dev gcc g++ musl-dev gettext \
         && rm -rf /var/cache/apk/* \
         && pip wheel -r requirements.txt --wheel-dir=/svc/wheels
@@ -37,7 +37,7 @@ RUN apk add --update  libressl-dev libffi-dev git\
 FROM python:3.10.5-alpine3.16
 
 
-RUN apk add jpeg-dev zlib-dev gettext git
+RUN apk add jpeg-dev zlib-dev gettext git mariadb-connector-c-dev
     
 COPY --from=base /svc /svc
 

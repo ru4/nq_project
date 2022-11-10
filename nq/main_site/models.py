@@ -103,6 +103,8 @@ class Client(models.Model):
     normalized_name = models.CharField(max_length=500, null=True, blank=True, )
     # dob = models.DateField()
     age = models.SmallIntegerField(null=True, blank=True)
+    dob = models.DateField(null=True, blank=True)
+
     passport_no = models.CharField(max_length=20, unique=True, db_index=True)
     date_of_issue = models.DateField()
     place_of_issue = models.CharField(max_length=100, choices=place_of_issue_CHOICES, )
@@ -295,7 +297,7 @@ class Report(models.Model):
         self.normalized_name = utilis.normalize_arabic(self.name)
 
         if not self.report_uid:
-            self.report_uid = randint(10000000000000, 99999999999999)
+            self.report_uid = randint(100000000, 999999999)
             # to insure no dublicate report id
             if Report.objects.filter(report_uid=self.report_uid).exists():
                 return self.save()
@@ -329,7 +331,7 @@ class TestsIssueReport(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.issue_uid:
-            self.issue_uid = randint(10000000000000, 99999999999999)
+            self.issue_uid =randint(100000000, 999999999)
             # to insure no dublicate report id
             if TestsIssueReport.objects.filter(issue_uid=self.issue_uid).exists():
                 return self.save()
@@ -339,6 +341,23 @@ class TestsIssueReport(models.Model):
         TestsIssueReport.objects.filter(report=self.report).update(status=0)
         super().save()
 
+
+class ClientTestCode(models.Model):
+    client_uid = models.SmallIntegerField(blank=True, null=True, db_index=True, unique=True)
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, db_index=True)
+    # report = models.ForeignKey(Report, on_delete=models.CASCADE, db_index=True)
+
+    class Meta:
+        ordering = ['-id']
+
+    def save(self, *args, **kwargs):
+        if not self.client_uid:
+            self.client_uid =randint(100000000, 999999999)
+            # to insure no dublicate report id
+            if ClientTestCode.objects.filter(client_uid=self.client_uid).exists():
+                return self.save()
+
+        super().save()
 
 ##signals
 @receiver(models.signals.post_save, sender=TestsIssueReport)
@@ -352,6 +371,10 @@ def save_report(sender, instance, using, **kwargs):
         instance.qr_code = img_relative_path
         instance.save()
     pass
+
+@receiver(models.signals.post_save, sender=Client)
+def save_client(sender, instance, using, **kwargs):
+    ClientTestCode.objects.create(client=instance)
 
 
 @receiver(models.signals.post_save, sender=settings.AUTH_USER_MODEL)

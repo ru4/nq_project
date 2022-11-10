@@ -9,6 +9,7 @@ from .models import *
 
 admin.site.register(Doctor)
 admin.site.register(Client)
+admin.site.register(ClientTestCode)
 
 
 class UserAdmin(BaseUserAdmin):
