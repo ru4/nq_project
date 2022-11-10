@@ -14,7 +14,7 @@ then
 fi
 
 echo "collect static .."
-#python manage.py collectstatic --noinput
+python manage.py collectstatic --noinput
 
 
 exec "$@"
