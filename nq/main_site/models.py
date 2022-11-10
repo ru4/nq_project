@@ -345,7 +345,8 @@ class TestsIssueReport(models.Model):
 class ClientTestCode(models.Model):
     client_uid = models.SmallIntegerField(blank=True, null=True, db_index=True, unique=True)
     client = models.ForeignKey(Client, on_delete=models.CASCADE, db_index=True)
-    # report = models.ForeignKey(Report, on_delete=models.CASCADE, db_index=True)
+    report = models.ForeignKey(Report, on_delete=models.CASCADE, db_index=True, blank=True, null=True,)
+    is_pending = models.BooleanField(default=True, )
 
     class Meta:
         ordering = ['-id']

@@ -311,8 +311,12 @@ class ReportSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         report_client = validated_data.get('report_client')
-        client_uid = self.initial_data.get('client_uid')
+        client_uid = self.initial_data.get('client_uid', None)
         report_client_dict={}
+
+        if not client_uid:
+            client_uid = ClientTestCode.objects.filter(client = report_client).first().client_uid
+
         if not report_client:
             client_test_code = ClientTestCode.objects.filter(client_uid=client_uid)
             if not client_test_code:
@@ -340,6 +344,12 @@ class ReportSerializer(serializers.ModelSerializer):
         with transaction.atomic():
 
             test = Report.objects.create(**validated_data, **report_client_dict)
+
+            client_test_code = ClientTestCode.objects.get(client_uid=client_uid)
+            client_test_code.report = test
+            client_test_code.is_pending = False
+            client_test_code.save()
+
             action.send(self.context['request'].user, verb=_('created test'), action_object=test,
                         target=test.report_client)
             test.moderated_object.approve(by=self.context['request'].user, reason='Created!')
