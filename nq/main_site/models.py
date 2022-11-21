@@ -105,6 +105,7 @@ class Client(models.Model):
     age = models.SmallIntegerField(null=True, blank=True)
     dob = models.DateField(null=True, blank=True)
 
+
     passport_no = models.CharField(max_length=20, unique=True, db_index=True)
     date_of_issue = models.DateField()
     place_of_issue = models.CharField(max_length=100, choices=place_of_issue_CHOICES, )
