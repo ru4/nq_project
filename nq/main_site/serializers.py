@@ -312,6 +312,7 @@ class ReportSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         report_client = validated_data.get('report_client')
         client_uid = self.initial_data.get('client_uid', None)
+        client_uid = client_uid.replace("-","")
         report_client_dict={}
 
         if not client_uid:
