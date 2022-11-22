@@ -282,7 +282,7 @@ class ReportSerializer(serializers.ModelSerializer):
 
     name = serializers.CharField(read_only=True)
     normalized_name = serializers.CharField(read_only=True)
-    dob = serializers.CharField(read_only=True)
+    dob = serializers.DateField(read_only=True)
     passport_no = serializers.CharField(read_only=True)
     date_of_issue = serializers.CharField(read_only=True)
     place_of_issue = serializers.CharField(read_only=True)
