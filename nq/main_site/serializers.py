@@ -403,4 +403,4 @@ class ClientTestCodeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ClientTestCode
-        fields = ['id', 'client_uid']
+        fields = ['id', 'client_uid', 'qr_code',]
