@@ -13,6 +13,7 @@
                         CLIENT CODE: {{ get_issue_uid(client_code) }}
                         </p>
                     </td>
+					{{ qr_code }}
 					<td style="padding: 0; text-align: center">
 										<img :src="qr_code" style="max-width: 2.5cm; max-height: 2.5cm;" />
 										<!-- <img src="/static/qr-code.svg" style="max-width: 2.5cm; max-height: 2.5cm;" /> -->
