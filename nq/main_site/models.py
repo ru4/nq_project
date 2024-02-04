@@ -394,7 +394,7 @@ class ClientTestCode(models.Model):
             img_relative_path = 'qr_codes/' + img_name
             img.save(settings.MEDIA_ROOT + img_relative_path)
             self.qr_code = img_relative_path
-
+            return self.save()
         super().save()
 
 ##signals
