@@ -58,10 +58,10 @@ axios.interceptors.response.use(
       }
     });
 
-    // axios.defaults.baseURL = "https://api.sabertests.com";
-    // if(process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8000";
+    axios.defaults.baseURL = "https://api.sabertests.com";
+    if(process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8000";
 
-    axios.defaults.baseURL = "http://localhost:8000";
+    // axios.defaults.baseURL = "http://localhost:8000";
 
 
 const app = createApp(App).use(i18n).use(store).use(router).use(Notifications).use(VueClickAway);
