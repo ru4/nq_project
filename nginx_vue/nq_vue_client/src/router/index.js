@@ -177,7 +177,7 @@ const routes = [
   },
 
   {
-    path: '/client/detail/:id/code/',
+    path: '/client/detail/:id/examination-label/',
     name: 'examination_label',
     component: ClientExaminationLabelView,
     meta: {
