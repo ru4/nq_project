@@ -173,6 +173,20 @@ class ClientViewSet(ModelViewSet):
         serializer.save(created_by=self.request.user)
 
 
+class ClientHeightViewSet(ModelViewSet):
+    queryset = ClientHeight.objects.all()
+    serializer_class = ClientHeightSerializer
+    # filter_backends = [CustomSearchFilter]
+    # search_fields = ['name']
+
+    def get_permissions(self):
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
+
+
+
 class DoctorViewSet(ModelViewSet):
     queryset = Doctor.objects.all()
     serializer_class = DoctorSerializer

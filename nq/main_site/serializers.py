@@ -13,6 +13,7 @@ from moderation.models import ModeratedObject
 from rest_framework import serializers
 from django.utils.translation import gettext_lazy as _
 
+from . import utilis
 from .models import *
 from django.db.models import Q
 
@@ -141,6 +142,7 @@ class UserSerializer(serializers.ModelSerializer):
 
 class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     reports = serializers.StringRelatedField(many=True, read_only=True)
+    heights = serializers.StringRelatedField(many=True, read_only=True)
     reports_count = serializers.SerializerMethodField(read_only=True)
     reports_issues_count = serializers.SerializerMethodField(read_only=True)
     last_report_date = serializers.SerializerMethodField(read_only=True)
@@ -151,7 +153,7 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     class Meta:
         model = Client
         fields = ['id', 'name', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue', 'place_of_issue',
-                  'nationality', 'marital_status', 'occupation', 'reports', 'created_by', 'status',
+                  'nationality', 'marital_status', 'occupation', 'reports', 'heights', 'created_by', 'status',
                   'reports_count', 'reports_issues_count', 'last_report_date', 'photo', 'moderation_status']
         extra_kwargs = {
             'passport_no': {'validators': []},
@@ -206,6 +208,37 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
                     _("already exists with more than one clients!")
                 ]
             })
+
+
+class ClientHeightSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = ClientHeight
+        fields = ['id', 'height', 'client', 'created_by']
+
+    def create(self, validated_data):
+        with transaction.atomic():
+            client = validated_data.get('client')
+
+            # # Generate QR code
+            # data_to_encode = client.client_uid
+            # qr_code_file = utilis.generate_qr_code(data_to_encode)
+            #
+            # # Save the QR code file to the model instance
+            # validated_data['qr_code'] = qr_code_file
+
+            # Send the action signal
+            action.send(self.context['request'].user, verb=_('adding client height'), target=client)
+
+            # Call the super method to create the ClientHeight instance
+            instance = super().create(validated_data)
+
+        return instance
+
+    # def update(self, instance, validated_data):
+    #     with transaction.atomic():
+    #         action.send(self.context['request'].user, verb=_('updated doctor'), target=instance)
+    #         return super().update(instance=instance, validated_data=validated_data)
 
 
 class DoctorSerializer(serializers.ModelSerializer):

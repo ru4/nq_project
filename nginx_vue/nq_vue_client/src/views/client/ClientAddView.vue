@@ -251,7 +251,7 @@ export default {
                 url = `/api/client/${this.form.id}/`
             }
             if (!this.form.photo?.name) delete this.form.photo;
-            await post_method(url, this.form, { headers }).then((response) => {
+            await post_method(url, this.form, { headers }).then(() => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
                     let error_obj = this.$store.getters.getHttpError
@@ -261,7 +261,7 @@ export default {
                 }
 
                 // else this.$router.replace('/client/');
-                else this.$router.replace({ name: 'code_client', params: { id: response.data.id } })
+                else this.$router.replace({ name: 'client', })
             });
 
 

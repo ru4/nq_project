@@ -93,6 +93,8 @@ class User(AbstractUser):
 
 
 class Client(models.Model):
+
+
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     modified = models.DateTimeField(auto_now=True)
 
@@ -118,6 +120,8 @@ class Client(models.Model):
 
     photo = models.ImageField(upload_to='clients', null=True, blank=True)
 
+    # height = models.IntegerField(null=True, blank=True)
+
     status = models.SmallIntegerField(choices=status_CHOICES,
                                       default=1, null=True, blank=True, db_index=True)
 
@@ -127,11 +131,34 @@ class Client(models.Model):
     def save(self, *args, **kwargs):
         self.name = utilis.de_noise(self.name)
         self.normalized_name = utilis.normalize_arabic(self.name)
+
+
+
         super().save()
+
 
     def __str__(self):
         return "%s" % self.name
 
+
+class ClientHeight(models.Model):
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+    modified = models.DateTimeField(auto_now=True)
+
+    created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
+                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True)
+
+    client = models.ForeignKey(Client, related_name='heights', on_delete=models.CASCADE, db_index=True,
+                                      null=True, blank=True)
+
+    height = models.IntegerField(null=True, blank=True)
+
+
+    class Meta:
+        ordering = ['-id']
+
+    def __str__(self):
+        return "%s" % self.height
 
 class Doctor(models.Model):
     created = models.DateTimeField(auto_now_add=True, db_index=True)
@@ -348,6 +375,7 @@ class ClientTestCode(models.Model):
     client = models.ForeignKey(Client, on_delete=models.CASCADE, db_index=True)
     report = models.ForeignKey(Report, on_delete=models.CASCADE, db_index=True, blank=True, null=True,)
     is_pending = models.BooleanField(default=True, )
+    qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
 
     class Meta:
         ordering = ['-id']
@@ -358,6 +386,14 @@ class ClientTestCode(models.Model):
             # to insure no dublicate report id
             if ClientTestCode.objects.filter(client_uid=self.client_uid).exists():
                 return self.save()
+
+        if not self.qr_code:
+            data = self.client_uid
+            img = qrcode.make(data)
+            img_name = 'qr' + str(self.client_uid) + '-' + str(time.time()) + '.png'
+            img_relative_path = 'qr_codes/' + img_name
+            img.save(settings.MEDIA_ROOT + img_relative_path)
+            self.qr_code = img_relative_path
 
         super().save()
 
@@ -374,8 +410,11 @@ def save_report(sender, instance, using, **kwargs):
         instance.save()
     pass
 
+
+
 @receiver(models.signals.post_save, sender=Client)
 def save_client(sender, instance, using, **kwargs):
+
     ClientTestCode.objects.create(client=instance)
 
 

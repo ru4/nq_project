@@ -5,6 +5,12 @@ import ClientAddView from '@/views/client/ClientAddView.vue';
 import ClientDetailView from '@/views/client/ClientDetailView.vue';
 import ClientCodeView from '@/views/client/ClientCodeView.vue';
 
+import ClientExaminationLabelView from '@/views/client/ClientExaminationLabelView.vue';
+
+
+import ClientHeightView from '@/views/client/ClientHeightView.vue';
+
+
 import DoctorView from '@/views/doctor/DoctorView.vue';
 import DoctorAddView from '@/views/doctor/DoctorAddView.vue';
 import ReportView from '@/views/report/ReportView.vue';
@@ -140,16 +146,6 @@ const routes = [
     }
   },
   {
-    path: '/client/detail/:id/code/',
-    name: 'code_client',
-    component: ClientCodeView,
-    meta: {
-      requiresAuth: true,
-      title: 'مستشفى صابر | كود العميل ',
-
-    }
-  },
-  {
     path: '/client/:id/',
     name: 'edit_client',
     component: ClientAddView,
@@ -159,6 +155,38 @@ const routes = [
 
     }
   },
+  {
+    path: '/client/height/:id/',
+    name: 'height_client',
+    component: ClientHeightView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | اضافة طول عميل ',
+
+    }
+  },
+  {
+    path: '/client/detail/:id/code/',
+    name: 'code_client',
+    component: ClientCodeView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | كود العميل ',
+
+    }
+  },
+
+  {
+    path: '/client/detail/:id/code/',
+    name: 'examination_label',
+    component: ClientExaminationLabelView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | ملصق الفحص ',
+
+    }
+  },
+
   {
     path: '/report/add/',
     name: 'add_report',

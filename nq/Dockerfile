@@ -63,6 +63,8 @@ RUN mkdir $HOME/log
 RUN mkdir $APP_HOME
 RUN mkdir $APP_HOME/media
 RUN mkdir $APP_HOME/media/reports_qr
+RUN mkdir $APP_HOME/media/qr_codes
+
 RUN mkdir $APP_HOME/static
 RUN mkdir $APP_HOME/db
 WORKDIR $APP_HOME

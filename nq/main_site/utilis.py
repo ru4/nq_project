@@ -7,6 +7,35 @@ from django.db.models import fields
 from django.db.models.fields.related import ForeignObject
 from django.utils.html import escape
 
+
+import qrcode
+from PIL import Image
+from django.core.files import File
+from io import BytesIO
+
+def generate_qr_code(data):
+    # Create QR code instance
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_L,
+        box_size=10,
+        border=4,
+    )
+
+    # Add data to QR code
+    qr.add_data(data)
+    qr.make(fit=True)
+
+    # Create an image from the QR code
+    img = qr.make_image(fill_color="black", back_color="white")
+
+    # Save image to BytesIO
+    buffer = BytesIO()
+    img.save(buffer, format="PNG")
+    file = File(buffer)
+
+    return file
+
 def get_change(model1, model2, field, resolve_foreignkeys=False):
     try:
         value1 = getattr(model1, "get_%s_display" % field.name)()

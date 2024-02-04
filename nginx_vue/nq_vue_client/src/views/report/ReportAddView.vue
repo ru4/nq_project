@@ -216,9 +216,9 @@
                                                     <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">طول العميل</label>
                                                         <div class="input-group mb-2">
-                                                            <input class="form-control"
+                                                            <input disabled  class="form-control"
                                                                 :class="form_errors.height ? 'is-invalid' : ''"
-                                                                v-model="form.height" />
+                                                                v-model="report_client_height" />
                                                             <span class="input-group-text">
                                                                 سنتيمتر
                                                             </span>
@@ -620,6 +620,7 @@ export default {
             place_of_issue_choices: [],
 
             report_client_name: '',
+            report_client_height:'',
             msg: '',
             form_errors: {},
 
@@ -673,6 +674,9 @@ export default {
                 if (response) {
                     this.form = response.data;
                     this.report_client_name = this.form.name;
+                    this.report_client_height = this.form.height;
+
+
                 }
                 delete this.form.report_client;
 
@@ -684,6 +688,7 @@ export default {
                 // set the data returned as tasks
                 if (response) {
                     this.report_client_name = response.data.name;
+                    this.report_client_height = response.data.height;
 
                     this.form.dob = response.data.dob;
                     this.form.mobile = response.data.mobile;
