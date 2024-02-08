@@ -311,8 +311,8 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
 
 
 class ReportSerializer(serializers.ModelSerializer):
-    report_uid = serializers.IntegerField(required=False, read_only=True)
-    client_uid = serializers.IntegerField(required=False, read_only=True)
+    report_uid = serializers.CharField(required=False, read_only=True)
+    height_blood_sample_uid = serializers.CharField(required=False, read_only=True)
     reports_issues = TestsIssueReportSerializer(many=True, read_only=True)
     # report_client = serializers.IntegerField(required=False)
     normalized_name = serializers.CharField(read_only=True)
@@ -333,7 +333,7 @@ class ReportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Report
-        fields = ['id', 'report_uid', 'client_uid', 'report_doctor', 'report_client', 'report_date',
+        fields = ['id', 'report_uid', 'height_blood_sample_uid', 'report_doctor', 'report_client', 'report_date',
                   'history_of_respiratory_diseases',
                   'mental_illnesses',
                   'right_eye', 'left_eye', 'other_eyes_illnesses', 'hearing',
