@@ -176,7 +176,7 @@ class ClientViewSet(ModelViewSet):
 class ClientHeightViewSet(ModelViewSet):
     queryset = ClientHeight.objects.all()
     serializer_class = ClientHeightSerializer
-    # filter_backends = [CustomSearchFilter]
+    filter_backends = [DjangoFilterBackend]
     # search_fields = ['name']
     filterset_fields = ['client']
 

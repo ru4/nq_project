@@ -347,6 +347,9 @@ export default {
 
             const response = await this.axios.get(`/api/client/${this.client.id}/`);
             const reports_response = await this.axios.get(`/api/report/?report_client=${this.client?.id}`);
+            
+            const height_blood_samples_response = await this.axios.get(`/api/report/?client=${this.client?.id}`);
+
 
             const options_response = await this.axios.options('/api/client/');
 
@@ -360,6 +363,7 @@ export default {
 
             if (reports_response) this.reports = reports_response.data.results;
             // set the data returned as tasks
+            if (height_blood_samples_response) this.height_blood_samples = height_blood_samples_response.data.results;
 
         },
 
