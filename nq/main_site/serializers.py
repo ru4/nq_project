@@ -246,7 +246,7 @@ class ClientHeightSerializer(serializers.ModelSerializer):
             # validated_data['qr_code'] = qr_code_file
 
             # Send the action signal
-            action.send(self.context['request'].user, verb=_('adding client height'), target=client)
+            action.send(self.context['request'].user, verb=_('took blood sample'), target=client)
 
             # Call the super method to create the ClientHeight instance
             instance = super().create(validated_data)
