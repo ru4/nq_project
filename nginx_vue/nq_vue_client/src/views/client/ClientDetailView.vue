@@ -187,7 +187,7 @@
                                                                 <th class="w-1">#</th>
                                                                 <th>تاريخ العينة</th>
                                                                 <th class="text-center">كود العينة </th>
-                                                                <th class="text-center"> كود الفحص </th>
+                                                                <th class="text-center"></th>
 
                                                             </tr>
                                                         </thead>
@@ -212,6 +212,7 @@
                                                                         </svg>
                                                                         إضافة فحص
                                                                     </button>
+                                                                    <span v-else>تم الفحص</span>
 
                                                                 </td>
                                                             </tr>

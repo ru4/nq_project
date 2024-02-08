@@ -240,7 +240,12 @@ class ReportViewSet(ModelViewSet):
     lookup_field = "report_uid"
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+        if self.action == 'create' or self.action == 'update':
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsAdmin]
+
+        else:
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
 
     def perform_create(self, serializer):
