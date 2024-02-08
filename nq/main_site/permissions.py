@@ -30,3 +30,50 @@ class IsAdmin(permissions.BasePermission):
 
         else:
             return True
+
+
+class IsRECEPTIONIST(permissions.BasePermission):
+    """
+    If user has verified TOTP device, require TOTP OTP.
+    """
+    message = "You do not have permission to perform this action."
+
+    def has_permission(self, request, view):
+        """Returns the permission based on the type of action"""
+        if request.user.role == User.ADMIN:
+            return True
+        elif request.user.role == User.RECEPTIONIST:
+            return True
+        else:
+            return False
+
+class IsDOCTOR(permissions.BasePermission):
+    """
+    If user has verified TOTP device, require TOTP OTP.
+    """
+    message = "You do not have permission to perform this action."
+
+    def has_permission(self, request, view):
+        """Returns the permission based on the type of action"""
+        if request.user.role == User.ADMIN:
+            return True
+        elif request.user.role == User.DOCTOR:
+            return True
+        else:
+            return False
+
+
+class IsLAB(permissions.BasePermission):
+    """
+    If user has verified TOTP device, require TOTP OTP.
+    """
+    message = "You do not have permission to perform this action."
+
+    def has_permission(self, request, view):
+        """Returns the permission based on the type of action"""
+        if request.user.role == User.ADMIN:
+            return True
+        elif request.user.role == User.LAB:
+            return True
+        else:
+            return False

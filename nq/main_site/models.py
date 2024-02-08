@@ -74,10 +74,16 @@ place_of_issue_CHOICES = (
 class User(AbstractUser):
     ADMIN = 1
     STAFF = 2
+    RECEPTIONIST = 3
+    LAP = 4
+    DOCTOR = 5
 
     ROLE_CHOICES = (
         (ADMIN, _('Admin')),
         (STAFF, _('Staff')),
+        (RECEPTIONIST, _('RECEPTIONIST')),
+        (LAP, _('LAP')),
+        (DOCTOR, _('DOCTOR')),
     )
     role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=STAFF, blank=True, null=True)
     # You can create Role model separately and add ManyToMany if user has more than one role
