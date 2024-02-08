@@ -178,6 +178,7 @@ class ClientHeightViewSet(ModelViewSet):
     serializer_class = ClientHeightSerializer
     # filter_backends = [CustomSearchFilter]
     # search_fields = ['name']
+    filterset_fields = ['client']
 
     def get_permissions(self):
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]

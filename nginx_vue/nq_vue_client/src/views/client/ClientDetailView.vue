@@ -330,6 +330,7 @@ export default {
         return {
             client: {},
             reports: [],
+            height_blood_samples:[],
             nationality_choices: [],
             marital_status_choices: [],
             place_of_issue_choices: [],
