@@ -374,11 +374,6 @@ class ReportSerializer(serializers.ModelSerializer):
         with transaction.atomic():
             test = Report.objects.create(**validated_data, **report_client_dict)
 
-            client_test_code = ClientTestCode.objects.get(client_uid=client_uid)
-            client_test_code.report = test
-            client_test_code.is_pending = False
-            client_test_code.save()
-
             action.send(self.context['request'].user, verb=_('created test'), action_object=test,
                         target=test.report_client)
             test.moderated_object.approve(by=self.context['request'].user, reason='Created!')

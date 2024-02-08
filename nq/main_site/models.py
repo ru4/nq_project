@@ -405,8 +405,8 @@ class TestsIssueReport(models.Model):
 class ClientTestCode(models.Model):
     client_uid = models.CharField(max_length=500, blank=True, null=True)
     client = models.ForeignKey(Client, on_delete=models.CASCADE, db_index=True)
-    report = models.ForeignKey(Report, on_delete=models.CASCADE, db_index=True, blank=True, null=True,)
-    is_pending = models.BooleanField(default=True, )
+    report = models.ForeignKey(Report, on_delete=models.CASCADE, db_index=True, blank=True, null=True,) #to delete
+    is_pending = models.BooleanField(default=True, ) #to delete
     qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
 
     class Meta:
