@@ -167,7 +167,11 @@ class ClientViewSet(ModelViewSet):
     search_fields = ['name', 'normalized_name', '=passport_no']
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+        if self.action == 'update':
+            return [app_permissions.IsRECEPTIONIST() | app_permissions.IsAdmin(), app_permissions.IsOtpVerified()]
+        else:
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -182,7 +186,12 @@ class ClientHeightViewSet(ModelViewSet):
     lookup_field = "blood_test_uid"
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+        if self.action == 'create' or self.action == 'update':
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsAdmin|app_permissions.IsLAB]
+
+        else:
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -197,6 +206,15 @@ class DoctorViewSet(ModelViewSet):
 
     def get_permissions(self):
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+
+    def get_permissions(self):
+        if self.action == 'create' or self.action == 'update':
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsAdmin | app_permissions.IsRECEPTIONIST]
+
+        else:
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -222,7 +240,13 @@ class ReportViewSet(ModelViewSet):
     lookup_field = "report_uid"
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+        if self.action == 'create' or self.action == 'update':
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsAdmin | app_permissions.IsDOCTOR]
+
+        else:
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)

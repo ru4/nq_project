@@ -444,6 +444,16 @@ def save_report(sender, instance, using, **kwargs):
 
 
 
+@receiver(models.signals.post_save, sender=Report)
+def save_report_blood_test(sender, instance, using, **kwargs):
+    instance.height_blood_client.has_report = True
+    instance.height_blood_client.save()
+
+
+
+
+
+
 @receiver(models.signals.post_save, sender=Client)
 def save_client(sender, instance, using, **kwargs):
 

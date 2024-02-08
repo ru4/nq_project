@@ -148,7 +148,7 @@
                                     <div class="card-header">
                                         <h4 class="card-title"> عينات الدم</h4>
                                         <div class="card-actions">
-                                            <button
+                                            <button v-if="role == 1 || role == 4"
                                                 @click="$router.push({ name: 'height_client', params: { client_id: client.id } })"
                                                 class="btn-sm btn btn-primary">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
@@ -199,7 +199,7 @@
                                                                 <td class="text-center">{{ height_blood_sample.blood_test_uid }}</td>
                                                                
                                                                 <td class="text-end">
-                                                                    <button v-if="height_blood_sample.has_report == 0"
+                                                                    <button  v-if="height_blood_sample.has_report == 0 && (role == 1 || role == 5)" 
                                                                         @click="$router.push({ name: 'add_report_for_blood_sample', params: {
                                                                             height_blood_sample_uid : height_blood_sample.blood_test_uid } })"
                                                                         class="btn-sm btn btn-primary">
@@ -248,6 +248,8 @@
                                                             <tr>
                                                                 <th class="w-1">#</th>
                                                                 <th>تاريخ الفحص</th>
+                                                                <th class="text-center">كود العينة </th>
+
                                                                 <th class="text-center">كود الفحص </th>
                                                                 <th class="text-center">التقارير الصادرة</th>
                                                                 <th></th>
@@ -258,6 +260,8 @@
                                                                 <td><span class="text-muted">{{ report.id }}</span>
                                                                 </td>
                                                                 <td class="text-center">{{ report.report_date }}</td>
+                                                                <td class="text-center">{{ report.height_blood_sample_uid }}</td>
+
                                                                 <td class="text-center">{{ report.report_uid }}</td>
                                                                 <td class="text-center">
                                                                     <!-- dropdown -->
@@ -397,6 +401,8 @@ export default {
             nationality_choices: [],
             marital_status_choices: [],
             place_of_issue_choices: [],
+
+            role:0,
         }
     },
     methods:
@@ -460,6 +466,7 @@ export default {
     async created() {
         this.client.id = this.$route.params.id;
         this.getData();
+        this.role = this.$store.getters.getRole;
 
 
     },
