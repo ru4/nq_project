@@ -55,7 +55,10 @@
                                         <div class="col-12">
                                             <div class="row">
                                                 <div class="card-body p-1 text-center">
-                                                    <span class="avatar avatar-xl mb-3"></span>
+                                                    <span class="avatar avatar-xl mb-3">
+                                                        <img :src="client.photo" style="max-width: 2.5cm; max-height: 2.5cm;" />
+
+                                                    </span>
                                                     <h3 class="m-0 mb-3">{{ client.name }}</h3>
                                                 </div>
                                             </div>
