@@ -64,8 +64,7 @@
                                                         </div>
                                                     </div>
                                                 </fieldset>
-
-                                               
+ 
                                             <label class="form-label">الفحـص الطــبي الـعـام</label>
                                             <fieldset class="form-fieldset col-12">
                                                 <div class="row">

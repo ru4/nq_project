@@ -1,36 +1,31 @@
 <template>
-<body class="A4">
-    <!-- "padding-**mm" is optional: you can set 10, 15, 20 or 25 -->
-    <section class="sheet padding-10mm">
-        <article style="padding-top: 35mm;">
-
-            <table style="height: 5cm; width: 10cm; border:3pt solid #000; margin: auto; font-family: 'Arial'">
-                <tr>
-                    <td style="text-align: center; padding: 0">
-                        <p v-if="blood_test_uid" style="font-size: 16pt; margin: 0" class="nowrap dir-ltr text-bold">
-                        SABERTESTS.COM
-                        <br />
-                        CLIENT CODE: {{ get_issue_uid(blood_test_uid) }}
-                        </p>
-                    </td>
-					</tr>
+	<body class="A4 ThermalLabel" style="overflow: hidden; padding-top: 0;">
+		<!-- "padding-**mm" is optional: you can set 10, 15, 20 or 25 -->
+		<section style="padding-top: 0;" class="sheet">
+			<article style="padding-top: 0;">
+				<table style="border:3pt solid #000; margin: 0; font-family: 'Arial'">
 					<tr>
-					<td style="padding: 0; text-align: center">
-										<img :src="qr_code" style="max-width: 2.5cm; max-height: 2.5cm;" />
-										<!-- <img src="/static/qr-code.svg" style="max-width: 2.5cm; max-height: 2.5cm;" /> -->
-
-
-									</td>
-                </tr>
-            </table>
-            <button class="printPageButton" onclick="window.print();return false;" >طباعة</button>
-            <button class="printPageButton" onclick="history.back()">عودة</button>
-
-
-        </article>
-    </section>
-</body>
+						<td style="padding: 0">
+							<p style="font-size: 10pt; margin: 0" class="nowrap dir-ltr text-bold">
+							SABERTESTS.COM
+							<br />
+							ID: {{ get_issue_uid(blood_test_uid) }}
+							</p>
+						</td>
+					</tr>
+					
+					<tr>
+						<td style="padding: 0; text-align: center">
+							<img :src="qr_code" style="max-width: 2.5cm; max-height: 2.5cm;" />
+						</td>
+					</tr>
+				</table>
+				<button class="printPageButton" onclick="window.print();return false;">طباعة</button><button class="printPageButton" onclick="history.back()">عودة</button>
+			</article>
+		</section>
+	</body>
 </template>
+
 
 <style>
 @media print {
