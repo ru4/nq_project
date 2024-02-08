@@ -242,7 +242,7 @@ class ReportViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action == 'create' or self.action == 'update':
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    (app_permissions.IsAdmin() | app_permissions.IsDOCTOR())]
+                    (app_permissions.IsAdmin() or app_permissions.IsDOCTOR())]
 
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
