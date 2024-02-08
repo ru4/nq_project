@@ -351,7 +351,7 @@ class ReportSerializer(serializers.ModelSerializer):
                   'nationality', 'occupation', 'marital_status', 'mobile', 'photo',
                   ]
 
-    def height_blood_sample_uid(self, obj):
+    def get_height_blood_sample_uid(self, obj):
         try:
             return obj.height_blood_client.blood_test_uid
         except:
