@@ -318,6 +318,7 @@ class ReportSerializer(serializers.ModelSerializer):
     normalized_name = serializers.CharField(read_only=True)
 
     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
+    height_blood_sample_uid = serializers.CharField(read_only=True, source="height_blood_client.blood_test_uid")
 
     name = serializers.CharField(read_only=True)
     normalized_name = serializers.CharField(read_only=True)
@@ -345,7 +346,7 @@ class ReportSerializer(serializers.ModelSerializer):
                   'result', 'created_by', 'status', 'reports_issues', 'attachment', 'moderation_status',
 
                   'name', 'normalized_name', 'dob', 'passport_no', 'date_of_issue', 'place_of_issue',
-                  'nationality', 'occupation', 'marital_status', 'mobile', 'photo'
+                  'nationality', 'occupation', 'marital_status', 'mobile', 'photo', 'height_blood_sample_uid'
                   ]
 
     def create(self, validated_data):

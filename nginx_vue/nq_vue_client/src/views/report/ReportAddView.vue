@@ -52,7 +52,6 @@
                                     <div class="row">
 
                                         <div class="col-12 col-lg-6">
-                                            <template v-if="!form.id && !form.report_client">
                                                 <label class="form-label">  كود العينة </label>
                                                 <fieldset class="form-fieldset col-12 mb-4">
                                                     <div class="row divide-y">
@@ -67,7 +66,6 @@
                                                 </fieldset>
 
                                                
-                                            </template>
                                             <label class="form-label">الفحـص الطــبي الـعـام</label>
                                             <fieldset class="form-fieldset col-12">
                                                 <div class="row">
