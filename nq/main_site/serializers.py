@@ -151,14 +151,22 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 
     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
+    last_height = serializers.SerializerMethodField(read_only=True)
+
     class Meta:
         model = Client
-        fields = ['id', 'name', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue', 'place_of_issue',
+        fields = ['id', 'name', 'last_height', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue', 'place_of_issue',
                   'nationality', 'marital_status', 'occupation', 'reports', 'heights', 'created_by', 'status',
                   'reports_count', 'reports_issues_count', 'last_report_date', 'photo', 'moderation_status']
         extra_kwargs = {
             'passport_no': {'validators': []},
         }
+
+    def get_last_height(self, obj):
+        last_height = obj.heights.last()
+        if last_height:
+            return last_height.height
+        return None
 
     def get_last_report_date(self, obj):
         try:
