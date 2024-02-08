@@ -352,7 +352,7 @@ class ReportSerializer(serializers.ModelSerializer):
                   ]
 
     def get_height_blood_client_uid(self, obj):
-        return obj.height_blood_client.height_blood_client_uid
+        return obj.height_blood_client.blood_test_uid
 
     def create(self, validated_data):
         # report_client = validated_data.get('report_client')
