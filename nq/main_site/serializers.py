@@ -213,6 +213,7 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 
 class ClientHeightSerializer(serializers.ModelSerializer):
     client_name = serializers.SerializerMethodField()
+    created = serializers.SerializerMethodField()
 
     class Meta:
         model = ClientHeight
@@ -221,6 +222,9 @@ class ClientHeightSerializer(serializers.ModelSerializer):
 
     def get_client_name(self, obj):
         return obj.client.name  # Assuming 'name' is the field representing the client's name in your Client model
+
+    def get_created(self, obj):
+        return obj.created.date()
 
     def create(self, validated_data):
         with transaction.atomic():
@@ -314,7 +318,7 @@ class ReportSerializer(serializers.ModelSerializer):
     report_uid = serializers.CharField(required=False, read_only=True)
     reports_issues = TestsIssueReportSerializer(many=True, read_only=True)
     # report_client = serializers.IntegerField(required=False)
-    height_blood_client_uid = serializers.CharField(read_only=True)
+    height_blood_client_uid = serializers.SerializerMethodField(read_only=True)
 
     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
@@ -329,9 +333,6 @@ class ReportSerializer(serializers.ModelSerializer):
     marital_status = serializers.CharField(read_only=True)
     mobile = serializers.CharField(read_only=True)
     photo = serializers.CharField(read_only=True)
-
-    def get_height_blood_client_uid(self, obj):
-        return obj.height_blood_client.height_blood_client_uid
 
     class Meta:
         model = Report
@@ -349,6 +350,9 @@ class ReportSerializer(serializers.ModelSerializer):
                   'name', 'normalized_name', 'dob', 'passport_no', 'date_of_issue', 'place_of_issue',
                   'nationality', 'occupation', 'marital_status', 'mobile', 'photo',
                   ]
+
+    def get_height_blood_client_uid(self, obj):
+        return obj.height_blood_client.height_blood_client_uid
 
     def create(self, validated_data):
         # report_client = validated_data.get('report_client')
