@@ -29,7 +29,6 @@ class ModeratedObjectSerializer(serializers.ModelSerializer):
     change_list = serializers.SerializerMethodField(read_only=True)
     by = serializers.CharField(read_only=True, source="by.username")
 
-
     class Meta:
         model = ModeratedObject
         fields = ('id', 'changed_object', 'content_type', 'created', 'status', 'by', 'on', 'change_list')
@@ -44,18 +43,20 @@ class ModeratedObjectSerializer(serializers.ModelSerializer):
         new_object = changed_obj
 
         changes = get_changes_between_models(
-                old_object,
-                new_object,
-                moderator.fields_exclude,
-                resolve_foreignkeys=moderator.resolve_foreignkeys,
-            )
+            old_object,
+            new_object,
+            moderator.fields_exclude,
+            resolve_foreignkeys=moderator.resolve_foreignkeys,
+        )
 
         return changes
 
     def get_content_type(self, obj):
         return str(ContentType.objects.get_for_model(obj.changed_object)).split("|")[-1].strip()
+
     def get_status(self, obj):
         return obj.get_status_display()
+
 
 class ActionSerializer(serializers.ModelSerializer):
     actor = serializers.CharField(read_only=True, )
@@ -348,24 +349,15 @@ class ReportSerializer(serializers.ModelSerializer):
                   ]
 
     def create(self, validated_data):
-        report_client = validated_data.get('report_client')
-        client_uid = self.initial_data.get('client_uid', None)
-        client_uid = client_uid.replace("-","")
-        report_client_dict={}
+        # report_client = validated_data.get('report_client')
+        # client_uid = self.initial_data.get('client_uid', None)
+        # client_uid = client_uid.replace("-","")
+        height_blood_sample_uid = validated_data.get('height_blood_sample_uid')
+        report_client_dict = {}
 
-        if not client_uid:
-            client_uid = ClientTestCode.objects.filter(client = report_client).first().client_uid
+        report_client = ClientHeight.objects.get(height_blood_sample_uid=height_blood_sample_uid)
 
-        if not report_client:
-            client_test_code = ClientTestCode.objects.filter(client_uid=client_uid)
-            if not client_test_code:
-                raise serializers.ValidationError({
-                    "client_uid": [
-                        _("Client code doesn't exists!")
-                    ]
-                })
-            report_client = client_test_code.first().client
-            validated_data['report_client'] = report_client
+        validated_data['report_client'] = report_client
 
         report_client_dict['name'] = report_client.name
         report_client_dict['normalized_name'] = report_client.normalized_name
@@ -379,9 +371,7 @@ class ReportSerializer(serializers.ModelSerializer):
         report_client_dict['mobile'] = report_client.mobile
         report_client_dict['photo'] = report_client.photo
 
-
         with transaction.atomic():
-
             test = Report.objects.create(**validated_data, **report_client_dict)
 
             client_test_code = ClientTestCode.objects.get(client_uid=client_uid)
@@ -395,8 +385,6 @@ class ReportSerializer(serializers.ModelSerializer):
 
         return test
 
-
-
     def update(self, instance, validated_data):
         with transaction.atomic():
             action.send(self.context['request'].user, verb=_('updated test'), action_object=instance,
@@ -405,7 +393,6 @@ class ReportSerializer(serializers.ModelSerializer):
 
 
 class ClientTestCodeSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = ClientTestCode
-        fields = ['id', 'client_uid', 'qr_code',]
+        fields = ['id', 'client_uid', 'qr_code', ]
