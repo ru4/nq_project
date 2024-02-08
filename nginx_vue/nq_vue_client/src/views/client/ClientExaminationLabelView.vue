@@ -7,10 +7,10 @@
             <table style="height: 5cm; width: 10cm; border:3pt solid #000; margin: auto; font-family: 'Arial'">
                 <tr>
                     <td style="text-align: center; padding: 0">
-                        <p v-if="client_code" style="font-size: 16pt; margin: 0" class="nowrap dir-ltr text-bold">
+                        <p v-if="blood_test_uid" style="font-size: 16pt; margin: 0" class="nowrap dir-ltr text-bold">
                         SABERTESTS.COM
                         <br />
-                        CLIENT CODE: {{ get_issue_uid(client_code) }}
+                        CLIENT CODE: {{ get_issue_uid(blood_test_uid) }}
                         </p>
                     </td>
 					</tr>
@@ -105,8 +105,8 @@ export default {
 
     data() {
         return {
-            client_code: "",
-            client_id: null,
+            blood_test_uid: "",
+            id: null,
 			qr_code:"",
         }
     },
@@ -118,12 +118,12 @@ export default {
 		},
         async getData() {
 
-            const response = await this.axios.get(`/api/client-code/${this.client_id}/`);
+            const response = await this.axios.get(`/api/client-height/${this.id}/`);
 
            
 
             if (response) {
-                this.client_code = response.data.client_uid.toString();
+                this.blood_test_uid = response.data.client_uid.toString();
 
 				this.qr_code =  response.data.qr_code
 				
@@ -136,7 +136,7 @@ export default {
 		
     },
     async created() {
-		this.client_id = this.$route.params.id;
+		this.id = this.$route.params.id;
 
         this.getData();
 

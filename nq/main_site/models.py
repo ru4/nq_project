@@ -146,7 +146,7 @@ class Client(models.Model):
     def __str__(self):
         return "%s" % self.name
 
-
+#height and blood taking
 class ClientHeight(models.Model):
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     modified = models.DateTimeField(auto_now=True)
@@ -159,9 +159,29 @@ class ClientHeight(models.Model):
 
     height = models.IntegerField(null=True, blank=True)
 
+    blood_test_uid = models.IntegerField(blank=True, null=True, db_index=True, unique=True)
+
+    qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
 
     class Meta:
         ordering = ['-id']
+
+    def save(self, *args, **kwargs):
+        if not self.blood_test_uid:
+            self.blood_test_uid = "B%s" % randint(100000000, 999999999)
+            # to insure no dublicate report id
+            if ClientHeight.objects.filter(blood_test_uid=self.blood_test_uid).exists():
+                return self.save()
+
+        if not self.qr_code:
+            data = self.blood_test_uid
+            img = qrcode.make(data)
+            img_name = 'qr' + str(self.blood_test_uid) + '-' + str(time.time()) + '.png'
+            img_relative_path = 'qr_codes/' + img_name
+            img.save(settings.MEDIA_ROOT + img_relative_path)
+            self.qr_code = img_relative_path
+            return self.save()
+        super().save()
 
     def __str__(self):
         return "%s" % self.height
@@ -216,6 +236,10 @@ class Report(models.Model):
     report_doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, db_index=True)
     report_client = models.ForeignKey(Client, related_name='reports', on_delete=models.CASCADE, db_index=True,
                                       null=True, blank=True)
+
+    height_blood_client = models.ForeignKey(ClientHeight, related_name='heights', on_delete=models.CASCADE, db_index=True,
+                                      null=True, blank=True)
+
 
     report_date = models.DateField()
 
@@ -331,7 +355,7 @@ class Report(models.Model):
         self.normalized_name = utilis.normalize_arabic(self.name)
 
         if not self.report_uid:
-            self.report_uid = randint(100000000, 999999999)
+            self.report_uid = "R%s" % randint(100000000, 999999999)
             # to insure no dublicate report id
             if Report.objects.filter(report_uid=self.report_uid).exists():
                 return self.save()
@@ -388,7 +412,7 @@ class ClientTestCode(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.client_uid:
-            self.client_uid =randint(100000000, 999999999)
+            self.client_uid = "C%s" % randint(100000000, 999999999)
             # to insure no dublicate report id
             if ClientTestCode.objects.filter(client_uid=self.client_uid).exists():
                 return self.save()

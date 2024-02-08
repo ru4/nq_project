@@ -135,7 +135,7 @@ export default {
             let post_method = this.axios.post;
             let url = `/api/client-height/`
 
-            await post_method(url, this.form, { headers }).then(() => {
+            await post_method(url, this.form, { headers }).then((response) => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
                     let error_obj = this.$store.getters.getHttpError
@@ -145,7 +145,7 @@ export default {
                 }
 
                 // else this.$router.replace('/client/');
-                else this.$router.replace({ name: 'examination_label', params: { id: this.form.client} })
+                else this.$router.replace({ name: 'examination_label', params: { id: response.data.id} })
             });
 
 

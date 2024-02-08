@@ -71,9 +71,11 @@
                                                         <select class="form-control"
                                                             :class="form_errors.role ? 'is-invalid' : ''"
                                                             v-model="form.role">
-                                                            <option value="2" selected>STAFF</option>
+                                                            <option value="3" selected>RECEPTIONIST</option>
+                                                            <option value="4">LAP</option>
+                                                            <option value="5">DOCTOR</option>
                                                             <option value="1">ADMIN</option>
-                                                           
+
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.role?.[0]
                                                         }}</div>

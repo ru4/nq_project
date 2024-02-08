@@ -160,7 +160,7 @@
                                             </svg>
                                            سحب دم +
                                         </button>
-                                        &nbsp;&nbsp;
+                                        <!-- &nbsp;&nbsp;
                                         <button
                                             @click="$router.push({ name: 'add_report_for_client', params: { client_id: client.id } })"
                                             class="btn-sm btn btn-primary">
@@ -172,7 +172,7 @@
                                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                                             </svg>
                                             إضافة فحص
-                                        </button>
+                                        </button> -->
                                     </div>
                                 </div>
                                 <div class="card-body p-0">
