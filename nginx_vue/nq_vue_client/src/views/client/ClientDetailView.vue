@@ -142,168 +142,229 @@
 
                             </div>
                         </div>
-
                         <div class="col-12 col-lg-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h4 class="card-title">فحوصات العميل</h4>
-                                    <div class="card-actions">
-                                        <button
-                                            @click="$router.push({ name: 'height_client', params: { client_id: client.id } })"
-                                            class="btn-sm btn btn-primary">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                <line x1="12" y1="5" x2="12" y2="19"></line>
-                                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                            </svg>
-                                           سحب دم +
-                                        </button>
-                                        <!-- &nbsp;&nbsp;
-                                        <button
-                                            @click="$router.push({ name: 'add_report_for_client', params: { client_id: client.id } })"
-                                            class="btn-sm btn btn-primary">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                <line x1="12" y1="5" x2="12" y2="19"></line>
-                                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                            </svg>
-                                            إضافة فحص
-                                        </button> -->
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4 class="card-title"> عينات الدم</h4>
+                                        <div class="card-actions">
+                                            <button
+                                                @click="$router.push({ name: 'height_client', params: { client_id: client.id } })"
+                                                class="btn-sm btn btn-primary">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                                    stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                </svg>
+                                            سحب دم +
+                                            </button>
+                                            <!-- &nbsp;&nbsp;
+                                            <button
+                                                @click="$router.push({ name: 'add_report_for_client', params: { client_id: client.id } })"
+                                                class="btn-sm btn btn-primary">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                                    stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                </svg>
+                                                إضافة فحص
+                                            </button> -->
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="card-body p-0">
-                                    <div class="row">
+                                    <div class="card-body p-0">
+                                        <div class="row">
 
-                                        <div class="col-12">
-                                            <div class="table-responsive overflow-visible">
-                                                <table
-                                                    class="table table-responsive card-table table-vcenter text-nowrap table-hover">
-                                                    <thead>
-                                                        <tr>
-                                                            <th class="w-1">#</th>
-                                                            <th>تاريخ الفحص</th>
-                                                            <th class="text-center">كود الفحص </th>
-                                                            <th class="text-center">التقارير الصادرة</th>
-                                                            <th></th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <tr v-for="report in reports" :key="report.report_uid">
-                                                            <td><span class="text-muted">{{ report.id }}</span>
-                                                            </td>
-                                                            <td class="text-center">{{ report.report_date }}</td>
-                                                            <td class="text-center">{{ report.report_uid }}</td>
-                                                            <td class="text-center">
-                                                                <!-- dropdown -->
-                                                                <DropDown :count=report.reports_issues?.length>
-                                                                    <h6 class="dropdown-header">قائمة التقارير</h6>
-                                                                    <a v-for="issue in report.reports_issues"
-                                                                        @click="open_report_issue(issue)" href="#"
-                                                                        :key="issue.id" class="dropdown-item">
-                                                                        <svg v-if="issue.status == 1"
-                                                                            xmlns="http://www.w3.org/2000/svg"
-                                                                            class="icon icon-tabler text-green icon-tabler-printer"
-                                                                            width="24" height="24" viewBox="0 0 24 24"
-                                                                            stroke-width="2" stroke="currentColor"
-                                                                            fill="none" stroke-linecap="round"
-                                                                            stroke-linejoin="round">
-                                                                            <path stroke="none" d="M0 0h24v24H0z"
-                                                                                fill="none"></path>
-                                                                            <path
-                                                                                d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2">
-                                                                            </path>
-                                                                            <path
-                                                                                d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4">
-                                                                            </path>
-                                                                            <rect x="7" y="13" width="10" height="8"
-                                                                                rx="2"></rect>
+                                            <div class="col-12">
+                                                <div class="table-responsive overflow-visible">
+                                                    <table
+                                                        class="table table-responsive card-table table-vcenter text-nowrap table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="w-1">#</th>
+                                                                <th>تاريخ العينة</th>
+                                                                <th class="text-center">كود العينة </th>
+                                                                <th></th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr v-for="height_blood_sample in height_blood_samples" :key="height_blood_sample.blood_test_uid">
+                                                                <td><span class="text-muted">{{ height_blood_sample.id }}</span>
+                                                                </td>
+                                                                <td class="text-center">{{ height_blood_sample.created }}</td>
+                                                                <td class="text-center">{{ height_blood_sample.blood_test_uid }}</td>
+                                                               
+                                                                <td class="text-end">
+                                                                    <button
+                                                                        @click="$router.push({ name: 'add_report_for_client', params: { client_id: client.id } })"
+                                                                        class="btn-sm btn btn-primary">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                                                            stroke-linecap="round" stroke-linejoin="round">
+                                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                                                            <line x1="5" y1="12" x2="19" y2="12"></line>
                                                                         </svg>
-                                                                        <svg v-else xmlns="http://www.w3.org/2000/svg"
-                                                                            class="icon icon-tabler text-red icon-tabler-printer"
-                                                                            width="24" height="24" viewBox="0 0 24 24"
-                                                                            stroke-width="2" stroke="currentColor"
-                                                                            fill="none" stroke-linecap="round"
-                                                                            stroke-linejoin="round">
-                                                                            <path stroke="none" d="M0 0h24v24H0z"
-                                                                                fill="none"></path>
-                                                                            <path
-                                                                                d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2">
-                                                                            </path>
-                                                                            <path
-                                                                                d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4">
-                                                                            </path>
-                                                                            <rect x="7" y="13" width="10" height="8"
-                                                                                rx="2"></rect>
-                                                                        </svg>
-                                                                        <span class="mx-2">تقرير {{ issue.created }}
-                                                                        </span>
-                                                                    </a>
-
-                                                                    <div class="dropdown-divider"></div>
-                                                                    <button @click="creat_new_issue(report)"
-                                                                        class="dropdown-item">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                                                            class="icon icon-tabler icon-tabler-certificate"
-                                                                            width="24" height="24" viewBox="0 0 24 24"
-                                                                            stroke-width="2" stroke="currentColor"
-                                                                            fill="none" stroke-linecap="round"
-                                                                            stroke-linejoin="round">
-                                                                            <path stroke="none" d="M0 0h24v24H0z"
-                                                                                fill="none"></path>
-                                                                            <circle cx="15" cy="15" r="3"></circle>
-                                                                            <path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5">
-                                                                            </path>
-                                                                            <path
-                                                                                d="M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73">
-                                                                            </path>
-                                                                            <line x1="6" y1="9" x2="18" y2="9"></line>
-                                                                            <line x1="6" y1="12" x2="9" y2="12"></line>
-                                                                            <line x1="6" y1="15" x2="8" y2="15"></line>
-                                                                        </svg>
-                                                                        <span class="mx-2">إصدار تقرير جديد</span>
+                                                                        إضافة فحص
                                                                     </button>
-                                                                </DropDown>
-                                                            </td>
-                                                            <td class="text-end">
-                                                                <button class="btn btn-icon"
-                                                                    @click="$router.push({ name: 'edit_report', params: { id: report.report_uid } })">
-                                                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                                                        class="icon icon-tabler icon-tabler-edit"
-                                                                        width="24" height="24" viewBox="0 0 24 24"
-                                                                        stroke-width="2" stroke="currentColor"
-                                                                        fill="none" stroke-linecap="round"
-                                                                        stroke-linejoin="round">
-                                                                        <path stroke="none" d="M0 0h24v24H0z"
-                                                                            fill="none"></path>
-                                                                        <path
-                                                                            d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1">
-                                                                        </path>
-                                                                        <path
-                                                                            d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z">
-                                                                        </path>
-                                                                        <path d="M16 5l3 3"></path>
-                                                                    </svg>
-                                                                </button>
 
-                                                            </td>
-                                                        </tr>
+                                                                </td>
+                                                            </tr>
 
-                                                    </tbody>
-                                                </table>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
                                             </div>
+
 
                                         </div>
 
 
                                     </div>
 
+                                </div>
+                            </div>
+                            <br>
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4 class="card-title">فحوصات العميل</h4>
+                                        
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div class="row">
+
+                                            <div class="col-12">
+                                                <div class="table-responsive overflow-visible">
+                                                    <table
+                                                        class="table table-responsive card-table table-vcenter text-nowrap table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="w-1">#</th>
+                                                                <th>تاريخ الفحص</th>
+                                                                <th class="text-center">كود الفحص </th>
+                                                                <th class="text-center">التقارير الصادرة</th>
+                                                                <th></th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr v-for="report in reports" :key="report.report_uid">
+                                                                <td><span class="text-muted">{{ report.id }}</span>
+                                                                </td>
+                                                                <td class="text-center">{{ report.report_date }}</td>
+                                                                <td class="text-center">{{ report.report_uid }}</td>
+                                                                <td class="text-center">
+                                                                    <!-- dropdown -->
+                                                                    <DropDown :count=report.reports_issues?.length>
+                                                                        <h6 class="dropdown-header">قائمة التقارير</h6>
+                                                                        <a v-for="issue in report.reports_issues"
+                                                                            @click="open_report_issue(issue)" href="#"
+                                                                            :key="issue.id" class="dropdown-item">
+                                                                            <svg v-if="issue.status == 1"
+                                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                                class="icon icon-tabler text-green icon-tabler-printer"
+                                                                                width="24" height="24" viewBox="0 0 24 24"
+                                                                                stroke-width="2" stroke="currentColor"
+                                                                                fill="none" stroke-linecap="round"
+                                                                                stroke-linejoin="round">
+                                                                                <path stroke="none" d="M0 0h24v24H0z"
+                                                                                    fill="none"></path>
+                                                                                <path
+                                                                                    d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2">
+                                                                                </path>
+                                                                                <path
+                                                                                    d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4">
+                                                                                </path>
+                                                                                <rect x="7" y="13" width="10" height="8"
+                                                                                    rx="2"></rect>
+                                                                            </svg>
+                                                                            <svg v-else xmlns="http://www.w3.org/2000/svg"
+                                                                                class="icon icon-tabler text-red icon-tabler-printer"
+                                                                                width="24" height="24" viewBox="0 0 24 24"
+                                                                                stroke-width="2" stroke="currentColor"
+                                                                                fill="none" stroke-linecap="round"
+                                                                                stroke-linejoin="round">
+                                                                                <path stroke="none" d="M0 0h24v24H0z"
+                                                                                    fill="none"></path>
+                                                                                <path
+                                                                                    d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2">
+                                                                                </path>
+                                                                                <path
+                                                                                    d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4">
+                                                                                </path>
+                                                                                <rect x="7" y="13" width="10" height="8"
+                                                                                    rx="2"></rect>
+                                                                            </svg>
+                                                                            <span class="mx-2">تقرير {{ issue.created }}
+                                                                            </span>
+                                                                        </a>
+
+                                                                        <div class="dropdown-divider"></div>
+                                                                        <button @click="creat_new_issue(report)"
+                                                                            class="dropdown-item">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                                                class="icon icon-tabler icon-tabler-certificate"
+                                                                                width="24" height="24" viewBox="0 0 24 24"
+                                                                                stroke-width="2" stroke="currentColor"
+                                                                                fill="none" stroke-linecap="round"
+                                                                                stroke-linejoin="round">
+                                                                                <path stroke="none" d="M0 0h24v24H0z"
+                                                                                    fill="none"></path>
+                                                                                <circle cx="15" cy="15" r="3"></circle>
+                                                                                <path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5">
+                                                                                </path>
+                                                                                <path
+                                                                                    d="M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73">
+                                                                                </path>
+                                                                                <line x1="6" y1="9" x2="18" y2="9"></line>
+                                                                                <line x1="6" y1="12" x2="9" y2="12"></line>
+                                                                                <line x1="6" y1="15" x2="8" y2="15"></line>
+                                                                            </svg>
+                                                                            <span class="mx-2">إصدار تقرير جديد</span>
+                                                                        </button>
+                                                                    </DropDown>
+                                                                </td>
+                                                                <td class="text-end">
+                                                                    <button class="btn btn-icon"
+                                                                        @click="$router.push({ name: 'edit_report', params: { id: report.report_uid } })">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                                                            class="icon icon-tabler icon-tabler-edit"
+                                                                            width="24" height="24" viewBox="0 0 24 24"
+                                                                            stroke-width="2" stroke="currentColor"
+                                                                            fill="none" stroke-linecap="round"
+                                                                            stroke-linejoin="round">
+                                                                            <path stroke="none" d="M0 0h24v24H0z"
+                                                                                fill="none"></path>
+                                                                            <path
+                                                                                d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1">
+                                                                            </path>
+                                                                            <path
+                                                                                d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z">
+                                                                            </path>
+                                                                            <path d="M16 5l3 3"></path>
+                                                                        </svg>
+                                                                    </button>
+
+                                                                </td>
+                                                            </tr>
+
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                            </div>
+
+
+                                        </div>
+
+
+                                    </div>
 
                                 </div>
-
                             </div>
                         </div>
                     </div>
@@ -348,7 +409,7 @@ export default {
             const response = await this.axios.get(`/api/client/${this.client.id}/`);
             const reports_response = await this.axios.get(`/api/report/?report_client=${this.client?.id}`);
             
-            const height_blood_samples_response = await this.axios.get(`/api/report/?client=${this.client?.id}`);
+            const height_blood_samples_response = await this.axios.get(`/api/client-height/?client=${this.client?.id}`);
 
 
             const options_response = await this.axios.options('/api/client/');
