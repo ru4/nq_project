@@ -163,7 +163,7 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
         }
 
     def get_last_height(self, obj):
-        last_height = obj.heights.last()
+        last_height = obj.heights.first()
         if last_height:
             return last_height.height
         return None
