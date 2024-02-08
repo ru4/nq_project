@@ -214,7 +214,8 @@ class ClientHeightSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ClientHeight
-        fields = ['id', 'height', 'client', 'created_by', 'created']
+        fields = ['id', 'height', 'client', 'created_by', 'created', 'qr_code', 'blood_test_uid',
+                  'has_report']
 
     def create(self, validated_data):
         with transaction.atomic():
