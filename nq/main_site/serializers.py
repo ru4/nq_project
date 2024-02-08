@@ -352,7 +352,7 @@ class ReportSerializer(serializers.ModelSerializer):
         # report_client = validated_data.get('report_client')
         # client_uid = self.initial_data.get('client_uid', None)
         # client_uid = client_uid.replace("-","")
-        height_blood_sample_uid = validated_data.get('height_blood_sample_uid')
+        height_blood_sample_uid = self.initial_data.get('height_blood_sample_uid')
         report_client_dict = {}
 
         report_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid)
