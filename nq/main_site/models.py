@@ -159,7 +159,7 @@ class ClientHeight(models.Model):
 
     height = models.IntegerField(null=True, blank=True)
 
-    blood_test_uid = models.IntegerField(blank=True, null=True, db_index=True, unique=True)
+    blood_test_uid = models.CharField(max_length=500, blank=True, null=True)
 
     qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
 
@@ -227,7 +227,7 @@ class Report(models.Model):
 
     ##test details
 
-    report_uid = models.IntegerField(blank=True, null=True, db_index=True, unique=True)
+    report_uid = models.CharField(max_length=500, blank=True, null=True)
 
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     modified = models.DateTimeField(auto_now=True)
@@ -367,7 +367,7 @@ class Report(models.Model):
 
 ##reports issue for a client test
 class TestsIssueReport(models.Model):
-    issue_uid = models.IntegerField(blank=True, null=True, db_index=True, unique=True)
+    issue_uid = models.CharField(max_length=500, blank=True, null=True)
     random_pin = models.IntegerField(blank=True, null=True, db_index=True)
 
     qr_code = models.ImageField(upload_to='reports_qr/', blank=True, null=True)
@@ -403,7 +403,7 @@ class TestsIssueReport(models.Model):
 
 
 class ClientTestCode(models.Model):
-    client_uid = models.IntegerField(blank=True, null=True, db_index=True, unique=True)
+    client_uid = models.CharField(max_length=500, blank=True, null=True)
     client = models.ForeignKey(Client, on_delete=models.CASCADE, db_index=True)
     report = models.ForeignKey(Report, on_delete=models.CASCADE, db_index=True, blank=True, null=True,)
     is_pending = models.BooleanField(default=True, )
