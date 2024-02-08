@@ -177,7 +177,7 @@ const routes = [
   },
 
   {
-    path: '/client/detail/:id/examination-label/',
+    path: '/client/detail/:height_blood_sample_uid/examination-label/',
     name: 'examination_label',
     component: ClientExaminationLabelView,
     meta: {
@@ -208,7 +208,7 @@ const routes = [
 
   },    
   {
-    path: '/report/client/:blood_test_uid/add/',
+    path: '/report/client/:height_blood_sample_uid/add/',
     name: 'add_report_for_blood_sample',
     component: ReportAddView,
     meta: {

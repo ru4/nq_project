@@ -145,7 +145,7 @@ export default {
                 }
 
                 // else this.$router.replace('/client/');
-                else this.$router.replace({ name: 'examination_label', params: { id: response.data.id} })
+                else this.$router.replace({ name: 'examination_label', params: { height_blood_sample_uid: response.data.blood_test_uid} })
             });
 
 

@@ -123,7 +123,7 @@ export default {
            
 
             if (response) {
-                this.blood_test_uid = response.data.client_uid.toString();
+                this.blood_test_uid = response.data.blood_test_uid.toString();
 
 				this.qr_code =  response.data.qr_code
 				
@@ -136,7 +136,7 @@ export default {
 		
     },
     async created() {
-		this.id = this.$route.params.id;
+		this.id = this.$route.params.height_blood_sample_uid;
 
         this.getData();
 

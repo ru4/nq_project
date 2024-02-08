@@ -53,15 +53,14 @@
 
                                         <div class="col-12 col-lg-6">
                                             <template v-if="!form.id && !form.report_client">
-                                                <label class="form-label">  كود العميل </label>
+                                                <label class="form-label">  كود العينة </label>
                                                 <fieldset class="form-fieldset col-12 mb-4">
                                                     <div class="row divide-y">
                                                         <div class="col-12 mb-3">
-                                                            <label class="form-label">الكود</label>
-                                                            <input class="form-control"
-                                                                :class="form_errors?.client_uid ? 'is-invalid' : ''"
-                                                                v-model="form.client_uid" />
-                                                            <div class="invalid-feedback">{{ form_errors?.client_uid?.[0]
+                                                            <input disabled class="form-control"
+                                                                :class="form_errors?.height_blood_sample_uid ? 'is-invalid' : ''"
+                                                                v-model="form.height_blood_sample_uid" />
+                                                            <div class="invalid-feedback">{{ form_errors?.height_blood_sample_uid?.[0]
                                                             }}</div>
                                                         </div>
                                                     </div>
@@ -687,7 +686,7 @@ export default {
                 const response = await this.axios.get(`/api/client-height/${this.form.height_blood_sample_uid}/`);
                 // set the data returned as tasks
                 if (response) {
-                    this.report_client_name = response.data.name;
+                    this.report_client_name = response.data.client_name;
                     this.report_client_height = response.data.height;
 
                     this.form.dob = response.data.dob;
