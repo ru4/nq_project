@@ -317,7 +317,7 @@ class ReportSerializer(serializers.ModelSerializer):
     normalized_name = serializers.CharField(read_only=True)
 
     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
-    height_blood_sample_uid = serializers.CharField(read_only=True, source="height_blood_client.blood_test_uid")
+    height_blood_sample_uid = serializers.SerializerMethodField(read_only=True)
 
     name = serializers.CharField(read_only=True)
     normalized_name = serializers.CharField(read_only=True)
@@ -330,6 +330,10 @@ class ReportSerializer(serializers.ModelSerializer):
     marital_status = serializers.CharField(read_only=True)
     mobile = serializers.CharField(read_only=True)
     photo = serializers.CharField(read_only=True)
+
+    def get_height_blood_sample_uid(self, obj):
+        return obj.height_blood_client.blood_test_uid
+
 
     class Meta:
         model = Report
