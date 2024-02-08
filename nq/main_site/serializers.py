@@ -314,7 +314,7 @@ class ReportSerializer(serializers.ModelSerializer):
     report_uid = serializers.CharField(required=False, read_only=True)
     reports_issues = TestsIssueReportSerializer(many=True, read_only=True)
     # report_client = serializers.IntegerField(required=False)
-    normalized_name = serializers.CharField(read_only=True)
+    height_blood_client_uid = serializers.CharField(read_only=True)
 
     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
@@ -330,9 +330,12 @@ class ReportSerializer(serializers.ModelSerializer):
     mobile = serializers.CharField(read_only=True)
     photo = serializers.CharField(read_only=True)
 
+    def get_height_blood_client_uid(self, obj):
+        return obj.height_blood_client.height_blood_client_uid
+
     class Meta:
         model = Report
-        fields = ['id', 'report_uid', 'height_blood_client', 'report_doctor', 'report_client', 'report_date',
+        fields = ['id', 'report_uid', 'height_blood_client', 'height_blood_client_uid', 'report_doctor', 'report_client', 'report_date',
                   'history_of_respiratory_diseases',
                   'mental_illnesses',
                   'right_eye', 'left_eye', 'other_eyes_illnesses', 'hearing',
