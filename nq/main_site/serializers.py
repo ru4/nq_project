@@ -211,11 +211,15 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 
 
 class ClientHeightSerializer(serializers.ModelSerializer):
+    client_name = serializers.SerializerMethodField()
 
     class Meta:
         model = ClientHeight
-        fields = ['id', 'height', 'client', 'created_by', 'created', 'qr_code', 'blood_test_uid',
+        fields = ['id', 'height', 'client', 'client_name', 'created_by', 'created', 'qr_code', 'blood_test_uid',
                   'has_report']
+
+    def get_client_name(self, obj):
+        return obj.client.name  # Assuming 'name' is the field representing the client's name in your Client model
 
     def create(self, validated_data):
         with transaction.atomic():

@@ -179,6 +179,7 @@ class ClientHeightViewSet(ModelViewSet):
     filter_backends = [DjangoFilterBackend]
     # search_fields = ['name']
     filterset_fields = ['client']
+    lookup_field = "blood_test_uid"
 
     def get_permissions(self):
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]

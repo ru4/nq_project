@@ -187,7 +187,8 @@
                                                                 <th class="w-1">#</th>
                                                                 <th>تاريخ العينة</th>
                                                                 <th class="text-center">كود العينة </th>
-                                                                <th></th>
+                                                                <th class="text-center"> كود الفحص </th>
+
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -198,8 +199,9 @@
                                                                 <td class="text-center">{{ height_blood_sample.blood_test_uid }}</td>
                                                                
                                                                 <td class="text-end">
-                                                                    <button
-                                                                        @click="$router.push({ name: 'add_report_for_client', params: { client_id: client.id } })"
+                                                                    <button v-if="height_blood_sample.has_report == 0"
+                                                                        @click="$router.push({ name: 'add_report_for_blood_sample', params: {
+                                                                            height_blood_sample_uid : height_blood_sample.blood_test_uid } })"
                                                                         class="btn-sm btn btn-primary">
                                                                         <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                                                                             viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"

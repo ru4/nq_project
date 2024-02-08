@@ -208,8 +208,8 @@ const routes = [
 
   },    
   {
-    path: '/report/client/:client_id/add/',
-    name: 'add_report_for_client',
+    path: '/report/client/:blood_test_uid/add/',
+    name: 'add_report_for_blood_sample',
     component: ReportAddView,
     meta: {
       requiresAuth: true,

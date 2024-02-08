@@ -566,7 +566,7 @@ export default {
             form: {
                 client_uid :'',
                 report_client: '',
-               
+                height_blood_sample_uid: '',
 
                 attachment: null,
                 id: '',
@@ -683,8 +683,8 @@ export default {
                 this.post_method = this.axios.put;
                 this.url = `/api/report/${this.form.report_uid}/`;
             }
-            else if (this.form.report_client) {
-                const response = await this.axios.get(`/api/client/${this.form.report_client}/`);
+            else if (this.form.height_blood_sample_uid) {
+                const response = await this.axios.get(`/api/client-height/${this.form.height_blood_sample_uid}/`);
                 // set the data returned as tasks
                 if (response) {
                     this.report_client_name = response.data.name;
@@ -712,7 +712,7 @@ export default {
 
     async created() {
         this.form.id = this.$route.params.id;
-        this.form.report_client = this.$route.params.client_id
+        this.form.height_blood_sample_uid = this.$route.params.height_blood_sample_uid
         this.getData();
         // Object.assign(this.form_errors, this.form);
 
