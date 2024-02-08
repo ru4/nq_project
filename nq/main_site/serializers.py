@@ -355,7 +355,7 @@ class ReportSerializer(serializers.ModelSerializer):
         height_blood_sample_uid = validated_data.get('height_blood_sample_uid')
         report_client_dict = {}
 
-        report_client = ClientHeight.objects.get(height_blood_sample_uid=height_blood_sample_uid)
+        report_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid)
 
         validated_data['report_client'] = report_client
 
