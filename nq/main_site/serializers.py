@@ -318,7 +318,7 @@ class ReportSerializer(serializers.ModelSerializer):
     report_uid = serializers.CharField(required=False, read_only=True)
     reports_issues = TestsIssueReportSerializer(many=True, read_only=True)
     # report_client = serializers.IntegerField(required=False)
-    height_blood_client_uid = serializers.SerializerMethodField(read_only=True)
+    height_blood_sample_uid = serializers.SerializerMethodField(read_only=True)
 
     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
