@@ -163,6 +163,8 @@ class ClientHeight(models.Model):
 
     qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
 
+    has_report = models.BooleanField(default=False, )
+
     class Meta:
         ordering = ['-id']
 
