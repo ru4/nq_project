@@ -209,12 +209,7 @@ export default {
   data() {
     return {
       options: {
-        chart: {
-          id: 'vuechart'
-        },
-        xaxis: {
-          categories: []
-        }
+        
       },
       series: [],
     
@@ -244,11 +239,23 @@ export default {
           });
 
           this.options = {
+            dataLabels: {
+  enabled: false,
+            },
                     chart: {
+                      
+                      stacked: false,
+                    toolbar: {
+                    show: false,},
                     id: 'vuechart'
                       },
                       xaxis: {
-                        categories: categories
+                        categories: categories,
+                        labels: {
+                          style: {
+                            fontSize: '10px', // Adjust the font size as needed
+                          }
+                        },
                       },
                   };
         
