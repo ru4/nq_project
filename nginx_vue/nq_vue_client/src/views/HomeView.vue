@@ -238,12 +238,17 @@ export default {
       this.axios.get('/api/count-per-day/')  // Replace 'your-backend-url-for-data' with the actual URL
         .then(response => {
           const data = response.data;
+          const categories = data.xaxis.categories.map(date => {
+            const formattedDate = new Date(date).toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+            return formattedDate;
+          });
+
           this.options = {
                     chart: {
                     id: 'vuechart'
                       },
                       xaxis: {
-                        categories: data.xaxis.categories
+                        categories: categories
                       },
                   };
         
