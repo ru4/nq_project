@@ -215,7 +215,6 @@
                                                                         </svg>
                                                                         إضافة فحص
                                                                     </button>
-                                                                    <span v-else>تم الفحص</span>
 
                                                                 </td>
                                                             </tr>
@@ -421,7 +420,7 @@ export default {
             const response = await this.axios.get(`/api/client/${this.client.id}/`);
             const reports_response = await this.axios.get(`/api/report/?report_client=${this.client?.id}`);
             
-            const height_blood_samples_response = await this.axios.get(`/api/client-height/?client=${this.client?.id}`);
+            const height_blood_samples_response = await this.axios.get(`/api/sample/?client=${this.client?.id}`);
 
 
             const options_response = await this.axios.options('/api/client/');

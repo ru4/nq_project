@@ -113,7 +113,7 @@ export default {
 		},
         async getData() {
 
-            const response = await this.axios.get(`/api/client-height/${this.id}/`);
+            const response = await this.axios.get(`/api/sample/${this.id}/`);
 
            
 

@@ -133,7 +133,7 @@ export default {
         async submitForm() {
             const headers = { 'Content-Type': 'multipart/form-data' };
             let post_method = this.axios.post;
-            let url = `/api/client-height/`
+            let url = `/api/sample/`
 
             await post_method(url, this.form, { headers }).then((response) => {
                 //Perform Success Action

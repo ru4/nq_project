@@ -13,6 +13,10 @@ import ClientHeightView from '@/views/client/ClientHeightView.vue';
 
 import DoctorView from '@/views/doctor/DoctorView.vue';
 import DoctorAddView from '@/views/doctor/DoctorAddView.vue';
+
+import SampleView from '@/views/sample/SampleView.vue';
+
+
 import ReportView from '@/views/report/ReportView.vue';
 import ReportIssueView from '@/views/report/ReportIssueView.vue';
 import ReportIssueAuthView from '@/views/report/ReportIssueAuthView.vue';
@@ -237,6 +241,18 @@ const routes = [
 
     }
   },
+
+  {
+    path: '/sample/',
+    name: 'sample',
+    component: SampleView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | الفحوصات ',
+  
+    }
+  },
+  
 
   {
     path: '/doctor/:id/',

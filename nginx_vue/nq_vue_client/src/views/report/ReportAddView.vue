@@ -680,7 +680,7 @@ export default {
                 this.url = `/api/report/${this.form.report_uid}/`;
             }
             else if (this.form.height_blood_sample_uid) {
-                const response = await this.axios.get(`/api/client-height/${this.form.height_blood_sample_uid}/`);
+                const response = await this.axios.get(`/api/sample/${this.form.height_blood_sample_uid}/`);
                 // set the data returned as tasks
                 if (response) {
                     this.report_client_name = response.data.client_name;

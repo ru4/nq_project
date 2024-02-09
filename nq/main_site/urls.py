@@ -5,7 +5,7 @@ from .serializers_views import *
 
 router = DefaultRouter()
 router.register(r'doctor-list', DoctorViewSetForFormList, basename='doctor-list')
-router.register(r'client-height', ClientHeightViewSet, basename='client-height')
+router.register(r'sample', ClientHeightViewSet, basename='sample')
 router.register(r'doctor', DoctorViewSet, basename='doctor')
 router.register(r'client', ClientViewSet, basename='client')
 router.register(r'report', ReportViewSet, basename='report')

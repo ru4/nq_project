@@ -177,7 +177,7 @@ class ClientViewSet(ModelViewSet):
         serializer.save(created_by=self.request.user)
 
 
-class ClientHeightViewSet(ModelViewSet):
+class ClientHeightViewSet(ModelViewSet): #sampleViewSet
     queryset = ClientHeight.objects.all()
     serializer_class = ClientHeightSerializer
     filter_backends = [DjangoFilterBackend]
