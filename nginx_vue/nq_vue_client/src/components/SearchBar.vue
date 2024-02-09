@@ -33,7 +33,8 @@ methods: {
         {
             if(this.searchTerm)
             {
-                this.$router.push(`/doctor/?search=${this.searchTerm}`);
+                let dataUrl = this.dataUrl.replace("/api", '');
+                this.$router.push(`${dataUrl}?search=${this.searchTerm}`);
                 
             }
         },
