@@ -18,6 +18,9 @@ router.register(r'client-code', ClientTestCodeViewSet, basename='client-code')
 
 urlpatterns = [
 
+    path('count-per-day/', ClientReportCountPerDay.as_view(), name='count-per-day'),
+
+
     path('choices/', ChoicesInfo.as_view(), name='choices'),
 
     re_path(r'^totp/create/$', TOTPCreateView.as_view(), name='totp-create'),

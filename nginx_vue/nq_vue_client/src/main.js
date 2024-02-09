@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 
+import VueApexCharts from "vue3-apexcharts";
 import axios from 'axios'
 import router from './router'
 import store from './store'
@@ -59,12 +60,12 @@ axios.interceptors.response.use(
     });
 
     axios.defaults.baseURL = "https://api.sabertests.com";
-    // if(process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8000";
+    if(process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8000";
 
     // axios.defaults.baseURL = "http://localhost:8000";
 
 
-const app = createApp(App).use(i18n).use(store).use(router).use(Notifications).use(VueClickAway);
+const app = createApp(App).use(i18n).use(store).use(router).use(Notifications).use(VueClickAway).use(VueApexCharts);
 app.config.globalProperties.axios=axios;
 
 

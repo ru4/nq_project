@@ -29,8 +29,13 @@ from rest_framework import status
 from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from datetime import datetime, timedelta
+
+
 from .utilis import get_user_totp_device
 
+from django.db.models import Count
+from django.db.models.functions import TruncDate
 
 class TOTPCreateView(views.APIView):
     """
@@ -424,3 +429,64 @@ class ChoicesInfo(APIView):
         }
 
         return Response(data)
+
+
+
+##for dashboard analytics
+class ClientReportCountPerDay(APIView):
+    def get(self, request):
+        # Get the date range for the last 30 days
+        end_date = datetime.now().date()
+        start_date = end_date - timedelta(days=29)
+
+        # Query and aggregate data for clients
+        client_count_per_day = Client.objects.filter(created__date__range=[start_date, end_date]) \
+            .annotate(date=TruncDate('created')) \
+            .values('date') \
+            .annotate(count=Count('id'))
+
+        # Query and aggregate data for reports
+        report_count_per_day = Report.objects.filter(created__date__range=[start_date, end_date]) \
+            .annotate(date=TruncDate('created')) \
+            .values('date') \
+            .annotate(count=Count('id'))
+
+        # Query and aggregate data for test issue reports
+        test_issue_report_count_per_day = TestsIssueReport.objects.filter(created__date__range=[start_date, end_date]) \
+            .annotate(date=TruncDate('created')) \
+            .values('date') \
+            .annotate(count=Count('id'))
+
+        # Prepare dictionaries for client, report, and test issue report data
+        client_data = {str(entry['date']): entry['count'] for entry in client_count_per_day}
+        report_data = {str(entry['date']): entry['count'] for entry in report_count_per_day}
+        test_issue_report_data = {str(entry['date']): entry['count'] for entry in test_issue_report_count_per_day}
+
+        # Generate a list of the last 30 days
+        categories = [(start_date + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(30)]
+
+        # Prepare series data
+        series = [
+            {
+                'name': 'Clients',
+                'data': [client_data.get(date, 0) for date in categories]
+            },
+            {
+                'name': 'Reports',
+                'data': [report_data.get(date, 0) for date in categories]
+            },
+            {
+                'name': 'TestsIssueReport',
+                'data': [test_issue_report_data.get(date, 0) for date in categories]
+            }
+        ]
+
+        # Prepare response data
+        response_data = {
+            'xaxis': {
+                'categories': categories
+            },
+            'series': series
+        }
+
+        return Response(response_data)

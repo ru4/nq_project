@@ -29,14 +29,13 @@
                   <div class="input-icon">
                     <span class="input-icon-addon">
                       <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
-                        stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
-                        stroke-linejoin="round">
+                        stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                         <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                         <circle cx="10" cy="10" r="7"></circle>
                         <line x1="21" y1="21" x2="15" y2="15"></line>
                       </svg>
                     </span>
-                    <input  v-model="searchTerm" type="text" class="form-control form-control-lg"
+                    <input v-model="searchTerm" type="text" class="form-control form-control-lg"
                       placeholder="بحث بالاسم أو برقم الجواز…" aria-label="البحث بالاسم أو برقم الجواز…">
                   </div>
                   <input type="submit" value="بحث" class="form-control invisible" data-bs-toggle="modal"
@@ -53,16 +52,16 @@
             <div class="col-12">
 
               <div class="row row-cards">
-                <div class="col-sm-6 col-lg-4">
+                <div class="col-sm-6 col-lg-3">
                   <div class="card card-sm">
                     <div class="card-body">
                       <div class="row align-items-center">
                         <div class="col-auto">
                           <span class="bg-blue text-white avatar">
                             <!-- Download SVG icon from http://tabler-icons.io/i/currency-dollar -->
-                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-users"
-                              width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                              fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-users" width="24"
+                              height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                              stroke-linecap="round" stroke-linejoin="round">
                               <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                               <circle cx="9" cy="7" r="4"></circle>
                               <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
@@ -79,7 +78,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-sm-6 col-lg-4">
+                <div class="col-sm-6 col-lg-3">
                   <div class="card card-sm">
                     <div class="card-body">
                       <div class="row align-items-center">
@@ -98,14 +97,46 @@
                           </span>
                         </div>
                         <div class="col">
-                          <div class="font-weight-medium">{{ test_count }}</div>
-                          <div class="text-muted">عدد الفحوصات</div>
+                          <div class="font-weight-medium">{{ sample_count }}</div>
+                          <div class="text-muted">عدد العينات</div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-                <div class="col-sm-6 col-lg-4">
+                <div class="col-sm-6 col-lg-3">
+                  <div class="card card-sm">
+                    <div class="card-body">
+                      <div class="row align-items-center">
+                        <div class="col-auto">
+                          <span class="bg-twitter text-white avatar">
+                            <!-- Download SVG icon from http://tabler-icons.io/i/brand-twitter -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-analytics"
+                              width="44" height="44" viewBox="0 0 24 24" stroke-width="1.5" stroke="#ffffff" fill="none"
+                              stroke-linecap="round" stroke-linejoin="round">
+                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                              <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                              <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+                              <path d="M9 17l0 -5" />
+                              <path d="M12 17l0 -1" />
+                              <path d="M15 17l0 -3" />
+                            </svg>
+                          </span>
+                        </div>
+                        <div class="col">
+                          <div class="font-weight-medium">
+                            {{ test_count }}
+                          </div>
+                          <div class="text-muted">
+                            عدد الفحوصات
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-sm-6 col-lg-3">
                   <div class="card card-sm">
                     <div class="card-body">
                       <div class="row align-items-center">
@@ -140,23 +171,18 @@
                   </div>
                 </div>
 
-                <!-- <div class="col-sm-6 col-lg-12">
+                <div class="col-lg-12">
                   <div class="card">
                     <div class="card-body">
                       <h3 class="card-title">الإحصائيات (آخر 30 يوم)</h3>
-                      <div id="chart-clients"></div>
+                        <div>
+                          <apexchart height="300" type="bar" :options="options" :series="series"></apexchart>
+                        </div>
                     </div>
                   </div>
-                </div> -->
-              </div>
-
-              <div class="row row-cards">
-
-                <div class="col-md-4">
-
                 </div>
-
               </div>
+
             </div>
           </div>
 
@@ -181,37 +207,71 @@ export default {
     SideBar
   },
   data() {
-        return {
-          client_count: '',
-          test_count: '',
-          report_count:'',
-          searchTerm:'',
+    return {
+
+      options: {
+        chart: {
+          id: 'vuechart-example'
+        },
+        xaxis: {
+          categories: []
         }
-    },
+      },
+      chartSeries: [],
+      
+
+
+      client_count: '',
+      test_count: '',
+      report_count: '',
+      sample_count: '',
+
+      searchTerm: '',
+    }
+  },
+  mounted() {
+    this.fetchChartData();
+  },
   methods: {
-      searchForm() {
-            if (this.searchTerm) {
-                this.$router.push(`/client/?search=${this.searchTerm}`);
+    fetchChartData() {
+      this.axios.get('/api/count-per-day/')  // Replace 'your-backend-url-for-data' with the actual URL
+        .then(response => {
+          const data = response.data;
+          this.chartOptions.xaxis.categories = data.xaxis.categories;
+          this.chartSeries = data.series;
+        })
+        .catch(error => {
+          console.error('Error fetching chart data:', error);
+        });
+    },
+  
+    searchForm() {
+      if (this.searchTerm) {
+        this.$router.push(`/client/?search=${this.searchTerm}`);
 
-            }
-        },
-       
-        async getData() {
+      }
+    },
 
-            const client_response = await this.axios.get('/api/client/');
-            const test_response = await this.axios.get('/api/report/');
-            const report_response = await this.axios.get('/api/report-issue/');
-            // set the data returned as tasks
-            this.client_count = client_response?.data.count
-            this.test_count = test_response?.data.count
-            this.report_count = report_response?.data.count
-           
+    async getData() {
 
-        },
+      const client_response = await this.axios.get('/api/client/');
+      const sample_response = await this.axios.get('/api/sample/')
+      const test_response = await this.axios.get('/api/report/');
+      const report_response = await this.axios.get('/api/report-issue/');
+      // set the data returned as tasks
+      this.client_count = client_response?.data.count
+      this.test_count = test_response?.data.count
+      this.report_count = report_response?.data.count
+      this.sample_count = sample_response?.data.count
+
 
     },
-    async created() {
-        this.getData();
-    },
+
+  },
+  async created() {
+    this.getData();
+  },
 }
+
+
 </script>
