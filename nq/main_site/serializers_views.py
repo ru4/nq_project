@@ -469,15 +469,15 @@ class ClientReportCountPerDay(APIView):
         # Prepare series data
         series = [
             {
-                'name': 'Clients',
+                'name': 'العملاء',
                 'data': [client_data.get(date, 0) for date in categories]
             },
             {
-                'name': 'Reports',
+                'name': 'الفحوصات',
                 'data': [report_data.get(date, 0) for date in categories]
             },
             {
-                'name': 'TestsIssueReport',
+                'name': 'التقارير',
                 'data': [test_issue_report_data.get(date, 0) for date in categories]
             }
         ]
