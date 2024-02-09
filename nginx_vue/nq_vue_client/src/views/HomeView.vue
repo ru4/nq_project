@@ -217,7 +217,7 @@ export default {
           categories: []
         }
       },
-      chartSeries: [],
+      series: [],
       
 
 

@@ -433,6 +433,7 @@ class ChoicesInfo(APIView):
 
 
 ##for dashboard analytics
+
 class ClientReportCountPerDay(APIView):
     def get(self, request):
         # Get the date range for the last 30 days
