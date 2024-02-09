@@ -236,7 +236,7 @@ class ReportViewSet(ModelViewSet):
     serializer_class = ReportSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
     filterset_fields = ['report_client']
-    search_fields = ['=report_uid']
+    search_fields = ['=report_uid', '=height_blood_sample_uid']
     lookup_field = "report_uid"
 
     def get_permissions(self):

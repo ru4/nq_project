@@ -15,7 +15,7 @@
                             </h2>
                         </div>
                         <!-- Page title actions -->
-                        <div class="col-auto ms-auto d-print-none">
+                        <!-- <div class="col-auto ms-auto d-print-none">
                             <div class="btn-list">
                                 <router-link to="/report/add/" class="btn btn-primary d-sm-inline-block">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
@@ -28,7 +28,7 @@
                                     إضافة فحص جديد
                                 </router-link>
                             </div>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
             </div>
@@ -54,7 +54,8 @@
                                                     <polyline points="6 15 12 9 18 15" />
                                                 </svg>
                                             </th>
-                                            <th class="text-center">اسم العميل </th>
+                                            <th class="text-center">كود العينة </th>
+
                                             <th class="text-center">تاريخ الفحص</th>
                                             <th class="text-center">التقارير الصادرة</th>
                                             <th></th>
@@ -67,10 +68,9 @@
 
                                                 {{ report.report_uid }}
                                             </td>
-                                            <td class="text-center">
-                                                {{ report.report_client?.name }}
-                                            </td>
+                                            <td class="text-center">{{ report.height_blood_sample_uid }}</td>
 
+                                           
                                             <td class="text-center">{{ report.report_date }}</td>
                                             <td class="text-center">
                                                 <!-- dropdown -->
