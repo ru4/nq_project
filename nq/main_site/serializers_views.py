@@ -180,8 +180,9 @@ class ClientViewSet(ModelViewSet):
 class ClientHeightViewSet(ModelViewSet): #sampleViewSet
     queryset = ClientHeight.objects.all()
     serializer_class = ClientHeightSerializer
-    filter_backends = [DjangoFilterBackend]
-    # search_fields = ['name']
+    filter_backends = [CustomSearchFilter, DjangoFilterBackend]
+
+    search_fields = ['blood_test_uid']
     filterset_fields = ['client']
     lookup_field = "blood_test_uid"
 
