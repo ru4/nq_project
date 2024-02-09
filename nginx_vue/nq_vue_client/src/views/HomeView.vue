@@ -237,8 +237,8 @@ export default {
       this.axios.get('/api/count-per-day/')  // Replace 'your-backend-url-for-data' with the actual URL
         .then(response => {
           const data = response.data;
-          this.chartOptions.xaxis.categories = data.xaxis.categories;
-          this.chartSeries = data.series;
+          this.options.xaxis.categories = data.xaxis.categories;
+          this.series = data.series;
         })
         .catch(error => {
           console.error('Error fetching chart data:', error);
