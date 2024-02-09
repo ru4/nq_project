@@ -464,7 +464,7 @@ class ClientReportCountPerDay(APIView):
         test_issue_report_data = {str(entry['date']): entry['count'] for entry in test_issue_report_count_per_day}
 
         # Generate a list of the last 30 days
-        categories = [(start_date + timedelta(days=i)).strftime('%b %d') for i in range(30)]
+        categories = [(start_date + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(30)]
 
         # Prepare series data
         series = [
