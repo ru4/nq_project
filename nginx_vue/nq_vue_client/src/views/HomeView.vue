@@ -208,16 +208,17 @@ export default {
   },
   data() {
     return {
-
       options: {
         chart: {
-          id: 'vuechart-example'
+          id: 'vuechart'
         },
         xaxis: {
           categories: []
         }
       },
       series: [],
+    
+  
       
 
 
@@ -237,7 +238,15 @@ export default {
       this.axios.get('/api/count-per-day/')  // Replace 'your-backend-url-for-data' with the actual URL
         .then(response => {
           const data = response.data;
-          this.options.xaxis.categories = data.xaxis.categories;
+          this.options = {
+                    chart: {
+                    id: 'vuechart'
+                      },
+                      xaxis: {
+                        categories: data.xaxis.categories
+                      },
+                  };
+        
           this.series = data.series;
         })
         .catch(error => {
