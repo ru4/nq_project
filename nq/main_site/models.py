@@ -347,7 +347,7 @@ class Report(models.Model):
     attachment = models.ImageField(upload_to='attachment', null=True, blank=True)
 
     class Meta:
-        ordering = ['-report_date']
+        ordering = ['-id']
 
     def __str__(self):
         return "%s" % self.report_uid
