@@ -21,13 +21,23 @@ axios.defaults.headers.common['Authorization'] = `token ${store.state.token}`;
 
 axios.interceptors.request.use(
     config => {
+        store.dispatch('setLoading', true); 
         store.dispatch('http_error', {});
         return config;
-    });
-
-axios.interceptors.response.use(
-    response => response,
+    },
     error => {
+      store.dispatch('setLoading', false);// In case of an error, make sure to hide the loader
+      return Promise.reject(error);
+    }
+  );
+
+axios.interceptors.response.use(response=>{
+  // Clear the flag when the response is received
+    store.dispatch('setLoading', false);
+
+    return response;
+    },error => {
+      store.dispatch('setLoading', false);
       if (error.response.status === 401)
       {
         axios.defaults.headers.common['Authorization'] = "";

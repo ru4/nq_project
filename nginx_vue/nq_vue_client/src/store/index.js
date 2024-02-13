@@ -7,7 +7,8 @@ const getDefaultState = () => {
     token: '',
     user: '',
     role: '',
-    http_error:''
+    http_error:'',
+    isLoading: false 
   };
 };
 export default new Vuex.Store({
@@ -19,6 +20,8 @@ export default new Vuex.Store({
       if (state.token) return true
       return false;
     },
+    isLoading: state => state.isLoading,
+
     getUser: state => {
       return state.user;
     },
@@ -42,6 +45,9 @@ export default new Vuex.Store({
     SET_HTTP_ERROR:(state, http_error)=>{
       state.http_error = http_error;
     },
+    SET_LOADING: (state, isLoading) => {
+      state.isLoading = isLoading; // Mutation to update loading state
+    },
     RESET: state => {
       Object.assign(state, getDefaultState());
     }
@@ -62,6 +68,9 @@ export default new Vuex.Store({
     logout: ({ commit }) => {
       commit('RESET', '');
       Axios.defaults.headers.common['Authorization'] = "";
+    },
+    setLoading: ({ commit }, isLoading) => {
+      commit('SET_LOADING', isLoading);
     }
   }
 });
