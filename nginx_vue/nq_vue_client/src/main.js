@@ -24,6 +24,7 @@ axios.interceptors.request.use(
         store.dispatch('setLoading', true); 
         store.dispatch('http_error', {});
         return config;
+      
     },
     error => {
       store.dispatch('setLoading', false);// In case of an error, make sure to hide the loader
@@ -70,7 +71,7 @@ axios.interceptors.response.use(response=>{
     });
 
     axios.defaults.baseURL = "https://api.sabertests.com";
-    if(process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8000";
+    // if(process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8000";
 
     // axios.defaults.baseURL = "http://localhost:8000";
 
