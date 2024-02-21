@@ -194,7 +194,7 @@ class ClientHeightViewSet(ModelViewSet): #sampleViewSet
     def get_permissions(self):
         if self.action == 'create' or self.action == 'update':
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    (app_permissions.IsAdmin() or app_permissions.IsLAB())]
+                    app_permissions.IsAdmin(), app_permissions.IsLAB()]
 
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
@@ -216,7 +216,7 @@ class DoctorViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action == 'create' or self.action == 'update':
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    (app_permissions.IsAdmin() or app_permissions.IsRECEPTIONIST())]
+                    (app_permissions.IsAdmin(), app_permissions.IsRECEPTIONIST())]
 
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
@@ -248,7 +248,7 @@ class ReportViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action == 'create' or self.action == 'update':
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    (app_permissions.IsAdmin() or app_permissions.IsDOCTOR())]
+                    (app_permissions.IsAdmin(), app_permissions.IsDOCTOR())]
 
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
