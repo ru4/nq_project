@@ -7,9 +7,8 @@ from django.dispatch import receiver
 import random
 import qrcode
 import time
-from phonenumber_field.modelfields import PhoneNumberField
 from random import randint, randrange
-
+from main_site import fields
 # Create your models here.
 from rest_framework.authtoken.models import Token
 
@@ -88,7 +87,7 @@ class User(AbstractUser):
     role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=STAFF, blank=True, null=True)
     # You can create Role model separately and add ManyToMany if user has more than one role
 
-    mobile = PhoneNumberField(unique=True, null=False, blank=False)
+    mobile = fields.PhoneNumberField(unique=True, null=False, blank=False)
     username = models.CharField(max_length=50, blank=True, null=True, unique=True)
     email = models.EmailField(_('email address'))
     USERNAME_FIELD = 'username'
@@ -122,7 +121,7 @@ class Client(models.Model):
                                               default=0, null=True, blank=True)
     occupation = models.CharField(max_length=100)
 
-    mobile = PhoneNumberField(null=False, blank=False)
+    mobile = fields.PhoneNumberField(null=False, blank=False)
 
     photo = models.ImageField(upload_to='clients', null=True, blank=True)
 
@@ -222,7 +221,7 @@ class Report(models.Model):
                                               default=0, )
     occupation = models.CharField(max_length=100)
 
-    mobile = PhoneNumberField()
+    mobile = fields.PhoneNumberField()
     photo = models.ImageField(upload_to='clients', null=True, blank=True)
 
     ##test details
