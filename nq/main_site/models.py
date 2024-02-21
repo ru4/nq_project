@@ -11,6 +11,7 @@ from random import randint, randrange
 from main_site import fields
 # Create your models here.
 from rest_framework.authtoken.models import Token
+from django.core.validators import FileExtensionValidator
 
 from main_site import utilis
 
@@ -343,8 +344,14 @@ class Report(models.Model):
     result = models.SmallIntegerField(choices=fittness_CHOICES,
                                       default=0, null=True, blank=True)
 
-    attachment = models.ImageField(upload_to='attachment', null=True, blank=True)
-
+    attachment = models.FileField(
+        upload_to='attachment',
+        null=True,
+        blank=True,
+        validators=[
+            FileExtensionValidator(['pdf', 'doc', 'docx', 'jpeg', 'jpg', 'png'])
+        ]
+    )
     class Meta:
         ordering = ['-id']
 
