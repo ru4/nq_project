@@ -76,7 +76,7 @@
                             </span>
                         </router-link>
                     </li>
-                    <template v-if="role == 1 || role == 5">
+                    <template v-if="role == 1 || role == 5 || role == 4">
                     <li class="nav-item" :class="{'active': $route.name === 'sample'}">
                         <router-link to="/sample/" class="nav-link">
                             <span class="nav-link-icon d-md-none d-lg-inline-block">
@@ -93,7 +93,7 @@
                         </router-link>
                     </li>
                     </template>
-
+                    <template v-if="role == 1 || role == 5">
                     <li class="nav-item" :class="{'active': $route.name === 'report'}">
                         <router-link to="/report/" class="nav-link">
                             <span class="nav-link-icon d-md-none d-lg-inline-block">
@@ -116,6 +116,7 @@
                             </span>
                         </router-link>
                     </li>
+                    </template>
 
                     <li class="nav-item" :class="{'active': $route.name === 'client'}">
 
@@ -157,6 +158,9 @@
                         </router-link>
                     </li>
                     </template>
+
+                    <template v-if="role == 1">
+
                     <li class="nav-item" :class="{'active': $route.name === 'doctor'}">
                         <router-link to="/doctor/" class="nav-link">
                             <span class="nav-link-icon d-md-none d-lg-inline-block">
@@ -176,6 +180,7 @@
                             </span>
                         </router-link>
                     </li>
+                    </template>
                     <template v-if="role == 1">
                     <li class="nav-item" :class="{'active': $route.name === 'add_doctor'}">
                         <router-link to="/doctor/add/" class="nav-link">
