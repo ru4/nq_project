@@ -26,9 +26,7 @@
                                 <div class="card-header">
                                     <h4 class="card-title">نظرة عامة حول العميل</h4>
                                     <div class="card-actions">
-                                    <button class="btn btn-icon"  @click="$router.push({ name: 'code_client', params: { id: client?.id } })">
-                                                                    كود العميل
-                                    </button>
+                                   
                                     </div>
                                 </div>
                                 <div class="card-body">
