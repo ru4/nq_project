@@ -73,7 +73,7 @@ class IsLAB(permissions.BasePermission):
         """Returns the permission based on the type of action"""
         if request.user.role == User.ADMIN:
             return True
-        elif request.user.role == User.LAB:
+        elif request.user.role == User.LAP:
             return True
         else:
             return False
