@@ -194,7 +194,7 @@ class ClientHeightViewSet(ModelViewSet): #sampleViewSet
     def get_permissions(self):
         if self.action == 'create' or self.action == 'update':
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsAdmin(), app_permissions.IsLAB()]
+                    (app_permissions.IsAdmin(), app_permissions.IsLAB())]
 
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
