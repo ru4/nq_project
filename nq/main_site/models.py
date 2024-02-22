@@ -100,6 +100,11 @@ class User(AbstractUser):
 
 class Client(models.Model):
 
+    application_no = models.CharField(max_length=100, blank=True, null=True)
+    letter_no = models.CharField(max_length=100, blank=True, null=True)
+    letter_date = models.DateField(blank=True, null=True)
+    office_name = models.CharField(max_length=200, blank=True, null=True)
+
 
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     modified = models.DateTimeField(auto_now=True)

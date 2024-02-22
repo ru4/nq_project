@@ -52,6 +52,48 @@
 
                                     <div class="row">
 
+<div class="col-12 col-lg-6">
+    <fieldset class="form-fieldset col-12 mb-4">
+        <div class="row divide-y">
+            <div class="col-12 mb-3">
+                <label class="form-label">رقم الطلب</label>
+                <input class="form-control"
+                    :class="form_errors.application_no ? 'is-invalid' : ''"
+                    v-model="form.application_no" placeholder="رقم الطلب" />
+                <div class="invalid-feedback">{{ form_errors.application_no?.[0] }}</div>
+            </div>
+            <div class="col-12 mb-3">
+                <label class="form-label">رقم الخطاب</label>
+                <input class="form-control"
+                    :class="form_errors.letter_no ? 'is-invalid' : ''"
+                    v-model="form.letter_no" placeholder="رقم الخطاب" />
+                <div class="invalid-feedback">{{ form_errors.letter_no?.[0] }}</div>
+            </div>
+            <div class="col-12 mb-3">
+                <label class="form-label">تاريخ الخطاب</label>
+                <input type="date" class="form-control"
+                    :class="form_errors.letter_date ? 'is-invalid' : ''"
+                    v-model="form.letter_date" />
+                <div class="invalid-feedback">{{ form_errors.letter_date?.[0] }}</div>
+            </div>
+            <div class="col-12 mb-3">
+                <label class="form-label">اسم المكتب</label>
+                <input class="form-control"
+                    :class="form_errors.office_name ? 'is-invalid' : ''"
+                    v-model="form.office_name" placeholder="اسم المكتب" />
+                <div class="invalid-feedback">{{ form_errors.office_name?.[0] }}</div>
+            </div>
+</div>
+</fieldset>
+</div>
+
+
+
+
+
+
+                                      
+
                                         <div class="col-12 col-lg-6">
                                             <label class="form-label">البيانات الأساسية</label>
                                             <fieldset class="form-fieldset col-12 mb-4">
@@ -127,10 +169,6 @@
                                                 </div>
                                             </fieldset>
 
-                                        </div>
-
-                                        <div class="col-12 col-lg-6">
-
                                             <label class="form-label">جواز العميل</label>
                                             <fieldset class="form-fieldset col-12 mb-4">
                                                 <div class="row">
@@ -168,9 +206,8 @@
 
 
                                         </div>
-                                    </div>
 
-
+                                        </div>
                                 </div>
 
                                 <div class="card-footer text-end">
@@ -224,6 +261,11 @@ export default {
                 mobile: '',
                 photo: null,
                 moderation_status: '',
+                
+                letter_date:'',
+                application_no:'',
+                letter_no:'',
+                office_name:''
             },
             nationality_choices: [],
             marital_status_choices: [],
@@ -244,6 +286,8 @@ export default {
             const headers = { 'Content-Type': 'multipart/form-data' };
             this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
             this.form.dob = utilis.removeTime(this.form.dob);
+            this.form.letter_date = utilis.removeTime(this.form.letter_date);
+
             let post_method = this.axios.post;
             let url = `/api/client/`
             if (this.form.id) {

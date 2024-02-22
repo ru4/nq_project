@@ -136,8 +136,59 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
 
+                                        <div class="col-12">
+                                            <div class="row divide-y">
+                                                <br>
+                                                <div class="col-6">
+                                                    <label class="form-label">رقم الطلب</label>
+                                                    <div class="form-control-plaintext">{{ client.application_no }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="row divide-y">
+                                                <br>
+                                                <div class="col-6">
+                                                    <label class="form-label">رقم الخطاب</label>
+                                                    <div class="form-control-plaintext">{{ client.letter_no }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="row divide-y">
+                                                <br>
+                                                <div class="col-6">
+                                                    <label class="form-label">تاريخ الخطاب</label>
+                                                    <div class="form-control-plaintext">{{ get_letter_date() }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="row divide-y">
+                                                <br>
+                                                <div class="col-6">
+                                                    <label class="form-label"> اسم المكتب</label>
+                                                    <div class="form-control-plaintext">{{ client.office_name }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                </div>
+                                            </div>
+                                        </div>
+                                     
+                                    </div>
 
                                 </div>
 
@@ -452,6 +503,9 @@ export default {
 
         get_last_date_tests() {
             return this.reports[0]?.report_date || "لا يوجد";
+        },
+        get_letter_date(){
+            return this.letter_date || "لا يوجد";
         },
         get_nationality(key) {
             return this.nationality_choices.find(o => o.value === key)?.display_name;
