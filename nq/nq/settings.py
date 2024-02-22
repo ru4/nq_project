@@ -50,7 +50,6 @@ INSTALLED_APPS = [
     'main_site.apps.MainSiteConfig',
     'corsheaders',
     'django_filters',
-    "phonenumber_field",
     'actstream',
     'moderation',
 
@@ -185,3 +184,5 @@ REST_FRAMEWORK = {
 LOGIN_REDIRECT_URL = 'client'
 
 AUTH_USER_MODEL = 'main_site.User'
+
+OTP_TOTP_ISSUER = 'sabertests.com'
