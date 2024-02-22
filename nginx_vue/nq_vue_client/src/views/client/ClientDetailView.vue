@@ -505,7 +505,7 @@ export default {
             return this.reports[0]?.report_date || "لا يوجد";
         },
         get_letter_date(){
-            return this.letter_date || "لا يوجد";
+            return this.client.letter_date || "لا يوجد";
         },
         get_nationality(key) {
             return this.nationality_choices.find(o => o.value === key)?.display_name;

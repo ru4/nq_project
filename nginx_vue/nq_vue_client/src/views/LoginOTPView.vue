@@ -107,10 +107,8 @@
             }
         else
         {
-          const token = this.token;
-          const user = this.user;
-          const role = this.role;
-          this.$store.dispatch('login', { token , user, role});
+         
+          this.$store.dispatch('login', { token: this.token, user: this.user, role: this.role });
           this.$router.push('/');
           
         }
