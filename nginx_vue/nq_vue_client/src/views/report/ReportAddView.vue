@@ -49,13 +49,13 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row">
-
-                                        <div class="col-12 col-lg-6">
-                                                <label class="form-label">  كود العينة </label>
-                                                <fieldset class="form-fieldset col-12 mb-4">
+                                    <div class="row form-fieldset">
+                                        <div class="col-6">
+                                                <fieldset class=" col-12 mb-4">
                                                     <div class="row divide-y">
                                                         <div class="col-12 mb-3">
+                                                            <label class="form-label">  كود العينة </label>
+
                                                             <input disabled class="form-control"
                                                                 :class="form_errors?.height_blood_sample_uid ? 'is-invalid' : ''"
                                                                 v-model="form.height_blood_sample_uid" />
@@ -64,6 +64,74 @@
                                                         </div>
                                                     </div>
                                                 </fieldset>
+
+                                        </div>
+
+                                        <div class="col-6">
+                                            <fieldset class="fieldset col-12">
+                                                <div class="col-12 col-lg12 mb-4">
+                                                    <label class="form-label">تاريخ الفحص</label>
+                                                    <input type="date" class="form-control"
+                                                        :class="form_errors.report_date ? 'is-invalid' : ''"
+                                                        v-model="form.report_date" />
+                                                    <div class="invalid-feedback">{{ form_errors.report_date?.[0] }}
+                                                    </div>
+                                                </div>
+
+                                            </fieldset>
+                                        </div>
+
+
+                                        <div class="col-6">
+                                                <fieldset class=" col-12 mb-4">
+                                                    <div class="row divide-y">
+                                                        <div class="col-12 mb-3">
+                                                            <label class="form-label">  الدكتور  </label>
+
+                                                            <div class="input-group mb-2">
+                                                            <select class="form-control"
+                                                                :class="form_errors.report_doctor ? 'is-invalid' : ''"
+                                                                v-model="form.report_doctor" placeholder="الدكتور ..">
+                                                                <option value="" disabled hidden>الدكتور ..</option>
+                                                                <option v-for="choice in report_doctor_choices"
+                                                                    :value="choice.id" :key="choice.id">{{ choice.name
+                                                                    }}</option>
+                                                            </select>
+                                                            <div class="invalid-feedback">{{
+                                                            form_errors.report_doctor?.[0]
+                                                            }}</div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </fieldset>
+
+                                        </div>
+
+                                        <div class="col-6">
+                                            <fieldset class="fieldset col-12">
+                                                <div class="col-12 col-lg12 mb-4">
+                                                    <label class="form-label">النتيجة</label>
+                                                    <select class="form-control"
+                                                            :class="form_errors.result ? 'is-invalid' : ''"
+                                                            v-model="form.result">
+                                                            <option value='0'>لائق</option>
+                                                            <option value='1'>فير لائق</option>
+
+                                                        </select>
+                                                        <div class="invalid-feedback">{{ form_errors.result?.[0] }}
+                                                        </div>
+                                                </div>
+
+                                            </fieldset>
+                                        </div>
+                                    </div>
+
+                                    
+                                    <div class="row">
+
+                                        <div class="col-12 col-lg-6">
+
  
                                             <label class="form-label">الفحـص الطــبي الـعـام</label>
                                             <fieldset class="form-fieldset col-12">
@@ -252,17 +320,7 @@
 
                                         </div>
                                         <div class="col-12 col-lg-6">
-                                            <fieldset class="fieldset col-12">
-                                                <div class="col-12 col-lg12 mb-4">
-                                                    <label class="form-label">تاريخ الفحص</label>
-                                                    <input type="date" class="form-control"
-                                                        :class="form_errors.report_date ? 'is-invalid' : ''"
-                                                        v-model="form.report_date" />
-                                                    <div class="invalid-feedback">{{ form_errors.report_date?.[0] }}
-                                                    </div>
-                                                </div>
-
-                                            </fieldset>
+                                           
                                             <label class="form-label">التاريخ المرضي لأي أمراض سابقة</label>
                                             <fieldset class="form-fieldset col-12">
                                                 <div class="row">
@@ -472,38 +530,10 @@
                                                         form_errors.lab_tests_notes?.[0]
                                                         }}</div>
                                                     </div>
-                                                    <div class="col-12 col-lg-12 mb-4">
-                                                        <label class="form-label">النتيجة </label>
-                                                        <select class="form-control"
-                                                            :class="form_errors.result ? 'is-invalid' : ''"
-                                                            v-model="form.result">
-                                                            <option value='0'>لائق</option>
-                                                            <option value='1'>فير لائق</option>
-
-                                                        </select>
-                                                        <div class="invalid-feedback">{{ form_errors.result?.[0] }}
-                                                        </div>
-                                                    </div>
+                                                    
                                                     <hr />
                                                     <br />
-                                                    <div class="col-12 col-lg-12 mb-4">
-                                                        <label class="form-label">الدكتور</label>
-                                                        <div class="input-group mb-2">
-                                                            <select class="form-control"
-                                                                :class="form_errors.report_doctor ? 'is-invalid' : ''"
-                                                                v-model="form.report_doctor" placeholder="الدكتور ..">
-                                                                <option value="" disabled hidden>الدكتور ..</option>
-                                                                <option v-for="choice in report_doctor_choices"
-                                                                    :value="choice.id" :key="choice.id">{{ choice.name
-                                                                    }}</option>
-                                                            </select>
-                                                            <div class="invalid-feedback">{{
-                                                            form_errors.report_doctor?.[0]
-                                                            }}</div>
-
-                                                        </div>
-                                                    </div>
-
+                                                   
                                                     <div class="col-12">
                                                         <div class="form-label">ارفاق ملف</div>
                                                         <input ref="attachmentFile" type="file" class="form-control"
