@@ -172,8 +172,8 @@ class ClientViewSet(ModelViewSet):
     search_fields = ['name', 'normalized_name', '=passport_no']
 
     def get_permissions(self):
-        if self.action == 'update':
-            return [(app_permissions.IsRECEPTIONIST() or app_permissions.IsAdmin()), app_permissions.IsOtpVerified()]
+        if self.action == 'create' or self.action == 'update':
+            return [permissions.IsAuthenticated(), app_permissions.IsRECEPTIONIST(), app_permissions.IsOtpVerified()]
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
