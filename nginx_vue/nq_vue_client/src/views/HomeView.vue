@@ -38,8 +38,8 @@
                     <input v-model="searchTerm" 
                       type="text" 
                       class="form-control form-control-lg" 
-                      :placeholder="role == '5' ? 'البحث برقم الفحص...' : 'بحث بالاسم أو برقم الجواز…'" 
-                      :aria-label="role == '5' ? 'البحث برقم الفحص...' : 'البحث بالاسم أو برقم الجواز…'">
+                      :placeholder="role == 5 ? 'البحث برقم الفحص...' : 'بحث بالاسم أو برقم الجواز…'" 
+                      :aria-label="role == 5 ? 'البحث برقم الفحص...' : 'البحث بالاسم أو برقم الجواز…'">
 
                   </div>
                   <input type="submit" value="بحث" class="form-control invisible" data-bs-toggle="modal"
