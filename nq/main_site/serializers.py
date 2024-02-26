@@ -300,8 +300,12 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
 
     def get_client(self, obj):
         data = djs.serialize('json', [obj.report.report_client], ensure_ascii=False)
-        return json.loads(data)[0]['fields']
-
+        client_fields = json.loads(data)[0]['fields']
+        photo_name = client_fields.get('photo')  # Assuming 'photo' is the field name
+        if photo_name:
+            photo_url = settings.MEDIA_URL + photo_name
+            client_fields['photo'] = photo_url
+        return client_fields
     def get_doctor(self, obj):
         data = djs.serialize('json', [obj.report.report_doctor], ensure_ascii=False)
         return json.loads(data)[0]['fields']
