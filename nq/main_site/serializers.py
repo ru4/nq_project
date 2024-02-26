@@ -390,7 +390,7 @@ class ReportSerializer(serializers.ModelSerializer):
         report_client_dict['occupation'] = report_client.occupation
         report_client_dict['marital_status'] = report_client.marital_status
         report_client_dict['mobile'] = report_client.mobile
-        report_client_dict['photo'] = report_client.photo
+        report_client_dict['photo'] = report_client.photo.url
 
         with transaction.atomic():
             test = Report.objects.create(**validated_data, **report_client_dict)

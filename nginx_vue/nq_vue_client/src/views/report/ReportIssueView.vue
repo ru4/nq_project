@@ -14,6 +14,10 @@
 							<!-- <img src="./static/avatars/010m.jpg" style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle" /> -->
 						</td>
 						<td rowspan="4" align="left">
+												<span class="avatar avatar-xl mb-3">
+                                                        <img :src="issue.client.photo"  />
+
+                                                    </span>
 							<table style="border:3pt solid #000; margin: 0; font-family: 'Arial'">
 								<tr>
 									<td style="padding: 0">
@@ -55,9 +59,19 @@
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">المهنة: {{ issue.client.occupation }}</td>
+
 						<td class="text-bold font-14 nowrap">تاريخ إصدار الجواز: {{ issue.client.date_of_issue }}</td>
 						<td></td>
 						<td></td>
+					</tr>
+					<tr>
+						<td class="text-bold font-14 nowrap">رقم الطب: {{ issue.client.application_no }}</td>
+					</tr>
+					<tr>
+						<td class="text-bold font-14 nowrap"> اسم المكتب: {{ issue.client.office_name }}</td>
+						<td class="text-bold font-14 nowrap">رقم الخطاب: {{ issue.client.letter_no }}</td>
+						<td class="text-bold font-14 nowrap">تاريخ الخطاب: {{ issue.client.letter_date }}</td>
+
 					</tr>
 				</table>
 				<hr />

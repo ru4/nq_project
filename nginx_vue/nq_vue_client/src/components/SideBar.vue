@@ -278,12 +278,22 @@
 <script>
 import AuthService from '@/services/AuthService.js';
 export default {
+    computed: {
+        username() {
+        return this.$store.getters.getUser; // Accessing isLoading state from Vuex store
+      },
+      role(){
+        return this.$store.getters.getRole; // Accessing isLoading state from Vuex store
+
+      },
+      isLoggedIn(){
+        return this.$store.getters.isLoggedIn; // Accessing isLoading state from Vuex store
+
+      }
+    },
 
     data() {
         return {
-            username: '',
-            role: '',
-            isLoggedIn: '',
             isUserDropActive: false,
             isMenuShowen: false,
         }
@@ -302,14 +312,6 @@ export default {
         sideToggle() {
             this.isMenuShowen = !this.isMenuShowen;
         }
-    },
-
-
-    created() {
-        this.username = this.$store.getters.getUser;
-        this.role = this.$store.getters.getRole;
-
-        this.isLoggedIn = this.$store.getters.isLoggedIn;
     },
 
 };

@@ -69,7 +69,9 @@
                                             </td>
                                             <td
                                                 @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
-                                                <span class="avatar avatar-sm mx-2"></span>
+                                                <span class="avatar avatar-sm mx-2">  
+                                                    <img :src="client.photo" />
+                                                </span>
                                                 {{ client.name }}
                                             </td>
                                             <td class="text-center">

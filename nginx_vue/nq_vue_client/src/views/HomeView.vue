@@ -35,8 +35,12 @@
                         <line x1="21" y1="21" x2="15" y2="15"></line>
                       </svg>
                     </span>
-                    <input v-model="searchTerm" type="text" class="form-control form-control-lg"
-                      placeholder="بحث بالاسم أو برقم الجواز…" aria-label="البحث بالاسم أو برقم الجواز…">
+                    <input v-model="searchTerm" 
+                      type="text" 
+                      class="form-control form-control-lg" 
+                      :placeholder="role == '4' ? 'البحث برقم الفحص...' : 'بحث بالاسم أو برقم الجواز…'" 
+                      :aria-label="role == '4' ? 'البحث برقم الفحص...' : 'البحث بالاسم أو برقم الجواز…'">
+
                   </div>
                   <input type="submit" value="بحث" class="form-control invisible" data-bs-toggle="modal"
                     data-bs-target="#modal-search">
@@ -206,6 +210,12 @@ export default {
     FooterBar,
     SideBar
   },
+  computed: {
+      role(){
+        return this.$store.getters.getRole; // Accessing isLoading state from Vuex store
+
+      },
+    },
   data() {
     return {
       options: {
@@ -213,10 +223,6 @@ export default {
       },
       series: [],
     
-  
-      
-
-
       client_count: '',
       test_count: '',
       report_count: '',
@@ -268,7 +274,9 @@ export default {
   
     searchForm() {
       if (this.searchTerm) {
-        this.$router.push(`/client/?search=${this.searchTerm}`);
+        if (this.role == "5") this.$router.push(`/report/?search=${this.searchTerm}`);
+        
+        else this.$router.push(`/client/?search=${this.searchTerm}`);
 
       }
     },
