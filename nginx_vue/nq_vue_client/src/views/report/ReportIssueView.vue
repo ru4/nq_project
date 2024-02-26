@@ -12,12 +12,12 @@
 						<td class="text-bold font-16">تاريخ الميلاد: {{ issue.client.dob }}</td>
 						<td rowspan="4">
 							<!-- <img src="./static/avatars/010m.jpg" style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle" /> -->
-						</td>
-						<td rowspan="4" align="left">
-												<span class="avatar avatar-xl mb-3">
-                                                        <img :src="issue.client.photo"  />
+							<img :src="issue.client.photo"  style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle"/>
 
-                                                    </span>
+						</td>
+						
+						<td rowspan="4" align="left">
+												
 							<table style="border:3pt solid #000; margin: 0; font-family: 'Arial'">
 								<tr>
 									<td style="padding: 0">
