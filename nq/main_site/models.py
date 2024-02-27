@@ -1,4 +1,4 @@
-from django.contrib.auth.models import AbstractUser, UserManager
+from django.contrib.auth.models import User, UserManager
 from django.db import models
 from django_countries.fields import CountryField
 from django.utils.translation import gettext_lazy as _
@@ -71,31 +71,31 @@ place_of_issue_CHOICES = (
 )
 
 
-class User(AbstractUser):
-    ADMIN = 1
-    STAFF = 2
-    RECEPTIONIST = 3
-    LAP = 4
-    DOCTOR = 5
-
-    ROLE_CHOICES = (
-        (ADMIN, _('Admin')),
-        (STAFF, _('Staff')),
-        (RECEPTIONIST, _('RECEPTIONIST')),
-        (LAP, _('LAP')),
-        (DOCTOR, _('DOCTOR')),
-    )
-    role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=STAFF, blank=True, null=True)
-    # You can create Role model separately and add ManyToMany if user has more than one role
-
-    mobile = fields.PhoneNumberField(unique=True, null=False, blank=False)
-    username = models.CharField(max_length=50, blank=True, null=True, unique=True)
-    email = models.EmailField(_('email address'))
-    USERNAME_FIELD = 'username'
-    REQUIRED_FIELDS = ['first_name', 'last_name']
-
-    def __str__(self):
-        return "{}".format(self.username)
+# class User(AbstractUser):
+#     ADMIN = 1
+#     STAFF = 2
+#     RECEPTIONIST = 3
+#     LAP = 4
+#     DOCTOR = 5
+#
+#     ROLE_CHOICES = (
+#         (ADMIN, _('Admin')),
+#         (STAFF, _('Staff')),
+#         (RECEPTIONIST, _('RECEPTIONIST')),
+#         (LAP, _('LAP')),
+#         (DOCTOR, _('DOCTOR')),
+#     )
+#     role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=STAFF, blank=True, null=True)
+#     # You can create Role model separately and add ManyToMany if user has more than one role
+#
+#     mobile = fields.PhoneNumberField(unique=True, null=False, blank=False)
+#     username = models.CharField(max_length=50, blank=True, null=True, unique=True)
+#     email = models.EmailField(_('email address'))
+#     USERNAME_FIELD = 'username'
+#     REQUIRED_FIELDS = ['first_name', 'last_name']
+#
+#     def __str__(self):
+#         return "{}".format(self.username)
 
 
 class Client(models.Model):
