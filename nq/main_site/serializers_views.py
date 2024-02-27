@@ -1,222 +1,254 @@
-from actstream import action
-from django.contrib.auth.models import update_last_login
-from django_filters.rest_framework import DjangoFilterBackend
-from moderation.constants import MODERATION_STATUS_PENDING
-from rest_framework.exceptions import ValidationError, PermissionDenied
-from rest_framework.generics import UpdateAPIView
-from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_200_OK
-from rest_framework.viewsets import ModelViewSet
-from . import permissions as app_permissions
-from .models import Client, Report, User, TestsIssueReport, place_of_issue_CHOICES, marital_status_CHOICES, \
-    fittness_CHOICES, positivity_CHOICES, normality_CHOICES, status_CHOICES
-from .serializers import *
-
-from rest_framework import parsers, renderers
-from rest_framework.authtoken.models import Token
-from rest_framework.authtoken.serializers import AuthTokenSerializer
-from rest_framework.compat import coreapi, coreschema
-from rest_framework.schemas import ManualSchema
-from rest_framework.schemas import coreapi as coreapi_schema
-from rest_framework.views import APIView
-from django.utils.translation import gettext_lazy as _
-from django_countries import countries
-
-from rest_framework import filters
-
-from rest_framework import views, permissions
-from rest_framework.response import Response
-from rest_framework import status
-from django_otp import devices_for_user
-from django_otp.plugins.otp_totp.models import TOTPDevice
-
-from datetime import datetime, timedelta
-
-
-from .utilis import get_user_totp_device
-
-from django.db.models import Count
-from django.db.models.functions import TruncDate
-
-class TOTPCreateView(views.APIView):
-    """
-    Use this endpoint to set up a new TOTP device
-    """
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get(self, request, format=None):
-        user = request.user
-        device = get_user_totp_device(self, user)
-        if not device:
-            device = user.totpdevice_set.create(confirmed=False)
-        url = device.config_url
-        return Response(url, status=status.HTTP_201_CREATED)
-
-
-class TOTPVerifyView(APIView):
-    """
-    Api to verify/enable a TOTP device
-    """
-    permission_classes = (permissions.IsAuthenticated,)
-
-    def post(self, request, token, format=None):
-        user = request.user
-        device = get_user_totp_device(self, user)
-        if not device:
-            raise ValidationError({"detail": _("This user has not setup two factor authentication")})
-
-        if not device == None and device.verify_token(token):
-            if not device.confirmed:
-                device.confirmed = True
-                device.save()
-                # user.is_two_factor_enabled = True
-                # user.save()
-            token, created = Token.objects.get_or_create(user=user)
-            return Response(dict(token=token.key), status=HTTP_200_OK)
-
-        raise ValidationError({"detail": _("رمز خاطئ")})
-
-
-class Logout(APIView):
-    """
-    Api to verify/enable a TOTP device
-    """
-    permission_classes = (permissions.IsAuthenticated,)
-
-    def post(self, request):
-        user = request.user
-        device = get_user_totp_device(self, user)
-
-        device.confirmed = False
-        device.save()
-        action.send(user, verb=_('logged out'))
-
-        return Response(dict(detail="logged out!"), status=HTTP_200_OK)
-
-
-class ObtainAuthToken(APIView):
-    throttle_classes = ()
-    permission_classes = ()
-    parser_classes = (parsers.FormParser, parsers.MultiPartParser, parsers.JSONParser,)
-    renderer_classes = (renderers.JSONRenderer,)
-    serializer_class = AuthTokenSerializer
-
-    if coreapi_schema.is_enabled():
-        schema = ManualSchema(
-            fields=[
-                coreapi.Field(
-                    name="username",
-                    required=True,
-                    location='form',
-                    schema=coreschema.String(
-                        title="Username",
-                        description="Valid username for authentication",
-                    ),
-                ),
-                coreapi.Field(
-                    name="password",
-                    required=True,
-                    location='form',
-                    schema=coreschema.String(
-                        title="Password",
-                        description="Valid password for authentication",
-                    ),
-                ),
-            ],
-            encoding="application/json",
-        )
-
-    def get_serializer_context(self):
-        return {
-            'request': self.request,
-            'format': self.format_kwarg,
-            'view': self
-        }
-
-    def get_serializer(self, *args, **kwargs):
-        kwargs['context'] = self.get_serializer_context()
-        return self.serializer_class(*args, **kwargs)
-
-    def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = serializer.validated_data['user']
-        token, created = Token.objects.get_or_create(user=user)
-
-        # to inforce otp login
-        device = get_user_totp_device(self, user)
-        if not device:
-            return Response({"detail": _("يجب اضافة جهاز اولا!"),
-                             'token': token.key, 'user': user.username, 'is_add_device': 1})
-            # raise ValidationError({"detail": _("يجب اضافة جهاز اولا!"), 'add_device': 1})
-
-        device.confirmed = False
-        device.save()
-        action.send(user, verb=_('logged in'))
-        update_last_login(None, user)
-        return Response({'token': token.key, 'user': user.username, 'role': user.role})
-
-
-class CustomSearchFilter(filters.SearchFilter):
-    def get_search_fields(self, view, request):
-        q = request.query_params.get('search')
-        if q:
-            action.send(request.user, verb=_('searched for %s' % q))
-
-        return super().get_search_fields(view, request)
-
-
-class ClientViewSet(ModelViewSet):
-    queryset = Client.objects.all()
-    serializer_class = ClientSerializer
-    filter_backends = [CustomSearchFilter]
-    search_fields = ['name', 'normalized_name', '=passport_no']
-
-    def get_permissions(self):
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsRECEPTIONIST(), app_permissions.IsOtpVerified()]
-        else:
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
-
-    def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
-
-
-class ClientHeightViewSet(ModelViewSet): #sampleViewSet
-    queryset = ClientHeight.objects.all()
-    serializer_class = ClientHeightSerializer
-    filter_backends = [CustomSearchFilter, DjangoFilterBackend]
-
-    search_fields = ['blood_test_uid']
-    filterset_fields = ['client']
-    lookup_field = "blood_test_uid"
-
-    def get_permissions(self):
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsLAB()]
-
-        else:
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
-    def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
-
-
-
-# class DoctorViewSet(ModelViewSet):
-#     queryset = Doctor.objects.all()
-#     serializer_class = DoctorSerializer
+# from actstream import action
+# from django.contrib.auth.models import update_last_login
+# from django_filters.rest_framework import DjangoFilterBackend
+# from moderation.constants import MODERATION_STATUS_PENDING
+# from rest_framework.exceptions import ValidationError, PermissionDenied
+# from rest_framework.generics import UpdateAPIView
+# from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_200_OK
+# from rest_framework.viewsets import ModelViewSet
+# from . import permissions as app_permissions
+# from .models import Client, Report, User, TestsIssueReport, place_of_issue_CHOICES, marital_status_CHOICES, \
+#     fittness_CHOICES, positivity_CHOICES, normality_CHOICES, status_CHOICES
+# from .serializers import *
+#
+# from rest_framework import parsers, renderers
+# from rest_framework.authtoken.models import Token
+# from rest_framework.authtoken.serializers import AuthTokenSerializer
+# from rest_framework.compat import coreapi, coreschema
+# from rest_framework.schemas import ManualSchema
+# from rest_framework.schemas import coreapi as coreapi_schema
+# from rest_framework.views import APIView
+# from django.utils.translation import gettext_lazy as _
+# from django_countries import countries
+#
+# from rest_framework import filters
+#
+# from rest_framework import views, permissions
+# from rest_framework.response import Response
+# from rest_framework import status
+# from django_otp import devices_for_user
+# from django_otp.plugins.otp_totp.models import TOTPDevice
+#
+# from datetime import datetime, timedelta
+#
+#
+# from .utilis import get_user_totp_device
+#
+# from django.db.models import Count
+# from django.db.models.functions import TruncDate
+#
+# class TOTPCreateView(views.APIView):
+#     """
+#     Use this endpoint to set up a new TOTP device
+#     """
+#     permission_classes = [permissions.IsAuthenticated]
+#
+#     def get(self, request, format=None):
+#         user = request.user
+#         device = get_user_totp_device(self, user)
+#         if not device:
+#             device = user.totpdevice_set.create(confirmed=False)
+#         url = device.config_url
+#         return Response(url, status=status.HTTP_201_CREATED)
+#
+#
+# class TOTPVerifyView(APIView):
+#     """
+#     Api to verify/enable a TOTP device
+#     """
+#     permission_classes = (permissions.IsAuthenticated,)
+#
+#     def post(self, request, token, format=None):
+#         user = request.user
+#         device = get_user_totp_device(self, user)
+#         if not device:
+#             raise ValidationError({"detail": _("This user has not setup two factor authentication")})
+#
+#         if not device == None and device.verify_token(token):
+#             if not device.confirmed:
+#                 device.confirmed = True
+#                 device.save()
+#                 # user.is_two_factor_enabled = True
+#                 # user.save()
+#             token, created = Token.objects.get_or_create(user=user)
+#             return Response(dict(token=token.key), status=HTTP_200_OK)
+#
+#         raise ValidationError({"detail": _("رمز خاطئ")})
+#
+#
+# class Logout(APIView):
+#     """
+#     Api to verify/enable a TOTP device
+#     """
+#     permission_classes = (permissions.IsAuthenticated,)
+#
+#     def post(self, request):
+#         user = request.user
+#         device = get_user_totp_device(self, user)
+#
+#         device.confirmed = False
+#         device.save()
+#         action.send(user, verb=_('logged out'))
+#
+#         return Response(dict(detail="logged out!"), status=HTTP_200_OK)
+#
+#
+# class ObtainAuthToken(APIView):
+#     throttle_classes = ()
+#     permission_classes = ()
+#     parser_classes = (parsers.FormParser, parsers.MultiPartParser, parsers.JSONParser,)
+#     renderer_classes = (renderers.JSONRenderer,)
+#     serializer_class = AuthTokenSerializer
+#
+#     if coreapi_schema.is_enabled():
+#         schema = ManualSchema(
+#             fields=[
+#                 coreapi.Field(
+#                     name="username",
+#                     required=True,
+#                     location='form',
+#                     schema=coreschema.String(
+#                         title="Username",
+#                         description="Valid username for authentication",
+#                     ),
+#                 ),
+#                 coreapi.Field(
+#                     name="password",
+#                     required=True,
+#                     location='form',
+#                     schema=coreschema.String(
+#                         title="Password",
+#                         description="Valid password for authentication",
+#                     ),
+#                 ),
+#             ],
+#             encoding="application/json",
+#         )
+#
+#     def get_serializer_context(self):
+#         return {
+#             'request': self.request,
+#             'format': self.format_kwarg,
+#             'view': self
+#         }
+#
+#     def get_serializer(self, *args, **kwargs):
+#         kwargs['context'] = self.get_serializer_context()
+#         return self.serializer_class(*args, **kwargs)
+#
+#     def post(self, request, *args, **kwargs):
+#         serializer = self.get_serializer(data=request.data)
+#         serializer.is_valid(raise_exception=True)
+#         user = serializer.validated_data['user']
+#         token, created = Token.objects.get_or_create(user=user)
+#
+#         # to inforce otp login
+#         device = get_user_totp_device(self, user)
+#         if not device:
+#             return Response({"detail": _("يجب اضافة جهاز اولا!"),
+#                              'token': token.key, 'user': user.username, 'is_add_device': 1})
+#             # raise ValidationError({"detail": _("يجب اضافة جهاز اولا!"), 'add_device': 1})
+#
+#         device.confirmed = False
+#         device.save()
+#         action.send(user, verb=_('logged in'))
+#         update_last_login(None, user)
+#         return Response({'token': token.key, 'user': user.username, 'role': user.role})
+#
+#
+# class CustomSearchFilter(filters.SearchFilter):
+#     def get_search_fields(self, view, request):
+#         q = request.query_params.get('search')
+#         if q:
+#             action.send(request.user, verb=_('searched for %s' % q))
+#
+#         return super().get_search_fields(view, request)
+#
+#
+# class ClientViewSet(ModelViewSet):
+#     queryset = Client.objects.all()
+#     serializer_class = ClientSerializer
 #     filter_backends = [CustomSearchFilter]
-#     search_fields = ['name']
+#     search_fields = ['name', 'normalized_name', '=passport_no']
 #
 #     def get_permissions(self):
-#         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+#         if self.action == 'create' or self.action == 'update':
+#             return [permissions.IsAuthenticated(), app_permissions.IsRECEPTIONIST(), app_permissions.IsOtpVerified()]
+#         else:
+#             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+#
+#
+#     def perform_create(self, serializer):
+#         serializer.save(created_by=self.request.user)
+#
+#
+# class ClientHeightViewSet(ModelViewSet): #sampleViewSet
+#     queryset = ClientHeight.objects.all()
+#     serializer_class = ClientHeightSerializer
+#     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
+#
+#     search_fields = ['blood_test_uid']
+#     filterset_fields = ['client']
+#     lookup_field = "blood_test_uid"
 #
 #     def get_permissions(self):
 #         if self.action == 'create' or self.action == 'update':
 #             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-#                     app_permissions.IsRECEPTIONIST()]
+#                     app_permissions.IsLAB()]
+#
+#         else:
+#             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+#
+#     def perform_create(self, serializer):
+#         serializer.save(created_by=self.request.user)
+#
+#
+#
+# # class DoctorViewSet(ModelViewSet):
+# #     queryset = Doctor.objects.all()
+# #     serializer_class = DoctorSerializer
+# #     filter_backends = [CustomSearchFilter]
+# #     search_fields = ['name']
+# #
+# #     def get_permissions(self):
+# #         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+# #
+# #     def get_permissions(self):
+# #         if self.action == 'create' or self.action == 'update':
+# #             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+# #                     app_permissions.IsRECEPTIONIST()]
+# #
+# #         else:
+# #             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+# #
+# #
+# #     def perform_create(self, serializer):
+# #         serializer.save(created_by=self.request.user)
+# #
+#
+# class DoctorViewSetForFormList(ModelViewSet):
+#     queryset = User.objects.filter(role=5)
+#     serializer_class = DoctorSerializer
+#     filter_backends = [CustomSearchFilter]
+#     search_fields = ['name']
+#     paginator = None  # -- add this
+#
+#     def perform_create(self, serializer):
+#         serializer.save(created_by=self.request.user)
+#
+#
+# class ReportViewSet(ModelViewSet):
+#     queryset = Report.objects.all()
+#     serializer_class = ReportSerializer
+#     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
+#     filterset_fields = ['report_client']
+#     search_fields = ['=report_uid', '=height_blood_client__blood_test_uid']
+#     lookup_field = "report_uid"
+#
+#     def get_permissions(self):
+#         if self.action == 'create' or self.action == 'update':
+#             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+#                     app_permissions.IsDOCTOR()]
 #
 #         else:
 #             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
@@ -225,273 +257,241 @@ class ClientHeightViewSet(ModelViewSet): #sampleViewSet
 #     def perform_create(self, serializer):
 #         serializer.save(created_by=self.request.user)
 #
-
-class DoctorViewSetForFormList(ModelViewSet):
-    queryset = User.objects.filter(role=5)
-    serializer_class = DoctorSerializer
-    filter_backends = [CustomSearchFilter]
-    search_fields = ['name']
-    paginator = None  # -- add this
-
-    def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
-
-
-class ReportViewSet(ModelViewSet):
-    queryset = Report.objects.all()
-    serializer_class = ReportSerializer
-    filter_backends = [CustomSearchFilter, DjangoFilterBackend]
-    filterset_fields = ['report_client']
-    search_fields = ['=report_uid', '=height_blood_client__blood_test_uid']
-    lookup_field = "report_uid"
-
-    def get_permissions(self):
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsDOCTOR()]
-
-        else:
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
-
-    def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
-
-
-class TestsIssueReportViewSet(ModelViewSet):
-    queryset = TestsIssueReport.objects.all()
-    serializer_class = TestsIssueReportSerializer
-    filter_backends = [CustomSearchFilter, DjangoFilterBackend]
-    filterset_fields = ['report']
-    search_fields = ['=issue_uid']
-    lookup_field = "issue_uid"
-
-    def retrieve(self, request, *args, **kwargs):
-        # do your customization here
-        pin = self.request.GET.get("pin")
-        issue_uid = self.kwargs.get('issue_uid')
-        issue = ''
-        auth = self.request.GET.get('auth', '')
-
-        try:
-            issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
-        except Exception as e:
-            raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
-
-        if issue:
-            if auth:
-                return Response({"detail": _("تم المصادقة!")})
-
-            # user = self.request.user
-            if not request.user.is_anonymous:
-                action.send(self.request.user, verb=_('viewed report'), action_object=issue,
-                            target=issue.report.report_client)
-            else:
-                action.send(issue, verb=_('report was viewed from %s' % self.request.META['REMOTE_ADDR']),
-                            target=issue.report.report_client)
-
-        if not issue:
-            raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})
-
-        serializer = self.get_serializer(issue)
-        return Response(serializer.data)
-
-    def get_permissions(self):
-        if self.action == "retrieve":
-            return [permissions.AllowAny()]
-
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
-    def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
-
-
-class ActionViewSet(ModelViewSet):
-    queryset = Action.objects.all()
-    serializer_class = ActionSerializer
-    filter_backends = [filters.SearchFilter]
-
-    search_fields = ['verb']
-
-    def get_queryset(self):
-        queryset = self.queryset
-        actor_id = self.request.GET.get('actor')
-        from_date = self.request.GET.get('fromDate')
-        to_date = self.request.GET.get('toDate')
-
-        if actor_id:
-            ctype = ContentType.objects.get(model="user")
-            queryset = queryset.filter(actor_object_id=actor_id, actor_content_type=ctype)
-        if from_date:
-            queryset = queryset.filter(timestamp__gte=from_date)
-
-        if to_date:
-            queryset = queryset.filter(timestamp__lte=to_date)
-
-        return queryset
-
-    def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
-
-
-class UserViewSet(ModelViewSet):
-    queryset = User.objects.all()
-    serializer_class = UserSerializer
-    filter_backends = [CustomSearchFilter]
-    search_fields = ['=username']
-
-    def partial_update(self, request, *args, **kwargs):
-        reset2fa = request.data.get("reset2fa")
-        instance = self.get_object()
-        if reset2fa:
-            device = get_user_totp_device(self, instance)
-            if device:
-                with transaction.atomic():
-                    device.delete()
-                    action.send(request.user, verb=_('reset two steps auth'), target=instance)
-
-            return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
-        else:
-            return super().partial_update(request, *args, **kwargs)
-
-    def get_permissions(self):
-        if self.action == "retrieve":
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
-
-
-class ModeratedObjectViewSet(ModelViewSet):
-    queryset = ModeratedObject.objects.filter(status=MODERATION_STATUS_PENDING).exclude(content_type_id__isnull=True)
-    serializer_class = ModeratedObjectSerializer
-
-    def partial_update(self, request, *args, **kwargs):
-        approve = request.data.get("approve")
-        reject = request.data.get("reject")
-        instance = self.get_object()
-        obj_type = str(instance.content_type).split("|")[-1].strip()
-        if approve:
-            with transaction.atomic():
-                instance.approve(by=self.request.user)
-                action.send(request.user, verb=_('approved %s' % obj_type), target=instance.content_object)
-
-        if reject:
-            with transaction.atomic():
-                instance.reject(by=self.request.user)
-                action.send(request.user, verb=_('reject %s' % obj_type), target=instance.content_object)
-
-        return Response({"detail": _("تم")})
-
-    def get_permissions(self):
-
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
-
-
-
-class ClientTestCodeViewSet(ModelViewSet):
-    queryset = ClientTestCode.objects.all()
-    serializer_class = ClientTestCodeSerializer
-    lookup_field = "client"
-
-    def get_object(self):
-        client = self.kwargs['client']
-        return self.queryset.filter(client=client).first()
-
-    def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
-
-class ChoicesInfo(APIView):
-    """
-    View to list all users in the system.
-
-    * Requires token authentication.
-    * Only admin users are able to access this view.
-    """
-    permission_classes = [permissions.AllowAny]
-
-    def get(self, request, format=None):
-        """
-        Return a list of all users.
-        """
-        nationality = countries.countries
-        place_of_issue = {value: name for value, name in place_of_issue_CHOICES}
-        marital_status = {value: name for value, name in marital_status_CHOICES}
-        fittness = {value: name for value, name in fittness_CHOICES}
-        positivity = {value: name for value, name in positivity_CHOICES}
-        normality = {value: name for value, name in normality_CHOICES}
-        status = {value: name for value, name in status_CHOICES}
-
-        data = {
-            "nationality": nationality,
-            "place_of_issue": place_of_issue,
-            "marital_status": marital_status,
-            "fittness": fittness,
-            "positivity": positivity,
-            "normality": normality,
-            "status": status,
-        }
-
-        return Response(data)
-
-
-
-##for dashboard analytics
-
-class ClientReportCountPerDay(APIView):
-    def get(self, request):
-        # Get the date range for the last 30 days
-        end_date = datetime.now().date()
-        start_date = end_date - timedelta(days=29)
-
-        # Query and aggregate data for clients
-        client_count_per_day = Client.objects.filter(created__date__range=[start_date, end_date]) \
-            .annotate(date=TruncDate('created')) \
-            .values('date') \
-            .annotate(count=Count('id'))
-
-        # Query and aggregate data for reports
-        report_count_per_day = Report.objects.filter(created__date__range=[start_date, end_date]) \
-            .annotate(date=TruncDate('created')) \
-            .values('date') \
-            .annotate(count=Count('id'))
-
-        # Query and aggregate data for test issue reports
-        test_issue_report_count_per_day = TestsIssueReport.objects.filter(created__date__range=[start_date, end_date]) \
-            .annotate(date=TruncDate('created')) \
-            .values('date') \
-            .annotate(count=Count('id'))
-
-        # Prepare dictionaries for client, report, and test issue report data
-        client_data = {str(entry['date']): entry['count'] for entry in client_count_per_day}
-        report_data = {str(entry['date']): entry['count'] for entry in report_count_per_day}
-        test_issue_report_data = {str(entry['date']): entry['count'] for entry in test_issue_report_count_per_day}
-
-        # Generate a list of the last 30 days
-        categories = [(start_date + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(30)]
-
-        # Prepare series data
-        series = [
-            {
-                'name': 'العملاء',
-                'data': [client_data.get(date, 0) for date in categories]
-            },
-            {
-                'name': 'الفحوصات',
-                'data': [report_data.get(date, 0) for date in categories]
-            },
-            {
-                'name': 'التقارير',
-                'data': [test_issue_report_data.get(date, 0) for date in categories]
-            }
-        ]
-
-        # Prepare response data
-        response_data = {
-            'xaxis': {
-                'categories': categories
-            },
-            'series': series
-        }
-
-        return Response(response_data)
+#
+# class TestsIssueReportViewSet(ModelViewSet):
+#     queryset = TestsIssueReport.objects.all()
+#     serializer_class = TestsIssueReportSerializer
+#     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
+#     filterset_fields = ['report']
+#     search_fields = ['=issue_uid']
+#     lookup_field = "issue_uid"
+#
+#     def retrieve(self, request, *args, **kwargs):
+#         # do your customization here
+#         pin = self.request.GET.get("pin")
+#         issue_uid = self.kwargs.get('issue_uid')
+#         issue = ''
+#         auth = self.request.GET.get('auth', '')
+#
+#         try:
+#             issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
+#         except Exception as e:
+#             raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
+#
+#         if issue:
+#             if auth:
+#                 return Response({"detail": _("تم المصادقة!")})
+#
+#             # user = self.request.user
+#             if not request.user.is_anonymous:
+#                 action.send(self.request.user, verb=_('viewed report'), action_object=issue,
+#                             target=issue.report.report_client)
+#             else:
+#                 action.send(issue, verb=_('report was viewed from %s' % self.request.META['REMOTE_ADDR']),
+#                             target=issue.report.report_client)
+#
+#         if not issue:
+#             raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})
+#
+#         serializer = self.get_serializer(issue)
+#         return Response(serializer.data)
+#
+#     def get_permissions(self):
+#         if self.action == "retrieve":
+#             return [permissions.AllowAny()]
+#
+#         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+#
+#     def perform_create(self, serializer):
+#         serializer.save(created_by=self.request.user)
+#
+#
+# class ActionViewSet(ModelViewSet):
+#     queryset = Action.objects.all()
+#     serializer_class = ActionSerializer
+#     filter_backends = [filters.SearchFilter]
+#
+#     search_fields = ['verb']
+#
+#     def get_queryset(self):
+#         queryset = self.queryset
+#         actor_id = self.request.GET.get('actor')
+#         from_date = self.request.GET.get('fromDate')
+#         to_date = self.request.GET.get('toDate')
+#
+#         if actor_id:
+#             ctype = ContentType.objects.get(model="user")
+#             queryset = queryset.filter(actor_object_id=actor_id, actor_content_type=ctype)
+#         if from_date:
+#             queryset = queryset.filter(timestamp__gte=from_date)
+#
+#         if to_date:
+#             queryset = queryset.filter(timestamp__lte=to_date)
+#
+#         return queryset
+#
+#     def get_permissions(self):
+#         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+#
+#
+# class UserViewSet(ModelViewSet):
+#     queryset = User.objects.all()
+#     serializer_class = UserSerializer
+#     filter_backends = [CustomSearchFilter]
+#     search_fields = ['=username']
+#
+#     def partial_update(self, request, *args, **kwargs):
+#         reset2fa = request.data.get("reset2fa")
+#         instance = self.get_object()
+#         if reset2fa:
+#             device = get_user_totp_device(self, instance)
+#             if device:
+#                 with transaction.atomic():
+#                     device.delete()
+#                     action.send(request.user, verb=_('reset two steps auth'), target=instance)
+#
+#             return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
+#         else:
+#             return super().partial_update(request, *args, **kwargs)
+#
+#     def get_permissions(self):
+#         if self.action == "retrieve":
+#             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+#
+#         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+#
+#
+# class ModeratedObjectViewSet(ModelViewSet):
+#     queryset = ModeratedObject.objects.filter(status=MODERATION_STATUS_PENDING).exclude(content_type_id__isnull=True)
+#     serializer_class = ModeratedObjectSerializer
+#
+#     def partial_update(self, request, *args, **kwargs):
+#         approve = request.data.get("approve")
+#         reject = request.data.get("reject")
+#         instance = self.get_object()
+#         obj_type = str(instance.content_type).split("|")[-1].strip()
+#         if approve:
+#             with transaction.atomic():
+#                 instance.approve(by=self.request.user)
+#                 action.send(request.user, verb=_('approved %s' % obj_type), target=instance.content_object)
+#
+#         if reject:
+#             with transaction.atomic():
+#                 instance.reject(by=self.request.user)
+#                 action.send(request.user, verb=_('reject %s' % obj_type), target=instance.content_object)
+#
+#         return Response({"detail": _("تم")})
+#
+#     def get_permissions(self):
+#
+#         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+#
+#
+#
+# class ClientTestCodeViewSet(ModelViewSet):
+#     queryset = ClientTestCode.objects.all()
+#     serializer_class = ClientTestCodeSerializer
+#     lookup_field = "client"
+#
+#     def get_object(self):
+#         client = self.kwargs['client']
+#         return self.queryset.filter(client=client).first()
+#
+#     def get_permissions(self):
+#         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+#
+#
+# class ChoicesInfo(APIView):
+#     """
+#     View to list all users in the system.
+#
+#     * Requires token authentication.
+#     * Only admin users are able to access this view.
+#     """
+#     permission_classes = [permissions.AllowAny]
+#
+#     def get(self, request, format=None):
+#         """
+#         Return a list of all users.
+#         """
+#         nationality = countries.countries
+#         place_of_issue = {value: name for value, name in place_of_issue_CHOICES}
+#         marital_status = {value: name for value, name in marital_status_CHOICES}
+#         fittness = {value: name for value, name in fittness_CHOICES}
+#         positivity = {value: name for value, name in positivity_CHOICES}
+#         normality = {value: name for value, name in normality_CHOICES}
+#         status = {value: name for value, name in status_CHOICES}
+#
+#         data = {
+#             "nationality": nationality,
+#             "place_of_issue": place_of_issue,
+#             "marital_status": marital_status,
+#             "fittness": fittness,
+#             "positivity": positivity,
+#             "normality": normality,
+#             "status": status,
+#         }
+#
+#         return Response(data)
+#
+#
+#
+# ##for dashboard analytics
+#
+# class ClientReportCountPerDay(APIView):
+#     def get(self, request):
+#         # Get the date range for the last 30 days
+#         end_date = datetime.now().date()
+#         start_date = end_date - timedelta(days=29)
+#
+#         # Query and aggregate data for clients
+#         client_count_per_day = Client.objects.filter(created__date__range=[start_date, end_date]) \
+#             .annotate(date=TruncDate('created')) \
+#             .values('date') \
+#             .annotate(count=Count('id'))
+#
+#         # Query and aggregate data for reports
+#         report_count_per_day = Report.objects.filter(created__date__range=[start_date, end_date]) \
+#             .annotate(date=TruncDate('created')) \
+#             .values('date') \
+#             .annotate(count=Count('id'))
+#
+#         # Query and aggregate data for test issue reports
+#         test_issue_report_count_per_day = TestsIssueReport.objects.filter(created__date__range=[start_date, end_date]) \
+#             .annotate(date=TruncDate('created')) \
+#             .values('date') \
+#             .annotate(count=Count('id'))
+#
+#         # Prepare dictionaries for client, report, and test issue report data
+#         client_data = {str(entry['date']): entry['count'] for entry in client_count_per_day}
+#         report_data = {str(entry['date']): entry['count'] for entry in report_count_per_day}
+#         test_issue_report_data = {str(entry['date']): entry['count'] for entry in test_issue_report_count_per_day}
+#
+#         # Generate a list of the last 30 days
+#         categories = [(start_date + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(30)]
+#
+#         # Prepare series data
+#         series = [
+#             {
+#                 'name': 'العملاء',
+#                 'data': [client_data.get(date, 0) for date in categories]
+#             },
+#             {
+#                 'name': 'الفحوصات',
+#                 'data': [report_data.get(date, 0) for date in categories]
+#             },
+#             {
+#                 'name': 'التقارير',
+#                 'data': [test_issue_report_data.get(date, 0) for date in categories]
+#             }
+#         ]
+#
+#         # Prepare response data
+#         response_data = {
+#             'xaxis': {
+#                 'categories': categories
+#             },
+#             'series': series
+#         }
+#
+#         return Response(response_data)
