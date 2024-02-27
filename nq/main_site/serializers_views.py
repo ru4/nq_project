@@ -204,27 +204,27 @@ class ClientHeightViewSet(ModelViewSet): #sampleViewSet
 
 
 
-class DoctorViewSet(ModelViewSet):
-    queryset = Doctor.objects.all()
-    serializer_class = DoctorSerializer
-    filter_backends = [CustomSearchFilter]
-    search_fields = ['name']
-
-    def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
-    def get_permissions(self):
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsRECEPTIONIST()]
-
-        else:
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
-
-    def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
-
+# class DoctorViewSet(ModelViewSet):
+#     queryset = Doctor.objects.all()
+#     serializer_class = DoctorSerializer
+#     filter_backends = [CustomSearchFilter]
+#     search_fields = ['name']
+#
+#     def get_permissions(self):
+#         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+#
+#     def get_permissions(self):
+#         if self.action == 'create' or self.action == 'update':
+#             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+#                     app_permissions.IsRECEPTIONIST()]
+#
+#         else:
+#             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+#
+#
+#     def perform_create(self, serializer):
+#         serializer.save(created_by=self.request.user)
+#
 
 class DoctorViewSetForFormList(ModelViewSet):
     queryset = Doctor.objects.all()

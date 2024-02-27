@@ -260,25 +260,43 @@ class ClientHeightSerializer(serializers.ModelSerializer):
     #         return super().update(instance=instance, validated_data=validated_data)
 
 
+# class DoctorSerializer(serializers.ModelSerializer):
+#     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
+#
+#     class Meta:
+#         model = Doctor
+#         fields = ['id', 'name', 'title', 'created_by', 'status', 'moderation_status']
+#
+#     def create(self, validated_data):
+#         with transaction.atomic():
+#             doctor = Doctor.objects.create(**validated_data)
+#             action.send(self.context['request'].user, verb=_('created doctor'), target=doctor)
+#             doctor.moderated_object.approve(by=self.context['request'].user, reason='Created!')
+#         return doctor
+#
+#     def update(self, instance, validated_data):
+#         with transaction.atomic():
+#             action.send(self.context['request'].user, verb=_('updated doctor'), target=instance)
+#             return super().update(instance=instance, validated_data=validated_data)
+
+
 class DoctorSerializer(serializers.ModelSerializer):
-    moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
+    name = serializers.SerializerMethodField()
 
     class Meta:
-        model = Doctor
-        fields = ['id', 'name', 'title', 'created_by', 'status', 'moderation_status']
+        model = User
+        fields = ('id', 'first_name', 'last_name', 'name')
 
-    def create(self, validated_data):
-        with transaction.atomic():
-            doctor = Doctor.objects.create(**validated_data)
-            action.send(self.context['request'].user, verb=_('created doctor'), target=doctor)
-            doctor.moderated_object.approve(by=self.context['request'].user, reason='Created!')
-        return doctor
+    def get_name(self, obj):
+        return f"{obj.first_name} {obj.last_name}"
 
-    def update(self, instance, validated_data):
-        with transaction.atomic():
-            action.send(self.context['request'].user, verb=_('updated doctor'), target=instance)
-            return super().update(instance=instance, validated_data=validated_data)
-
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        queryset = self.instance.__class__.objects.filter(role=5)
+        self.fields['id'].read_only = True
+        self.fields['first_name'].read_only = True
+        self.fields['last_name'].read_only = True
+        self.instance = queryset
 
 class TestsIssueReportSerializer(serializers.ModelSerializer):
     issue_uid = serializers.IntegerField(required=False, read_only=True)
