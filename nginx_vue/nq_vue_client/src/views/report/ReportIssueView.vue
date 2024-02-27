@@ -65,7 +65,7 @@
 						<td></td>
 					</tr>
 					<tr>
-						<td class="text-bold font-14 nowrap">رقم الطب: {{ issue.client.application_no }}</td>
+						<td class="text-bold font-14 nowrap">رقم الطلب: {{ issue.client.application_no }}</td>
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap"> اسم المكتب: {{ issue.client.office_name }}</td>
