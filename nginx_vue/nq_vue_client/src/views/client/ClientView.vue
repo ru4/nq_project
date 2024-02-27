@@ -16,7 +16,7 @@
                         </div>
                         <!-- Page title actions -->
                         <div class="col-auto ms-auto d-print-none">
-                            <div class="btn-list">
+                            <div  v-if="role == 1 || role == 3" class="btn-list">
                                 <router-link to="/client/add/" class="btn btn-primary d-sm-inline-block">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                                         viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
@@ -99,7 +99,7 @@
                                                         <line x1="5" y1="12" x2="11" y2="6"></line>
                                                     </svg>
                                                 </button>
-                                                <button
+                                                <button v-if="role == 1 || role == 3"
                                                     @click="$router.push({ name: 'edit_client', params: { id: client.id } })"
                                                     class="btn d-sm-inline-block">
                                                     <span class="mx-1">تعديل</span>
@@ -149,6 +149,11 @@ export default {
         FooterBar,
         SearchBar
     },
+    computed: {
+        role() {
+            return this.$store.getters.getRole; 
+             }
+        },
     data() {
         return {
             clients: [],

@@ -210,7 +210,7 @@
                                                     <line x1="12" y1="5" x2="12" y2="19"></line>
                                                     <line x1="5" y1="12" x2="19" y2="12"></line>
                                                 </svg>
-                                            سحب دم +
+                                                عينة دم جديدة +
                                             </button>
                                             <!-- &nbsp;&nbsp;
                                             <button
@@ -283,7 +283,7 @@
                                 </div>
                             </div>
                             <br>
-                            <div class="col-12">
+                            <div  v-if="role == 1 || role == 5" class="col-12">
                                 <div class="card">
                                     <div class="card-header">
                                         <h4 class="card-title">فحوصات العميل</h4>
@@ -302,7 +302,6 @@
                                                                 <th>تاريخ الفحص</th>
                                                                 <th class="text-center">كود العينة </th>
 
-                                                                <th class="text-center">كود الفحص </th>
                                                                 <th class="text-center">التقارير الصادرة</th>
                                                                 <th></th>
                                                             </tr>
@@ -314,7 +313,6 @@
                                                                 <td class="text-center">{{ report.report_date }}</td>
                                                                 <td class="text-center">{{ report.height_blood_sample_uid }}</td>
 
-                                                                <td class="text-center">{{ report.report_uid }}</td>
                                                                 <td class="text-center">
                                                                     <!-- dropdown -->
                                                                     <DropDown :count=report.reports_issues?.length>

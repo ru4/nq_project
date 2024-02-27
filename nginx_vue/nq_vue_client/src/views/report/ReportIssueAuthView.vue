@@ -33,10 +33,7 @@ input::-webkit-inner-spin-button {
 margin: 0;
 }
 
-/* Firefox */
-input[type=number] {
--moz-appearance: textfield;
-}
+
 
 </style>
 
@@ -77,9 +74,7 @@ export default {
                     }
 
                     else this.$router.push({ name: 'report_issue_with_pin', params: {pin: this.form.pin, issue_uid: this.form.issue_uid } })
-                });
-
-            
+                }); 
         },
 
     },
