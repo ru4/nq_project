@@ -292,11 +292,8 @@ class DoctorSerializer(serializers.ModelSerializer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        queryset = self.instance.__class__.objects.filter(role=5)
-        self.fields['id'].read_only = True
-        self.fields['first_name'].read_only = True
-        self.fields['last_name'].read_only = True
-        self.instance = queryset
+        # Filter users to only include those with role = 5
+        self.Meta.model = User.objects.filter(role=5)
 
 class TestsIssueReportSerializer(serializers.ModelSerializer):
     issue_uid = serializers.IntegerField(required=False, read_only=True)
