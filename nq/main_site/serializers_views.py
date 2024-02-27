@@ -280,7 +280,8 @@ class TestsIssueReportViewSet(ModelViewSet):
 
         if issue:
             if auth:
-                return Response({"detail": _("تم المصادقة!")})
+                # return Response({"detail": _("تم المصادقة!")})
+                raise ValidationError({"detail": _("اfdfdfئ!")})
 
             # user = self.request.user
             if not request.user.is_anonymous:
