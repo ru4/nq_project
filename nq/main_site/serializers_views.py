@@ -183,7 +183,7 @@ class ClientViewSet(ModelViewSet):
 
 
 class ClientHeightViewSet(ModelViewSet): #sampleViewSet
-    queryset = ClientHeight.objects.all()
+    # queryset = ClientHeight.objects.all()
     serializer_class = ClientHeightSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
 
@@ -227,7 +227,7 @@ class ClientHeightViewSet(ModelViewSet): #sampleViewSet
 #
 
 class DoctorViewSetForFormList(ModelViewSet):
-    queryset = User.objects.filter(role=5)
+    # queryset = User.objects.filter(role=5)
     serializer_class = DoctorSerializer
     filter_backends = [CustomSearchFilter]
     search_fields = ['name']
@@ -238,7 +238,7 @@ class DoctorViewSetForFormList(ModelViewSet):
 
 
 class ReportViewSet(ModelViewSet):
-    queryset = Report.objects.all()
+    # queryset = Report.objects.all()
     serializer_class = ReportSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
     filterset_fields = ['report_client']
@@ -259,7 +259,7 @@ class ReportViewSet(ModelViewSet):
 
 
 class TestsIssueReportViewSet(ModelViewSet):
-    queryset = TestsIssueReport.objects.all()
+    # queryset = TestsIssueReport.objects.all()
     serializer_class = TestsIssueReportSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
     filterset_fields = ['report']
@@ -307,7 +307,7 @@ class TestsIssueReportViewSet(ModelViewSet):
 
 
 class ActionViewSet(ModelViewSet):
-    queryset = Action.objects.all()
+    # queryset = Action.objects.all()
     serializer_class = ActionSerializer
     filter_backends = [filters.SearchFilter]
 
@@ -335,7 +335,7 @@ class ActionViewSet(ModelViewSet):
 
 
 class UserViewSet(ModelViewSet):
-    queryset = User.objects.all()
+    # queryset = User.objects.all()
     serializer_class = UserSerializer
     filter_backends = [CustomSearchFilter]
     search_fields = ['=username']
@@ -362,7 +362,7 @@ class UserViewSet(ModelViewSet):
 
 
 class ModeratedObjectViewSet(ModelViewSet):
-    queryset = ModeratedObject.objects.filter(status=MODERATION_STATUS_PENDING).exclude(content_type_id__isnull=True)
+    # queryset = ModeratedObject.objects.filter(status=MODERATION_STATUS_PENDING).exclude(content_type_id__isnull=True)
     serializer_class = ModeratedObjectSerializer
 
     def partial_update(self, request, *args, **kwargs):
@@ -389,7 +389,7 @@ class ModeratedObjectViewSet(ModelViewSet):
 
 
 class ClientTestCodeViewSet(ModelViewSet):
-    queryset = ClientTestCode.objects.all()
+    # queryset = ClientTestCode.objects.all()
     serializer_class = ClientTestCodeSerializer
     lookup_field = "client"
 
