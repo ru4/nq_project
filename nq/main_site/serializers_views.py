@@ -271,7 +271,7 @@ class TestsIssueReportViewSet(ModelViewSet):
         pin = self.request.GET.get("pin")
         issue_uid = self.kwargs.get('issue_uid')
         issue = ''
-        auth = self.kwargs.get('auth', '')
+        auth = self.request.GET.get('auth', '')
 
         try:
             issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
@@ -280,8 +280,7 @@ class TestsIssueReportViewSet(ModelViewSet):
 
         if issue:
             if auth:
-                # return Response({"detail": _("تم المصادقة!")})
-                raise ValidationError({"detail": _("اfdfdfئ!")})
+                return Response({"detail": _("تم المصادقة!")})
 
             # user = self.request.user
             if not request.user.is_anonymous:
