@@ -166,7 +166,7 @@ class CustomSearchFilter(filters.SearchFilter):
 
 
 class ClientViewSet(ModelViewSet):
-    queryset = Client.objects.all()
+    # queryset = Client.objects.all()
     serializer_class = ClientSerializer
     filter_backends = [CustomSearchFilter]
     search_fields = ['name', 'normalized_name', '=passport_no']
