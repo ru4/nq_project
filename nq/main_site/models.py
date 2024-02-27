@@ -244,8 +244,8 @@ class Report(models.Model):
     report_client = models.ForeignKey(Client, related_name='reports', on_delete=models.CASCADE, db_index=True,
                                       null=True, blank=True)
 
-    height_blood_client = models.ForeignKey(ClientHeight, related_name='heights', on_delete=models.CASCADE, db_index=True,
-                                      null=True, blank=True)
+    height_blood_client = models.ForeignKey(ClientHeight, related_name='heights', on_delete=models.CASCADE,
+                                            db_index=True, null=True, blank=True)
 
 
     report_date = models.DateField()

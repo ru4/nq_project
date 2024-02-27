@@ -367,7 +367,8 @@ class ReportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Report
-        fields = ['id', 'report_uid', 'height_blood_client', 'height_blood_sample_uid', 'report_doctor', 'report_client', 'report_date',
+        fields = ['id', 'report_uid', 'height_blood_client', 'height_blood_sample_uid', 'report_doctor',
+                  'report_client', 'report_date',
                   'history_of_respiratory_diseases',
                   'mental_illnesses',
                   'right_eye', 'left_eye', 'other_eyes_illnesses', 'hearing',
