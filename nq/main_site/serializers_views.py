@@ -7,7 +7,7 @@ from rest_framework.generics import UpdateAPIView
 from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_200_OK
 from rest_framework.viewsets import ModelViewSet
 from . import permissions as app_permissions
-from .models import Client, Doctor, Report, User, TestsIssueReport, place_of_issue_CHOICES, marital_status_CHOICES, \
+from .models import Client, Report, User, TestsIssueReport, place_of_issue_CHOICES, marital_status_CHOICES, \
     fittness_CHOICES, positivity_CHOICES, normality_CHOICES, status_CHOICES
 from .serializers import *
 
@@ -227,7 +227,7 @@ class ClientHeightViewSet(ModelViewSet): #sampleViewSet
 #
 
 class DoctorViewSetForFormList(ModelViewSet):
-    queryset = Doctor.objects.all()
+    queryset = User.objects.filter(role=5)
     serializer_class = DoctorSerializer
     filter_backends = [CustomSearchFilter]
     search_fields = ['name']

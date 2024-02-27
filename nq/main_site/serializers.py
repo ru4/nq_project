@@ -280,20 +280,23 @@ class ClientHeightSerializer(serializers.ModelSerializer):
 #             return super().update(instance=instance, validated_data=validated_data)
 
 
+from rest_framework import serializers
+from .models import User
+
+from rest_framework import serializers
+from .models import User
+
 class DoctorSerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ('id', 'first_name', 'last_name', 'name')
+        fields = ('id', 'first_name', 'last_name', 'role', 'name')
 
     def get_name(self, obj):
         return f"{obj.first_name} {obj.last_name}"
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Filter users to only include those with role = 5
-        self.Meta.model = User.objects.filter(role=5)
+
 
 class TestsIssueReportSerializer(serializers.ModelSerializer):
     issue_uid = serializers.IntegerField(required=False, read_only=True)

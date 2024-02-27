@@ -7,7 +7,7 @@ from .models import *
 
 # Register your models here.
 
-admin.site.register(Doctor)
+# admin.site.register(Doctor)
 admin.site.register(Client)
 admin.site.register(ClientTestCode)
 admin.site.register(ClientHeight)

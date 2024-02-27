@@ -193,24 +193,24 @@ class ClientHeight(models.Model):
     def __str__(self):
         return "%s" % self.height
 
-class Doctor(models.Model):
-    created = models.DateTimeField(auto_now_add=True, db_index=True)
-    modified = models.DateTimeField(auto_now=True)
-
-    created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
-                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True)
-
-    name = models.CharField(max_length=500)
-    title = models.CharField(max_length=100)
-
-    status = models.SmallIntegerField(choices=status_CHOICES,
-                                      default=1, null=True, blank=True, db_index=True)
-
-    class Meta:
-        ordering = ['-id']
-
-    def __str__(self):
-        return "%s" % self.name
+# class Doctor(models.Model):
+#     created = models.DateTimeField(auto_now_add=True, db_index=True)
+#     modified = models.DateTimeField(auto_now=True)
+#
+#     created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
+#                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
+#
+#     name = models.CharField(max_length=500)
+#     title = models.CharField(max_length=100)
+#
+#     status = models.SmallIntegerField(choices=status_CHOICES,
+#                                       default=1, null=True, blank=True, db_index=True)
+#
+#     class Meta:
+#         ordering = ['-id']
+#
+#     def __str__(self):
+#         return "%s" % self.name
 
 
 ##the test perform on client
@@ -240,7 +240,7 @@ class Report(models.Model):
     created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
 
-    report_doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, db_index=True)
+    report_doctor = models.ForeignKey(User, on_delete=models.CASCADE, db_index=True)
     report_client = models.ForeignKey(Client, related_name='reports', on_delete=models.CASCADE, db_index=True,
                                       null=True, blank=True)
 
