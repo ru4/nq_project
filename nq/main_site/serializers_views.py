@@ -271,13 +271,17 @@ class TestsIssueReportViewSet(ModelViewSet):
         pin = self.request.GET.get("pin")
         issue_uid = self.kwargs.get('issue_uid')
         issue = ''
+        auth = self.kwargs.get('auth', '')
 
         try:
             issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
         except Exception as e:
-            raise ValidationError({"detail": e})
+            raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
 
         if issue:
+            if auth:
+                return Response({"detail": _("تم المصادقة!")})
+
             # user = self.request.user
             if not request.user.is_anonymous:
                 action.send(self.request.user, verb=_('viewed report'), action_object=issue,

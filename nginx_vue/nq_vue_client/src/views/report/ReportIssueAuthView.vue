@@ -67,7 +67,7 @@ export default {
             if (!this.form.issue_uid || !this.form.pin) {this.form_errors.detail = "الكود ورمز التحقق لايمكن ان يكونا فارغين!"; return;}
 
           
-                await this.axios.get(`/api/report-issue/${this.form.issue_uid || 0}/?pin=${this.form.pin}`).then(() => {
+                await this.axios.get(`/api/report-issue/${this.form.issue_uid || 0}/?pin=${this.form.pin}&auth=1`).then(() => {
                     //Perform Success Action
                     if (this.$store.getters.getHttpError) {
 
