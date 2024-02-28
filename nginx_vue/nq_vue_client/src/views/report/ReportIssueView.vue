@@ -397,7 +397,8 @@
 						<td style="width: 50%" class="subtitle center-text">
 							{{ issue.doctor.name }}
 							<br />
-							{{ issue.doctor.title }}
+							<!-- {{ issue.doctor.title }} -->
+							دكتور
 						</td>
 					</tr>
 				</table>
