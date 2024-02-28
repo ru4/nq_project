@@ -90,15 +90,15 @@
 
                                                             <div class="input-group mb-2">
                                                             <select class="form-control"
-                                                                :class="form_errors.report_doctor ? 'is-invalid' : ''"
-                                                                v-model="form.report_doctor" placeholder="الدكتور ..">
+                                                                :class="form_errors.report_doctor2 ? 'is-invalid' : ''"
+                                                                v-model="form.report_doctor2" placeholder="الدكتور ..">
                                                                 <option value="" disabled hidden>الدكتور ..</option>
                                                                 <option v-for="choice in report_doctor_choices"
                                                                     :value="choice.id" :key="choice.id">{{ choice.name
                                                                     }}</option>
                                                             </select>
                                                             <div class="invalid-feedback">{{
-                                                            form_errors.report_doctor?.[0]
+                                                            form_errors.report_doctor2?.[0]
                                                             }}</div>
 
                                                             </div>
@@ -597,7 +597,7 @@ export default {
                 attachment: null,
                 id: '',
                 report_uid: '',
-                report_doctor: '',
+                report_doctor2: '',
                 report_date: null,
                 blood_pressure: '',
 
