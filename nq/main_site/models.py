@@ -8,7 +8,6 @@ import random
 import qrcode
 import time
 from random import randint, randrange
-from main_site import fields
 # Create your models here.
 from rest_framework.authtoken.models import Token
 from django.core.validators import FileExtensionValidator
