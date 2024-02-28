@@ -26,7 +26,7 @@ SITE_ID = 1
 SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = bool(int(os.environ.get("DEBUG", default=False)))
+DEBUG = True#bool(int(os.environ.get("DEBUG", default=False)))
 
 ALLOWED_HOSTS = ['*']
 CORS_ALLOW_ALL_ORIGINS = True

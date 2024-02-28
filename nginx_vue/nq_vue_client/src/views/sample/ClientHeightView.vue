@@ -121,6 +121,8 @@ export default {
             form: {
                 blood_test_uid: '',
                 height: '',
+                moderation_status: '',
+
             },
 
             msg: '',
