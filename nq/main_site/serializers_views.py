@@ -1,4 +1,4 @@
-from actstream import action
+# from actstream import action
 from django.contrib.auth.models import update_last_login
 from django_filters.rest_framework import DjangoFilterBackend
 from moderation.constants import MODERATION_STATUS_PENDING
@@ -88,7 +88,7 @@ class Logout(APIView):
 
         device.confirmed = False
         device.save()
-        action.send(user, verb=_('logged out'))
+        # action.send(user, verb=_('logged out'))
 
         return Response(dict(detail="logged out!"), status=HTTP_200_OK)
 
@@ -151,7 +151,7 @@ class ObtainAuthToken(APIView):
 
         device.confirmed = False
         device.save()
-        action.send(user, verb=_('logged in'))
+        # action.send(user, verb=_('logged in'))
         update_last_login(None, user)
         return Response({'token': token.key, 'user': user.username, 'role': user.role})
 
@@ -159,8 +159,8 @@ class ObtainAuthToken(APIView):
 class CustomSearchFilter(filters.SearchFilter):
     def get_search_fields(self, view, request):
         q = request.query_params.get('search')
-        if q:
-            action.send(request.user, verb=_('searched for %s' % q))
+        # if q:
+        #     # action.send(request.user, verb=_('searched for %s' % q))
 
         return super().get_search_fields(view, request)
 
@@ -171,11 +171,11 @@ class ClientViewSet(ModelViewSet):
     filter_backends = [CustomSearchFilter]
     search_fields = ['name', 'normalized_name', '=passport_no']
 
-    def get_permissions(self):
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsRECEPTIONIST(), app_permissions.IsOtpVerified()]
-        else:
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+    # def get_permissions(self):
+    #     if self.action == 'create' or self.action == 'update':
+    #         return [permissions.IsAuthenticated(), app_permissions.IsRECEPTIONIST(), app_permissions.IsOtpVerified()]
+    #     else:
+    #         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
 
     def perform_create(self, serializer):
@@ -191,13 +191,13 @@ class ClientHeightViewSet(ModelViewSet): #sampleViewSet
     filterset_fields = ['client']
     lookup_field = "blood_test_uid"
 
-    def get_permissions(self):
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsLAB()]
-
-        else:
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+    # def get_permissions(self):
+    #     if self.action == 'create' or self.action == 'update':
+    #         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+    #                 app_permissions.IsLAB()]
+    #
+    #     else:
+    #         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -245,13 +245,13 @@ class ReportViewSet(ModelViewSet):
     search_fields = ['=report_uid', '=height_blood_client__blood_test_uid']
     lookup_field = "report_uid"
 
-    def get_permissions(self):
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsDOCTOR()]
-
-        else:
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+    # def get_permissions(self):
+    #     if self.action == 'create' or self.action == 'update':
+    #         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+    #                 app_permissions.IsDOCTOR()]
+    #
+    #     else:
+    #         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
 
     def perform_create(self, serializer):
@@ -283,12 +283,12 @@ class TestsIssueReportViewSet(ModelViewSet):
                 return Response({"detail": _("تم المصادقة!")})
 
             # user = self.request.user
-            if not request.user.is_anonymous:
-                action.send(self.request.user, verb=_('viewed report'), action_object=issue,
-                            target=issue.report.report_client)
-            else:
-                action.send(issue, verb=_('report was viewed from %s' % self.request.META['REMOTE_ADDR']),
-                            target=issue.report.report_client)
+            # if not request.user.is_anonymous:
+            #     action.send(self.request.user, verb=_('viewed report'), action_object=issue,
+            #                 target=issue.report.report_client)
+            # else:
+            #     action.send(issue, verb=_('report was viewed from %s' % self.request.META['REMOTE_ADDR']),
+            #                 target=issue.report.report_client)
 
         if not issue:
             raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})
@@ -296,42 +296,43 @@ class TestsIssueReportViewSet(ModelViewSet):
         serializer = self.get_serializer(issue)
         return Response(serializer.data)
 
-    def get_permissions(self):
-        if self.action == "retrieve":
-            return [permissions.AllowAny()]
-
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+    # def get_permissions(self):
+    #     if self.action == "retrieve":
+    #         return [permissions.AllowAny()]
+    #
+    #     return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
 
 class ActionViewSet(ModelViewSet):
-    queryset = Action.objects.all()
-    serializer_class = ActionSerializer
-    filter_backends = [filters.SearchFilter]
-
-    search_fields = ['verb']
-
-    def get_queryset(self):
-        queryset = self.queryset
-        actor_id = self.request.GET.get('actor')
-        from_date = self.request.GET.get('fromDate')
-        to_date = self.request.GET.get('toDate')
-
-        if actor_id:
-            ctype = ContentType.objects.get(model="user")
-            queryset = queryset.filter(actor_object_id=actor_id, actor_content_type=ctype)
-        if from_date:
-            queryset = queryset.filter(timestamp__gte=from_date)
-
-        if to_date:
-            queryset = queryset.filter(timestamp__lte=to_date)
-
-        return queryset
-
-    def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+    pass
+    # queryset = Action.objects.all()
+    # serializer_class = ActionSerializer
+    # filter_backends = [filters.SearchFilter]
+    #
+    # search_fields = ['verb']
+    #
+    # def get_queryset(self):
+    #     queryset = self.queryset
+    #     actor_id = self.request.GET.get('actor')
+    #     from_date = self.request.GET.get('fromDate')
+    #     to_date = self.request.GET.get('toDate')
+    #
+    #     if actor_id:
+    #         ctype = ContentType.objects.get(model="user")
+    #         queryset = queryset.filter(actor_object_id=actor_id, actor_content_type=ctype)
+    #     if from_date:
+    #         queryset = queryset.filter(timestamp__gte=from_date)
+    #
+    #     if to_date:
+    #         queryset = queryset.filter(timestamp__lte=to_date)
+    #
+    #     return queryset
+    #
+    # def get_permissions(self):
+    #     return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
 
 
 class UserViewSet(ModelViewSet):
@@ -348,7 +349,7 @@ class UserViewSet(ModelViewSet):
             if device:
                 with transaction.atomic():
                     device.delete()
-                    action.send(request.user, verb=_('reset two steps auth'), target=instance)
+                    # action.send(request.user, verb=_('reset two steps auth'), target=instance)
 
             return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
         else:
@@ -378,7 +379,7 @@ class ModeratedObjectViewSet(ModelViewSet):
         if reject:
             with transaction.atomic():
                 instance.reject(by=self.request.user)
-                action.send(request.user, verb=_('reject %s' % obj_type), target=instance.content_object)
+                # action.send(request.user, verb=_('reject %s' % obj_type), target=instance.content_object)
 
         return Response({"detail": _("تم")})
 

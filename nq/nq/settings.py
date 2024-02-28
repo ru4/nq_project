@@ -49,8 +49,8 @@ INSTALLED_APPS = [
     'django_countries',
     'corsheaders',
     'django_filters',
-    'actstream',
-    'moderation',
+    # 'actstream',
+    # 'moderation',
     'main_site.apps.MainSiteConfig',
 
     'django_otp',
