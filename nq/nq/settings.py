@@ -45,13 +45,13 @@ INSTALLED_APPS = [
     'django.contrib.sites',
     'rest_framework',
     'rest_framework.authtoken',
+    'main_site.apps.MainSiteConfig',
 
     'django_countries',
     'corsheaders',
     'django_filters',
-    # 'actstream',
-    # 'moderation',
-    'main_site.apps.MainSiteConfig',
+    'actstream',
+    'moderation',
 
     'django_otp',
     'django_otp.plugins.otp_totp',
