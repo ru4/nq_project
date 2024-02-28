@@ -395,7 +395,7 @@
 							رئيس قسم المختبر
 						</td>
 						<td style="width: 50%" class="subtitle center-text">
-							{{ issue.doctor.name }}
+							{{ issue.doctor.first_name }} {{ issue.doctor.last_name }}
 							<br />
 							<!-- {{ issue.doctor.title }} -->
 							دكتور
