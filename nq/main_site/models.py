@@ -240,7 +240,7 @@ class Report(models.Model):
     created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
 
-    report_doctor = models.ForeignKey(User,related_name="doctors", on_delete=models.CASCADE, db_index=True)
+    # report_doctor = models.ForeignKey(User,related_name="doctors", on_delete=models.CASCADE, db_index=True)
     report_client = models.ForeignKey(Client, related_name='reports', on_delete=models.CASCADE, db_index=True,
                                       null=True, blank=True)
 
