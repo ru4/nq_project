@@ -12,28 +12,28 @@ admin.site.register(Client)
 admin.site.register(ClientHeight)
 
 
-class UserAdmin(BaseUserAdmin):
-    form = UserChangeForm
-    fieldsets = (
-        (None, {'fields': ('username', 'password',)}),
-        (_('Personal info'), {'fields': ('first_name', 'last_name')}),
-        (_('Permissions'), {'fields': ('role', 'is_active', 'is_staff', 'is_superuser',
-                                       'groups', 'user_permissions')}),
-        (_('Important dates'), {'fields': ('last_login', 'date_joined')}),
-        (_('user_info'), {'fields': ('mobile',)}),
-    )
-    add_fieldsets = (
-        (None, {
-            'classes': ('wide',),
-            'fields': ('username', 'password1', 'password2', 'mobile', 'email'),
-        }),
-    )
-    list_display = ['username', 'first_name', 'last_name', 'is_staff', "mobile"]
-    search_fields = ('username', 'first_name', 'last_name')
-    ordering = ('username',)
-
-
-admin.site.register(User, UserAdmin)
+# class UserAdmin(BaseUserAdmin):
+#     form = UserChangeForm
+#     fieldsets = (
+#         (None, {'fields': ('username', 'password',)}),
+#         (_('Personal info'), {'fields': ('first_name', 'last_name')}),
+#         (_('Permissions'), {'fields': ('role', 'is_active', 'is_staff', 'is_superuser',
+#                                        'groups', 'user_permissions')}),
+#         (_('Important dates'), {'fields': ('last_login', 'date_joined')}),
+#         (_('user_info'), {'fields': ('mobile',)}),
+#     )
+#     add_fieldsets = (
+#         (None, {
+#             'classes': ('wide',),
+#             'fields': ('username', 'password1', 'password2', 'mobile', 'email'),
+#         }),
+#     )
+#     list_display = ['username', 'first_name', 'last_name', 'is_staff', "mobile"]
+#     search_fields = ('username', 'first_name', 'last_name')
+#     ordering = ('username',)
+#
+#
+# admin.site.register(User, UserAdmin)
 
 
 @admin.register(Report)

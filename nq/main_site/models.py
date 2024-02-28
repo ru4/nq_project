@@ -88,7 +88,9 @@ class User(AbstractUser):
     role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=STAFF, blank=True, null=True)
     # You can create Role model separately and add ManyToMany if user has more than one role
 
-    mobile = fields.PhoneNumberField(unique=True, null=False, blank=False)
+    # mobile = fields.PhoneNumberField(null=True, blank=True)
+    mobile = models.CharField(max_length=20, null=True, blank=True)
+
     username = models.CharField(max_length=50, blank=True, null=True, unique=True)
     email = models.EmailField(_('email address'))
     USERNAME_FIELD = 'username'
@@ -127,7 +129,8 @@ class Client(models.Model):
                                               default=0, null=True, blank=True)
     occupation = models.CharField(max_length=100)
 
-    mobile = fields.PhoneNumberField(null=False, blank=False)
+    # mobile = fields.PhoneNumberField(null=True, blank=True)
+    mobile = models.CharField(max_length=20, null=True, blank=True)
 
     photo = models.ImageField(upload_to='clients', null=True, blank=True)
 
@@ -226,8 +229,9 @@ class Report(models.Model):
     marital_status = models.SmallIntegerField(choices=marital_status_CHOICES,
                                               default=0, )
     occupation = models.CharField(max_length=100)
+    mobile = models.CharField(max_length=20, null=True, blank=True)
 
-    mobile = fields.PhoneNumberField()
+    # mobile = fields.PhoneNumberField(null=True, blank=True)
     photo = models.ImageField(upload_to='clients', null=True, blank=True)
 
     ##test details
