@@ -50,8 +50,8 @@ INSTALLED_APPS = [
     'main_site.apps.MainSiteConfig',
     'corsheaders',
     'django_filters',
-    'actstream',
-    'moderation',
+    # 'actstream',
+    # 'moderation',
 
     'django_otp',
     'django_otp.plugins.otp_totp',
