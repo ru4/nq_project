@@ -161,8 +161,7 @@ export default {
             if (this.form.blood_test_uid) {
                 const response = await this.axios.get(`/api/sample/${this.form.blood_test_uid}/`);
                 // set the data returned as tasks
-                if (response) this.form.height = response.data.height;
-            }
+                if (response) this.form = response.data;            }
             if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
 
         },
