@@ -7,7 +7,7 @@ import ClientDetailView from '@/views/client/ClientDetailView.vue';
 import ClientExaminationLabelView from '@/views/client/ClientExaminationLabelView.vue';
 
 
-import ClientHeightView from '@/views/client/ClientHeightView.vue';
+import ClientHeightView from '@/views/sample/ClientHeightView.vue';
 
 
 import DoctorView from '@/views/doctor/DoctorView.vue';
@@ -168,6 +168,15 @@ const routes = [
 
     }
   },
+  {
+    path: '/client/height/:id/:blood_test_uid',
+    name: 'edit_height_client',
+    component: ClientHeightView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | تعديل طول العميل',
+    }
+  },  
 
   {
     path: '/client/detail/:height_blood_sample_uid/examination-label/',
