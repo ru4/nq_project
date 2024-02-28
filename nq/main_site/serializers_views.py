@@ -388,17 +388,6 @@ class ModeratedObjectViewSet(ModelViewSet):
 
 
 
-class ClientTestCodeViewSet(ModelViewSet):
-    queryset = ClientTestCode.objects.all()
-    serializer_class = ClientTestCodeSerializer
-    lookup_field = "client"
-
-    def get_object(self):
-        client = self.kwargs['client']
-        return self.queryset.filter(client=client).first()
-
-    def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
 
 class ChoicesInfo(APIView):

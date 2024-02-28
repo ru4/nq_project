@@ -3,7 +3,6 @@ import HomeView from '@/views/HomeView.vue';
 import ClientView from '@/views/client/ClientView.vue';
 import ClientAddView from '@/views/client/ClientAddView.vue';
 import ClientDetailView from '@/views/client/ClientDetailView.vue';
-import ClientCodeView from '@/views/client/ClientCodeView.vue';
 
 import ClientExaminationLabelView from '@/views/client/ClientExaminationLabelView.vue';
 
@@ -166,16 +165,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       title: 'مستشفى صابر | اضافة طول عميل ',
-
-    }
-  },
-  {
-    path: '/client/detail/:id/code/',
-    name: 'code_client',
-    component: ClientCodeView,
-    meta: {
-      requiresAuth: true,
-      title: 'مستشفى صابر | كود العميل ',
 
     }
   },

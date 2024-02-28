@@ -413,32 +413,6 @@ class TestsIssueReport(models.Model):
         super().save()
 
 
-class ClientTestCode(models.Model):
-    client_uid = models.CharField(max_length=500, blank=True, null=True)
-    client = models.ForeignKey(Client, on_delete=models.CASCADE, db_index=True)
-    report = models.ForeignKey(Report, on_delete=models.CASCADE, db_index=True, blank=True, null=True,) #to delete
-    is_pending = models.BooleanField(default=True, ) #to delete
-    qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
-
-    class Meta:
-        ordering = ['-id']
-
-    def save(self, *args, **kwargs):
-        if not self.client_uid:
-            self.client_uid = "C%s" % randint(100000000, 999999999)
-            # to insure no dublicate report id
-            if ClientTestCode.objects.filter(client_uid=self.client_uid).exists():
-                return self.save()
-
-        if not self.qr_code:
-            data = self.client_uid
-            img = qrcode.make(data)
-            img_name = 'qr' + str(self.client_uid) + '-' + str(time.time()) + '.png'
-            img_relative_path = 'qr_codes/' + img_name
-            img.save(settings.MEDIA_ROOT + img_relative_path)
-            self.qr_code = img_relative_path
-            return self.save()
-        super().save()
 
 ##signals
 @receiver(models.signals.post_save, sender=TestsIssueReport)
@@ -465,10 +439,6 @@ def save_report_blood_test(sender, instance, using, **kwargs):
 
 
 
-@receiver(models.signals.post_save, sender=Client)
-def save_client(sender, instance, using, **kwargs):
-
-    ClientTestCode.objects.create(client=instance)
 
 
 @receiver(models.signals.post_save, sender=settings.AUTH_USER_MODEL)
