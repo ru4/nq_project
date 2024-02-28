@@ -57,6 +57,8 @@
 
                                             <th class="text-center">تاريخ العينة</th>
                                             <th></th>
+                                            <th></th>
+
                                         </tr>
                                     </thead>
                                     <tbody>
