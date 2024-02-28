@@ -262,7 +262,8 @@ class ClientHeightSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         with transaction.atomic():
-            action.send(self.context['request'].user, verb=_('updated height'), target=instance)
+            client = validated_data.get('client')
+            action.send(self.context['request'].user, verb=_('updated height'), target=client)
             return super().update(instance=instance, validated_data=validated_data)
 
 
