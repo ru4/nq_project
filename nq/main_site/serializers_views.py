@@ -228,13 +228,10 @@ class ClientHeightViewSet(ModelViewSet): #sampleViewSet
 
 class DoctorViewSetForFormList(ModelViewSet):
     queryset = User.objects.filter(role=5)
-    serializer_class = DoctorSerializer
+    serializer_class = UserSerializer
     filter_backends = [CustomSearchFilter]
     search_fields = ['name']
     paginator = None  # -- add this
-
-    def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
 
 
 class ReportViewSet(ModelViewSet):

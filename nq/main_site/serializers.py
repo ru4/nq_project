@@ -79,16 +79,21 @@ class UserSerializer(serializers.ModelSerializer):
     password2 = serializers.CharField(write_only=True, required=True)
     two_step_ver = serializers.SerializerMethodField(read_only=True)
     role_display = serializers.SerializerMethodField(read_only=True)
+    name = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = ('id', 'mobile', 'username', 'role', 'role_display', 'is_active', 'password', 'password2',
                   'email', 'first_name', 'last_name',
-                  'two_step_ver', 'last_login', 'date_joined')
+                  'two_step_ver', 'last_login', 'date_joined', 'name')
         extra_kwargs = {
             'first_name': {'required': True},
             'last_name': {'required': True}
         }
+
+    def get_name(self, obj):
+        return f"{obj.first_name} {obj.last_name}"
+
 
     def get_role_display(self, obj):
         return obj.get_role_display()
@@ -280,21 +285,7 @@ class ClientHeightSerializer(serializers.ModelSerializer):
 #             return super().update(instance=instance, validated_data=validated_data)
 
 
-from rest_framework import serializers
-from .models import User
 
-from rest_framework import serializers
-from .models import User
-
-class DoctorSerializer(serializers.ModelSerializer):
-    name = serializers.SerializerMethodField()
-
-    class Meta:
-        model = User
-        fields = ('id', 'first_name', 'last_name', 'role', 'name')
-
-    def get_name(self, obj):
-        return f"{obj.first_name} {obj.last_name}"
 
 
 
