@@ -325,7 +325,7 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
             client_fields['photo'] = photo_url
         return client_fields
     def get_doctor(self, obj):
-        data = djs.serialize('json', [obj.report.report_doctor], ensure_ascii=False)
+        data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
         return json.loads(data)[0]['fields']
 
     def get_created(self, obj):
@@ -367,7 +367,7 @@ class ReportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Report
-        fields = ['id', 'report_uid', 'height_blood_client', 'height_blood_sample_uid', 'report_doctor',
+        fields = ['id', 'report_uid', 'height_blood_client', 'height_blood_sample_uid', 'report_doctor2',
                   'report_client', 'report_date',
                   'history_of_respiratory_diseases',
                   'mental_illnesses',

@@ -19,7 +19,7 @@ class DoctorForm(ModelForm):
 class ReportForm(ModelForm):
     class Meta:
         model = Report
-        fields = ['report_doctor', 'report_date', 'history_of_respiratory_diseases', 'mental_illnesses',
+        fields = ['report_doctor2', 'report_date', 'history_of_respiratory_diseases', 'mental_illnesses',
                   'right_eye', 'left_eye', 'other_eyes_illnesses', 'hearing',
                   'chest_xray', 'ecg', 'clinical_examination_of_lungs', 'abdominal_clinical_examination',
                   'clinical_examination_of_limbs', 'clinical_examination_of_skin', 'height',
