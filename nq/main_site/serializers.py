@@ -228,12 +228,12 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 class ClientHeightSerializer(serializers.ModelSerializer):
     client_name = serializers.SerializerMethodField()
     created = serializers.SerializerMethodField()
-    moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
+    # moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
     class Meta:
         model = ClientHeight
         fields = ['id', 'height', 'client', 'client_name', 'created_by', 'created', 'qr_code', 'blood_test_uid',
-                  'has_report', 'moderation_status']
+                  'has_report',]
 
     def get_client_name(self, obj):
         return obj.client.name  # Assuming 'name' is the field representing the client's name in your Client model
