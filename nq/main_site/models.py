@@ -161,8 +161,7 @@ class ClientHeight(models.Model):
     created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
 
-    client = models.ForeignKey(Client, related_name='heights', on_delete=models.CASCADE, db_index=True,
-                                      null=True, blank=True)
+    client = models.ForeignKey(Client, related_name='heights', on_delete=models.CASCADE, db_index=True,)
 
     height = models.IntegerField(null=True, blank=True)
 
