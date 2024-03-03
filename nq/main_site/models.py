@@ -163,9 +163,9 @@ class ClientHeight(models.Model):
 
     client = models.ForeignKey(Client, related_name='heights', on_delete=models.CASCADE, db_index=True,)
 
-    height = models.IntegerField(null=True, blank=True)
+    height = models.IntegerField()
 
-    blood_test_uid = models.CharField(max_length=500, blank=True, null=True)
+    blood_test_uid = models.CharField(max_length=500,)
 
     qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
 
