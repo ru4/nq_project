@@ -236,8 +236,9 @@ class ClientHeightSerializer(serializers.ModelSerializer):
                   'has_report',]
 
     def get_client_name(self, obj):
-        return obj.client.name  # Assuming 'name' is the field representing the client's name in your Client model
-
+        if obj.client:
+            return obj.client.name  # Assuming 'name' is the field representing the client's name in your Client model
+        return "N.A."
     def get_created(self, obj):
         return obj.created.date()
 
