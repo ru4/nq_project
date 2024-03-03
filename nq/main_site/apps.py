@@ -12,7 +12,7 @@ class MainSiteConfig(AppConfig):
         registry.register(self.get_model('TestsIssueReport'))
         # registry.register(self.get_model('Doctor'))
         registry.register(self.get_model('User'))
-        # registry.register(self.get_model('ClientHeight'))
+        registry.register(self.get_model('ClientHeight'))
         # registry.register(self.get_model('ModeratedObject'))
 
 
@@ -20,4 +20,4 @@ class MainSiteConfig(AppConfig):
         # moderation.register(self.get_model('Doctor'))  # Uses default moderation settings
         moderation.register(self.get_model('Client'))  # Uses default moderation settings
         moderation.register(self.get_model('Report'))  # Uses default moderation settings
-        moderation.register(self.get_model('ClientHeight'))  # Uses default moderation settings
+        # moderation.register(self.get_model('ClientHeight'))  # Uses default moderation settings
