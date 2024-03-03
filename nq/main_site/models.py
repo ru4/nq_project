@@ -165,7 +165,7 @@ class ClientHeight(models.Model):
 
     height = models.IntegerField()
 
-    blood_test_uid = models.CharField(max_length=500,)
+    blood_test_uid = models.CharField(max_length=500, blank=True, null=True)
 
     qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
 
