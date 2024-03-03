@@ -121,7 +121,7 @@ export default {
             form: {
                 blood_test_uid: '',
                 height: '',
-                moderation_status: '',
+                client: '',
 
             },
 
@@ -174,6 +174,7 @@ export default {
     },
     async created() {
         this.form.blood_test_uid = this.$route.params.blood_test_uid;
+        this.form.client = this.$route.params.id;
         this.getData();
 
 
