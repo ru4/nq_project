@@ -193,7 +193,7 @@ class ClientHeight(models.Model):
         super().save()
 
     def __str__(self):
-        return "%s | %s" % (self.blood_test_uid, self.client.name)
+        return "%s | %s" % (self.blood_test_uid
 
 # class Doctor(models.Model):
 #     created = models.DateTimeField(auto_now_add=True, db_index=True)
