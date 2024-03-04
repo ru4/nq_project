@@ -54,6 +54,9 @@ axios.interceptors.response.use(response=>{
             type: 'error',
         
           });
+          axios.defaults.headers.common['Authorization'] = "";
+          store.dispatch('logout');
+          router.push('/login/');
       }
       else 
       {
