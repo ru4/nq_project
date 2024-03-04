@@ -71,7 +71,7 @@ class TOTPVerifyView(APIView):
                 # user.is_two_factor_enabled = True
                 # user.save()
             token, created = Token.objects.get_or_create(user=user)
-            return Response(dict(token=token.key), status=HTTP_200_OK)
+            return Response({'token': token.key, 'user': {'username': user.username, 'role': user.role}})
 
         raise ValidationError({"detail": _("رمز خاطئ")})
 
@@ -153,7 +153,7 @@ class ObtainAuthToken(APIView):
         device.save()
         action.send(user, verb=_('logged in'))
         update_last_login(None, user)
-        return Response({'token': token.key, 'user': user.username, 'role': user.role})
+        return Response({'token': token.key, 'user': {'username': user.username, 'role': user.role}})
 
 
 class CustomSearchFilter(filters.SearchFilter):

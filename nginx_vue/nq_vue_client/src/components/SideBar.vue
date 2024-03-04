@@ -238,10 +238,10 @@ import AuthService from '@/services/AuthService.js';
 export default {
     computed: {
         username() {
-        return this.$store.getters.getUser; // Accessing isLoading state from Vuex store
+        return this.$store.getters.getUser.username; // Accessing isLoading state from Vuex store
       },
       role(){
-        return this.$store.getters.getRole; // Accessing isLoading state from Vuex store
+        return this.$store.getters.getUser.role; // Accessing isLoading state from Vuex store
 
       },
       isLoggedIn(){
