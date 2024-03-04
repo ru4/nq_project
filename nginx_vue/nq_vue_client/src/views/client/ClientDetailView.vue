@@ -443,6 +443,11 @@ export default {
         SideBar,
         DropDown
     },
+    computed: {
+        role() {
+            return this.$store.getters.getUser.role;
+             }
+        },
     data() {
         return {
             client: {},
@@ -452,7 +457,6 @@ export default {
             marital_status_choices: [],
             place_of_issue_choices: [],
 
-            role:0,
         }
     },
     methods:
@@ -519,8 +523,6 @@ export default {
     async created() {
         this.client.id = this.$route.params.id;
         this.getData();
-        this.role = this.$store.getters.getRole;
-
 
     },
 };

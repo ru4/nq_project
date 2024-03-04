@@ -305,6 +305,17 @@ const router = createRouter({
 
 // This callback runs before every route change, including on page load.
 router.beforeEach((to, from, next) => {
+    // check if token exists
+    if (!store.state.token) {
+      next('/login')
+    }
+  
+    // check if user role exists
+    if (!store.state.user.role) {
+      next('/login') 
+    }
+  
+   
   if (to.matched.some((record) => record.meta.requiresAuth) && !store.getters.isLoggedIn) next({ name: 'login' })
   // This goes through the matched routes from last to first, finding the closest route with a title.
   // e.g., if we have `/some/deep/nested/route` and `/some`, `/deep`, and `/nested` have titles,

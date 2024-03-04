@@ -212,7 +212,7 @@ export default {
   },
   computed: {
       role(){
-        return this.$store.getters.getRole; // Accessing isLoading state from Vuex store
+        return this.$store.getters.getUser.role; // Accessing isLoading state from Vuex store
 
       },
     },

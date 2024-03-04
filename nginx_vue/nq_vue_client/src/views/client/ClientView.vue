@@ -151,7 +151,7 @@ export default {
     },
     computed: {
         role() {
-            return this.$store.getters.getRole; 
+            return this.$store.getters.getUser.role;
              }
         },
     data() {

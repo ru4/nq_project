@@ -142,6 +142,11 @@ export default {
         FooterBar,
         SideBar,
     },
+    computed: {
+        role() {
+            return this.$store.getters.getUser.role;
+             }
+        },
     data() {
         return {
             // tasks
@@ -150,7 +155,6 @@ export default {
             dataUrl: '/api/sample/',
             pagination_data: '',
             urlArgs: '',
-            role:0,
 
         }
     },
@@ -183,7 +187,6 @@ export default {
     async created() {
         this.urlArgs = window.location.search;
         this.getData(this.dataUrl + this.urlArgs);
-        this.role = this.$store.getters.getRole;
 
     },
 
