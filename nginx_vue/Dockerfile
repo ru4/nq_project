@@ -16,6 +16,8 @@ FROM nginx as production-build
 
 #FROM ranadeeppolavarapu/nginx-http3 as production-build
 
+RUN rm /etc/nginx/conf.d/default.conf
+
 #COPY nginx.conf /etc/nginx/
 COPY proxy.conf /etc/nginx/
 
