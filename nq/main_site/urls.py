@@ -14,15 +14,14 @@ router.register(r'user', UserViewSet, basename='user')
 router.register(r'activity', ActionViewSet, basename='activity')
 router.register(r'moderation', ModeratedObjectViewSet, basename='moderation')
 
-
 urlpatterns = [
 
     path('count-per-day/', ClientReportCountPerDay.as_view(), name='count-per-day'),
 
-
     path('choices/', ChoicesInfo.as_view(), name='choices'),
 
     re_path(r'^totp/create/$', TOTPCreateView.as_view(), name='totp-create'),
+    # this is not token but otp
     re_path(r'^totp/login/(?P<token>[0-9]{6})/$', TOTPVerifyView.as_view(), name='totp-login'),
 ]
 

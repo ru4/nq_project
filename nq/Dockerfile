@@ -54,28 +54,29 @@ RUN addgroup -S nq && adduser -S nq -G nq
 
 # create the appropriate directories
 ENV HOME=/home/nq
-ENV APP_HOME=/home/nq/web
+#ENV APP_HOME=/home/nq/web
 
 RUN mkdir -p $HOME/backup/nq
 RUN mkdir -p $HOME/backup/db
 RUN mkdir $HOME/log
 
-RUN mkdir $APP_HOME
-RUN mkdir $APP_HOME/media
-RUN mkdir $APP_HOME/media/reports_qr
-RUN mkdir $APP_HOME/media/qr_codes
+#RUN #mkdir $APP_HOME
+RUN mkdir $HOME/media
+RUN mkdir $HOME/media/reports_qr
+RUN mkdir $HOME/media/qr_codes
 
-RUN mkdir $APP_HOME/static
-RUN mkdir $APP_HOME/db
-WORKDIR $APP_HOME
+RUN mkdir $HOME/static
+RUN mkdir $HOME/db
+
+WORKDIR $HOME
 
 
 # copy entrypoint-prod.sh
-COPY ./entrypoint.sh $APP_HOME
+COPY ./entrypoint.sh $HOME
 
 RUN chmod +x *.sh
 # copy project
-COPY . $APP_HOME
+COPY . $HOME
 
 # chown all the files to the app user
 RUN chown -R nq:nq $HOME
@@ -85,4 +86,4 @@ USER nq
 
 # run entrypoint.prod.sh
 
-ENTRYPOINT ["sh", "/home/nq/web/entrypoint.sh"]
+ENTRYPOINT ["sh", "/home/nq/entrypoint.sh"]
