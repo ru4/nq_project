@@ -19,4 +19,4 @@ jobs:
 
       - name: Test with pytest
         run: |
-          docker exec -it nq_web python manage.py test
+          docker exec nq_web python manage.py test
