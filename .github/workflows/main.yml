@@ -16,3 +16,7 @@ jobs:
       - name: Build and run Docker Compose
         run: |
           docker compose up -d
+
+      - name: Test with pytest
+        run: |
+          docker exec -it nq_web python manage.py test
