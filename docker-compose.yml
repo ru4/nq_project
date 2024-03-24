@@ -29,7 +29,7 @@ services:
     volumes:
       - static_volume:/home/nq/web/static
       - media_volume:/home/nq/web/media
-      - ./update:/usr/share/nginx/html/update
+    #      - ./update:/usr/share/nginx/html/update
     ports:
       - 80:80
       - 8080:8080
