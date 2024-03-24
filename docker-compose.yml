@@ -29,6 +29,7 @@ services:
     volumes:
       - static_volume:/home/nq/web/static
       - media_volume:/home/nq/web/media
+      - ./update:/usr/share/nginx/html/update
     ports:
       - 80:80
       - 8080:8080
@@ -47,7 +48,7 @@ services:
       dockerfile: Dockerfile
     container_name: nq_db
     restart: always
-#    command: --default-authentication-plugin=mysql_native_password
+    #    command: --default-authentication-plugin=mysql_native_password
     expose:
       - 3306
     volumes:
