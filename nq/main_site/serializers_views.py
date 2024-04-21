@@ -241,7 +241,7 @@ class ReportViewSet(ModelViewSet):
         # Check if the associated client has all required fields non-empty
         client = serializer.validated_data.get('report_client')
         if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
-            raise ValidationError({"detail": "Client's required fields are empty"})
+            raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
 
         serializer.save(created_by=self.request.user)
 
