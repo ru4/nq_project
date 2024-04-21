@@ -27,8 +27,8 @@ services:
     image: nq_nginx
     container_name: nq_nginx
     volumes:
-      - static_volume:/home/nq/web/static
-      - media_volume:/home/nq/web/media
+      - static_volume:/home/nq/web/static:ro
+      - media_volume:/home/nq/web/media:ro
     #      - ./update:/usr/share/nginx/html/update
     ports:
       - 80:80
