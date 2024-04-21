@@ -610,9 +610,9 @@ export default {
         get_marital_status(key) {
             return this.marital_status_choices.find(o => o.value === key)?.display_name;
         },
-        get_place_of_issue(key) {
-            return this.place_of_issue_choices.find(o => o.value === key)?.display_name;
-        }
+        // get_place_of_issue(key) {
+        //     return this.place_of_issue_choices.find(o => o.value === key)?.display_name;
+        // }
 
     },
     async created() {

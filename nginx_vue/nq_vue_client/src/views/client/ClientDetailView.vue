@@ -101,7 +101,7 @@
                                                 <div class="col-4">
                                                     <label class="form-label">مكان الإصدار</label>
                                                     <div class="form-control-plaintext">{{
-                                                    get_place_of_issue(client.place_of_issue)
+                                                    client.place_of_issue
                                                     }}
                                                     </div>
                                                 </div>
@@ -467,7 +467,7 @@ export default {
             height_blood_samples:[],
             nationality_choices: [],
             marital_status_choices: [],
-            place_of_issue_choices: [],
+            // place_of_issue_choices: [],
 
         }
     },
@@ -491,7 +491,7 @@ export default {
             if (options_response) {
                 this.nationality_choices = options_response.data.actions.POST.nationality.choices;
                 this.marital_status_choices = options_response.data.actions.POST.marital_status.choices;
-                this.place_of_issue_choices = options_response.data.actions.POST.place_of_issue.choices;
+                // this.place_of_issue_choices = options_response.data.actions.POST.place_of_issue.choices;
             }
 
             if (response) this.client = response.data;
@@ -527,9 +527,9 @@ export default {
         get_marital_status(key) {
             return this.marital_status_choices.find(o => o.value === key)?.display_name;
         },
-        get_place_of_issue(key) {
-            return this.place_of_issue_choices.find(o => o.value === key)?.display_name;
-        }
+        // get_place_of_issue(key) {
+        //     return this.place_of_issue_choices.find(o => o.value === key)?.display_name;
+        // }
 
     },
     async created() {

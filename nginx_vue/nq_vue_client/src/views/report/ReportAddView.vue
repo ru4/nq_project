@@ -643,7 +643,7 @@ export default {
             nationality_choices: [],
             marital_status_choices: [],
             report_doctor_choices: [],
-            place_of_issue_choices: [],
+            // place_of_issue_choices: [],
 
             report_client_name: '',
             report_client_height:'',
@@ -715,7 +715,7 @@ export default {
                 if (response) {
                     this.report_client_name = response.data.client_name;
                     this.report_client_height = response.data.height;
-
+                    this.form.report_client  = response.data.client
                     this.form.dob = response.data.dob;
                     this.form.mobile = response.data.mobile;
                     this.form.name = response.data.name;

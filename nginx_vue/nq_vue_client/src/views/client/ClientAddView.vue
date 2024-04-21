@@ -191,7 +191,7 @@
                                                             </option>
                                                             <option value="other">أضف مكان اخر</option>
                                                             </select>
-                                                            <input v-if="form.place_of_issue === 'other'"
+                                                            <input v-if="form.place_of_issue === 'other' || form.place_of_issue === customPlace"
                                                                 class="form-control"
                                                                 v-model="customPlace"
                                                                 placeholder="Enter your own place of issue">
@@ -255,27 +255,27 @@ export default {
             customPlace:'',
 
             placeOfIssueOptions: [
-                { value: 'aden', label: 'عدن' },
-                { value: 'lahj', label: 'لحج' },
-                { value: 'shabowa', label: 'شبوة' },
-                { value: 'taiz', label: 'تعز' },
-                { value: 'suqatra', label: 'سقطري' },
-                { value: 'hadramout', label: 'حضرموت' },
-                { value: 'hodaida', label: 'الحديدة' },
-                { value: 'sanna', label: 'صنعاء' },
-                { value: 'ib', label: 'إب' },
-                { value: 'abyn', label: 'أبين' },
-                { value: 'albaidha', label: 'البيضاء' },
-                { value: 'marib', label: 'مأرب' },
-                { value: 'hoef', label: 'الجوف' },
-                { value: 'almahra', label: 'المهرة' },
-                { value: 'almahweet', label: 'المحويت' },
-                { value: 'sadah', label: 'صعدة' },
-                { value: 'hajah', label: 'حجة' },
-                { value: 'dhalee', label: 'الضالع' },
-                { value: 'amran', label: 'عمران' },
-                { value: 'dhamar', label: 'ذمار' },
-                { value: 'raimah', label: 'ريمة' }
+                { value: 'عدن', label: 'عدن' },
+                { value: 'لحج', label: 'لحج' },
+                { value: 'شبوة', label: 'شبوة' },
+                { value: 'تعز', label: 'تعز' },
+                { value: 'سقطري', label: 'سقطري' },
+                { value: 'حضرموت', label: 'حضرموت' },
+                { value: 'الحديدة', label: 'الحديدة' },
+                { value: 'صنعاء', label: 'صنعاء' },
+                { value: 'إب', label: 'إب' },
+                { value: 'أبين', label: 'أبين' },
+                { value: 'البيضاء', label: 'البيضاء' },
+                { value: 'مأرب', label: 'مأرب' },
+                { value: 'الجوف', label: 'الجوف' },
+                { value: 'المهرة', label: 'المهرة' },
+                { value: 'المحويت', label: 'المحويت' },
+                { value: 'صعدة', label: 'صعدة' },
+                { value: 'حجة', label: 'حجة' },
+                { value: 'الضالع', label: 'الضالع' },
+                { value: 'عمران', label: 'عمران' },
+                { value: 'ذمار', label: 'ذمار' },
+                { value: 'ريمة', label: 'ريمة' }
                 ],
             form: {
                 id: '',
@@ -283,7 +283,7 @@ export default {
                 dob: '',
                 passport_no: '',
                 date_of_issue: null,
-                place_of_issue: '',
+                place_of_issue: 'aden',
                 nationality: 'YE',
                 marital_status: 0,
                 occupation: '',
