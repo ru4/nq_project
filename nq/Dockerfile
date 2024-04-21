@@ -64,6 +64,7 @@ RUN mkdir $HOME/log
 RUN mkdir $HOME/media
 RUN mkdir $HOME/media/reports_qr
 RUN mkdir $HOME/media/qr_codes
+RUN mkdir $HOME/media/clients
 
 RUN mkdir $HOME/static
 RUN mkdir $HOME/db
