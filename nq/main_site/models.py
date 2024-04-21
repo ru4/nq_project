@@ -1,18 +1,17 @@
-from django.contrib.auth.models import AbstractUser, UserManager
-from django.db import models
-from django_countries.fields import CountryField
-from django.utils.translation import gettext_lazy as _
-from django.conf import settings
-from django.dispatch import receiver
-import random
-import qrcode
 import time
-from random import randint, randrange
+from random import randint
+
+import qrcode
+from django.conf import settings
+from django.contrib.auth.models import AbstractUser
+from django.core.validators import FileExtensionValidator
+from django.db import models
+from django.dispatch import receiver
+from django.utils.translation import gettext_lazy as _
+from django_countries.fields import CountryField
+from main_site import utilis
 # Create your models here.
 from rest_framework.authtoken.models import Token
-from django.core.validators import FileExtensionValidator
-
-from main_site import utilis
 
 marital_status_CHOICES = (
     (0, _('single')),
@@ -100,12 +99,10 @@ class User(AbstractUser):
 
 
 class Client(models.Model):
-
     application_no = models.CharField(max_length=100, blank=True, null=True)
     letter_no = models.CharField(max_length=100, blank=True, null=True)
     letter_date = models.DateField(blank=True, null=True)
     office_name = models.CharField(max_length=200, blank=True, null=True)
-
 
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     modified = models.DateTimeField(auto_now=True)
@@ -119,10 +116,9 @@ class Client(models.Model):
     age = models.SmallIntegerField(null=True, blank=True)
     dob = models.DateField(null=True, blank=True)
 
-
     passport_no = models.CharField(max_length=20, unique=True, db_index=True)
     date_of_issue = models.DateField()
-    place_of_issue = models.CharField(max_length=100, choices=place_of_issue_CHOICES, )
+    place_of_issue = models.CharField(max_length=100)
     nationality = CountryField(blank_label=_('select a country..'))
     marital_status = models.SmallIntegerField(choices=marital_status_CHOICES,
                                               default=0, null=True, blank=True)
@@ -145,15 +141,13 @@ class Client(models.Model):
         self.name = utilis.de_noise(self.name)
         self.normalized_name = utilis.normalize_arabic(self.name)
 
-
-
         super().save()
-
 
     def __str__(self):
         return "%s" % self.name
 
-#height and blood taking
+
+# height and blood taking
 class ClientHeight(models.Model):
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     modified = models.DateTimeField(auto_now=True)
@@ -161,7 +155,7 @@ class ClientHeight(models.Model):
     created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
 
-    client = models.ForeignKey(Client, related_name='heights', on_delete=models.CASCADE, db_index=True,)
+    client = models.ForeignKey(Client, related_name='heights', on_delete=models.CASCADE, db_index=True, )
 
     height = models.IntegerField()
 
@@ -194,6 +188,7 @@ class ClientHeight(models.Model):
     def __str__(self):
         return "%s" % (self.blood_test_uid)
 
+
 # class Doctor(models.Model):
 #     created = models.DateTimeField(auto_now_add=True, db_index=True)
 #     modified = models.DateTimeField(auto_now=True)
@@ -222,7 +217,7 @@ class Report(models.Model):
     dob = models.DateField(null=True, blank=True)
     passport_no = models.CharField(max_length=20, db_index=True)
     date_of_issue = models.DateField()
-    place_of_issue = models.CharField(max_length=100, choices=place_of_issue_CHOICES, )
+    place_of_issue = models.CharField(max_length=100)
     nationality = CountryField(blank_label=_('select a country..'))
     marital_status = models.SmallIntegerField(choices=marital_status_CHOICES,
                                               default=0, )
@@ -248,7 +243,6 @@ class Report(models.Model):
 
     height_blood_client = models.ForeignKey(ClientHeight, related_name='heights', on_delete=models.CASCADE,
                                             db_index=True, null=True, blank=True)
-
 
     report_date = models.DateField()
 
@@ -359,6 +353,7 @@ class Report(models.Model):
             FileExtensionValidator(['pdf', 'doc', 'docx', 'jpeg', 'jpg', 'png'])
         ]
     )
+
     class Meta:
         ordering = ['-id']
 
@@ -404,7 +399,7 @@ class TestsIssueReport(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.issue_uid:
-            self.issue_uid =randint(100000000, 999999999)
+            self.issue_uid = randint(100000000, 999999999)
             # to insure no dublicate report id
             if TestsIssueReport.objects.filter(issue_uid=self.issue_uid).exists():
                 return self.save()
@@ -413,7 +408,6 @@ class TestsIssueReport(models.Model):
 
         TestsIssueReport.objects.filter(report=self.report).update(status=0)
         super().save()
-
 
 
 ##signals
@@ -430,17 +424,10 @@ def save_report(sender, instance, using, **kwargs):
     pass
 
 
-
 @receiver(models.signals.post_save, sender=Report)
 def save_report_blood_test(sender, instance, using, **kwargs):
     instance.height_blood_client.has_report = True
     instance.height_blood_client.save()
-
-
-
-
-
-
 
 
 @receiver(models.signals.post_save, sender=settings.AUTH_USER_MODEL)
