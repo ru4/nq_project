@@ -1,41 +1,32 @@
-from actstream import action
 from django.contrib.auth.models import update_last_login
+from datetime import datetime, timedelta
+
+from django.contrib.auth.models import update_last_login
+from django.db.models import Count
+from django.db.models.functions import TruncDate
+from django.utils.translation import gettext_lazy as _
+from django_countries import countries
 from django_filters.rest_framework import DjangoFilterBackend
 from moderation.constants import MODERATION_STATUS_PENDING
-from rest_framework.exceptions import ValidationError, PermissionDenied
-from rest_framework.generics import UpdateAPIView
-from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_200_OK
-from rest_framework.viewsets import ModelViewSet
-from . import permissions as app_permissions
-from .models import Client, Report, User, TestsIssueReport, place_of_issue_CHOICES, marital_status_CHOICES, \
-    fittness_CHOICES, positivity_CHOICES, normality_CHOICES, status_CHOICES
-from .serializers import *
-
+from rest_framework import filters
 from rest_framework import parsers, renderers
+from rest_framework import status
+from rest_framework import views, permissions
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.serializers import AuthTokenSerializer
 from rest_framework.compat import coreapi, coreschema
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 from rest_framework.schemas import ManualSchema
 from rest_framework.schemas import coreapi as coreapi_schema
+from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
-from django.utils.translation import gettext_lazy as _
-from django_countries import countries
+from rest_framework.viewsets import ModelViewSet
 
-from rest_framework import filters
-
-from rest_framework import views, permissions
-from rest_framework.response import Response
-from rest_framework import status
-from django_otp import devices_for_user
-from django_otp.plugins.otp_totp.models import TOTPDevice
-
-from datetime import datetime, timedelta
-
-
+from . import permissions as app_permissions
+from .serializers import *
 from .utilis import get_user_totp_device
 
-from django.db.models import Count
-from django.db.models.functions import TruncDate
 
 class TOTPCreateView(views.APIView):
     """
@@ -177,12 +168,11 @@ class ClientViewSet(ModelViewSet):
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
-
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
 
-class ClientHeightViewSet(ModelViewSet): #sampleViewSet
+class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
     queryset = ClientHeight.objects.all()
     serializer_class = ClientHeightSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
@@ -201,7 +191,6 @@ class ClientHeightViewSet(ModelViewSet): #sampleViewSet
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
-
 
 
 # class DoctorViewSet(ModelViewSet):
@@ -250,8 +239,12 @@ class ReportViewSet(ModelViewSet):
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
-
     def perform_create(self, serializer):
+        # Check if the associated client has all required fields non-empty
+        client = serializer.validated_data.get('report_client')
+        if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
+            return Response({"error": "Client's required fields are empty"}, status=status.HTTP_400_BAD_REQUEST)
+
         serializer.save(created_by=self.request.user)
 
 
@@ -384,9 +377,6 @@ class ModeratedObjectViewSet(ModelViewSet):
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
 
 
-
-
-
 class ChoicesInfo(APIView):
     """
     View to list all users in the system.
@@ -419,7 +409,6 @@ class ChoicesInfo(APIView):
         }
 
         return Response(data)
-
 
 
 ##for dashboard analytics
