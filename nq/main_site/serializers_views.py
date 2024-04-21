@@ -1,4 +1,3 @@
-from django.contrib.auth.models import update_last_login
 from datetime import datetime, timedelta
 
 from django.contrib.auth.models import update_last_login
@@ -12,7 +11,6 @@ from rest_framework import filters
 from rest_framework import parsers, renderers
 from rest_framework import status
 from rest_framework import views, permissions
-from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.serializers import AuthTokenSerializer
 from rest_framework.compat import coreapi, coreschema
 from rest_framework.exceptions import ValidationError
@@ -243,7 +241,7 @@ class ReportViewSet(ModelViewSet):
         # Check if the associated client has all required fields non-empty
         client = serializer.validated_data.get('report_client')
         if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
-            return Response({"error": "Client's required fields are empty"}, status=status.HTTP_400_BAD_REQUEST)
+            raise ValidationError({"detail": "Client's required fields are empty"})
 
         serializer.save(created_by=self.request.user)
 
