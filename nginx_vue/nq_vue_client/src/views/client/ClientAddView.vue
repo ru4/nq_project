@@ -183,13 +183,18 @@
                                                     <div class="col-12 col-lg-6 mb-3">
                                                         <label class="form-label">مكان الإصدار</label>
                                                         <select class="form-control"
-                                                            :class="form_errors.place_of_issue ? 'is-invalid' : ''"
-                                                            v-model="form.place_of_issue">
+                                                                    :class="form_errors.place_of_issue ? 'is-invalid' : ''"
+                                                                    v-model="form.place_of_issue">
                                                             <option value="" disabled hidden>مكان الإصدار ..</option>
-                                                            <option v-for="choice in place_of_issue_choices"
-                                                                :value="choice.value" :key="choice.value">{{
-                                                                choice.display_name }}</option>
-                                                        </select>
+                                                            <option v-for="(option, index) in placeOfIssueOptions" :key="index" :value="option.value">
+                                                                {{ option.label }}
+                                                            </option>
+                                                            <option value="other">أضف مكان اخر</option>
+                                                            </select>
+                                                            <input v-if="form.place_of_issue === 'other'"
+                                                                class="form-control"
+                                                                v-model="customPlace"
+                                                                placeholder="Enter your own place of issue">
                                                         <div class="invalid-feedback">{{ form_errors.place_of_issue?.[0]
                                                         }}</div>
                                                     </div>
@@ -247,7 +252,31 @@ export default {
     },
     data() {
         return {
+            customPlace:'',
 
+            placeOfIssueOptions: [
+                { value: 'aden', label: 'عدن' },
+                { value: 'lahj', label: 'لحج' },
+                { value: 'shabowa', label: 'شبوة' },
+                { value: 'taiz', label: 'تعز' },
+                { value: 'suqatra', label: 'سقطري' },
+                { value: 'hadramout', label: 'حضرموت' },
+                { value: 'hodaida', label: 'الحديدة' },
+                { value: 'sanna', label: 'صنعاء' },
+                { value: 'ib', label: 'إب' },
+                { value: 'abyn', label: 'أبين' },
+                { value: 'albaidha', label: 'البيضاء' },
+                { value: 'marib', label: 'مأرب' },
+                { value: 'hoef', label: 'الجوف' },
+                { value: 'almahra', label: 'المهرة' },
+                { value: 'almahweet', label: 'المحويت' },
+                { value: 'sadah', label: 'صعدة' },
+                { value: 'hajah', label: 'حجة' },
+                { value: 'dhalee', label: 'الضالع' },
+                { value: 'amran', label: 'عمران' },
+                { value: 'dhamar', label: 'ذمار' },
+                { value: 'raimah', label: 'ريمة' }
+                ],
             form: {
                 id: '',
                 name: '',
@@ -269,7 +298,7 @@ export default {
             },
             nationality_choices: [],
             marital_status_choices: [],
-            place_of_issue_choices: [],
+            // place_of_issue_choices: [],
 
             msg: '',
             form_errors: []
@@ -288,6 +317,17 @@ export default {
             this.form.dob = utilis.removeTime(this.form.dob);
             this.form.letter_date = utilis.removeTime(this.form.letter_date);
 
+            
+            if (this.form.place_of_issue === 'other') {
+                // Handle custom place submission
+                if (!this.customPlace.trim()) {
+                    this.form_errors.place_of_issue =   ['يرجى إدخال المكان'];
+                    return;
+                }
+                // Set the value of place_of_issue to customPlace
+                this.form.place_of_issue = this.customPlace;
+            }
+      
             let post_method = this.axios.post;
             let url = `/api/client/`
             if (this.form.id) {
@@ -317,7 +357,7 @@ export default {
             if (response) {
                 this.nationality_choices = response.data.actions.POST.nationality.choices;
                 this.marital_status_choices = response.data.actions.POST.marital_status.choices;
-                this.place_of_issue_choices = response.data.actions.POST.place_of_issue.choices;
+                // this.place_of_issue_choices = response.data.actions.POST.place_of_issue.choices;
             }
             // set the data returned as tasks
             if (this.form.id) {
