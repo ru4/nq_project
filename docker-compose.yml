@@ -11,8 +11,8 @@ services:
     # tty: true
     # restart: always
     volumes:
-      - static_volume:/home/nq/web/static
-      - media_volume:/home/nq/web/media
+      - static_volume:/home/nq/static
+      - media_volume:/home/nq/media
     ports:
       - 8000:8000
     env_file:
