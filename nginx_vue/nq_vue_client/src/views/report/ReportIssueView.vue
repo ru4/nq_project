@@ -54,7 +54,7 @@
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">الحالة الاجتماعية: {{ choices.marital_status[issue.client.marital_status] }}</td>
-						<td class="text-bold font-14 nowrap">مكان إصدار الجواز: {{ choices.place_of_issue[issue.client.place_of_issue] }}</td>
+						<td class="text-bold font-14 nowrap">مكان إصدار الجواز: {{ issue.client.place_of_issue }}</td>
 						<td></td>
 					</tr>
 					<tr>
@@ -559,7 +559,7 @@ export default {
 			},
             choices: {
 				nationality:'',
-				place_of_issue:'',
+				// place_of_issue:'',
 				marital_status:'',
 				fittness:'',
 				positivity:'',
