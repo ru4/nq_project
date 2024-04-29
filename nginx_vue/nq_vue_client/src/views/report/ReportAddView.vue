@@ -83,13 +83,13 @@
 
 
                                         <div class="col-6">
-                                                <fieldset class=" col-12 mb-4">
+                                                <!-- <fieldset class=" col-12 mb-4">
                                                     <div class="row divide-y">
                                                         <div class="col-12 mb-3">
                                                             <label class="form-label">  الدكتور  </label>
 
                                                             <div class="input-group mb-2">
-                                                            <select class="form-control"
+                                                            <select disabled class="form-control"
                                                                 :class="form_errors.report_doctor2 ? 'is-invalid' : ''"
                                                                 v-model="form.report_doctor2" placeholder="الدكتور ..">
                                                                 <option value="" disabled hidden>الدكتور ..</option>
@@ -104,7 +104,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </fieldset>
+                                                </fieldset> -->
 
                                         </div>
 

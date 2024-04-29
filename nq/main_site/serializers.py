@@ -1,25 +1,20 @@
 import json
-from abc import ABC
 
 from actstream import action
 from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.contenttypes.models import ContentType
+from django.core import serializers as djs
 from django.core.exceptions import ObjectDoesNotExist, MultipleObjectsReturned
 from django.db import transaction
+from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 from django_countries.serializers import CountryFieldMixin
 from moderation import moderation
 from moderation.models import ModeratedObject
 from rest_framework import serializers
-from django.utils.translation import gettext_lazy as _
 
-from . import utilis
 from .models import *
-from django.db.models import Q
-
-from django.core import serializers as djs
-from moderation.helpers import automoderate
-
 from .utilis import get_user_totp_device, get_changes_between_models
 
 
@@ -94,7 +89,6 @@ class UserSerializer(serializers.ModelSerializer):
     def get_name(self, obj):
         return f"{obj.first_name} {obj.last_name}"
 
-
     def get_role_display(self, obj):
         return obj.get_role_display()
 
@@ -160,7 +154,8 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Client
-        fields = ['id', 'name', 'last_height', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue', 'place_of_issue',
+        fields = ['id', 'name', 'last_height', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue',
+                  'place_of_issue',
                   'nationality', 'marital_status', 'occupation', 'reports', 'heights', 'created_by', 'status',
                   'reports_count', 'reports_issues_count', 'last_report_date', 'photo', 'moderation_status',
                   'application_no', 'letter_no', 'letter_date', 'office_name']
@@ -228,17 +223,19 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 class ClientHeightSerializer(serializers.ModelSerializer):
     client_name = serializers.SerializerMethodField()
     created = serializers.SerializerMethodField()
+
     # moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
     class Meta:
         model = ClientHeight
         fields = ['id', 'height', 'client', 'client_name', 'created_by', 'created', 'qr_code', 'blood_test_uid',
-                  'has_report',]
+                  'has_report', ]
 
     def get_client_name(self, obj):
         if obj.client:
             return obj.client.name  # Assuming 'name' is the field representing the client's name in your Client model
         return "N.A."
+
     def get_created(self, obj):
         return obj.created.date()
 
@@ -287,10 +284,6 @@ class ClientHeightSerializer(serializers.ModelSerializer):
 #             return super().update(instance=instance, validated_data=validated_data)
 
 
-
-
-
-
 class TestsIssueReportSerializer(serializers.ModelSerializer):
     issue_uid = serializers.IntegerField(required=False, read_only=True)
     random_pin = serializers.IntegerField(required=False, read_only=True)
@@ -317,6 +310,7 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
             photo_url = settings.MEDIA_URL + photo_name
             client_fields['photo'] = photo_url
         return client_fields
+
     def get_doctor(self, obj):
         data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
         return json.loads(data)[0]['fields']
@@ -360,7 +354,7 @@ class ReportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Report
-        fields = ['id', 'report_uid', 'height_blood_client', 'height_blood_sample_uid', 'report_doctor2',
+        fields = ['id', 'report_uid', 'height_blood_client', 'height_blood_sample_uid',
                   'report_client', 'report_date',
                   'history_of_respiratory_diseases',
                   'mental_illnesses',
@@ -388,7 +382,6 @@ class ReportSerializer(serializers.ModelSerializer):
         # client_uid = client_uid.replace("-","")
         height_blood_sample_uid = self.initial_data.get('height_blood_sample_uid')
         report_client_dict = {}
-
 
         report_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid).client
         height_blood_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid)
@@ -422,6 +415,3 @@ class ReportSerializer(serializers.ModelSerializer):
             action.send(self.context['request'].user, verb=_('updated test'), action_object=instance,
                         target=instance.report_client)
             return super().update(instance=instance, validated_data=validated_data)
-
-
-

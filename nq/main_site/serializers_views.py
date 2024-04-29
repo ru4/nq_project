@@ -249,6 +249,10 @@ class ReportViewSet(ModelViewSet):
         if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
             raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
 
+        user = self.request.user
+        # if user.groups.filter(name='doctor').exists():
+        serializer.validated_data['report_doctor2'] = user
+
         serializer.save(created_by=self.request.user)
 
 
