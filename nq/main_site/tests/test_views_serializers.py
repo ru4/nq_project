@@ -95,7 +95,7 @@ class TestReportViewSet(TestCase):
             'height_blood_sample_uid': self.client_height.blood_test_uid,
             'report_date': '2023-05-01',
             'result': 0,
-            'report_doctor2': self.user.id,
+            
         }
         url = reverse('report-list')
         response = self.api_client.post(url, data=data)  # Use the API client for making requests
