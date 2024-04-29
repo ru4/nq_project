@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from django.contrib.auth.models import update_last_login
 from django.db.models import Count
 from django.db.models.functions import TruncDate
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_countries import countries
 from django_filters.rest_framework import DjangoFilterBackend
@@ -188,6 +189,11 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
+        client = serializer.validated_data['client']
+        today = timezone.now().date()
+        if ClientHeight.objects.filter(client=client, created__date=today).exists():
+            raise ValidationError({"detail": "تم اخذ عينة للعميل بالفعل!"})
+
         serializer.save(created_by=self.request.user)
 
 
