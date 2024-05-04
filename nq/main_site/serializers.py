@@ -158,7 +158,7 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
                   'place_of_issue',
                   'nationality', 'marital_status', 'occupation', 'reports', 'heights', 'created_by', 'status',
                   'reports_count', 'reports_issues_count', 'last_report_date', 'photo', 'moderation_status',
-                  'application_no', 'letter_no', 'letter_date', 'office_name']
+                  'application_no', 'letter_no', 'letter_date', 'office_name', 'created']
         extra_kwargs = {
             'passport_no': {'validators': []},
         }

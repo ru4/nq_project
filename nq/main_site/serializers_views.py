@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from django.contrib.auth.models import update_last_login
-from django.db.models import Count
+from django.db.models import Count, Exists, OuterRef
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -478,3 +478,24 @@ class ClientReportCountPerDay(APIView):
         }
 
         return Response(response_data)
+
+
+class ClientsWithoutClientHeightViewSet(ModelViewSet):
+    serializer_class = ClientSerializer
+
+    def get_queryset(self):
+        return Client.objects.annotate(
+            has_height=Exists(ClientHeight.objects.filter(client=OuterRef('pk')))
+        ).filter(has_height=False)
+
+
+class ClientsWithoutTestReport(ModelViewSet):
+    serializer_class = ClientSerializer
+
+    def get_queryset(self):
+        return Client.objects.annotate(
+            has_report=Exists(Report.objects.filter(report_client=OuterRef('pk')))
+        ).filter(has_report=False)
+
+    def get_permissions(self):
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]

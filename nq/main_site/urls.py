@@ -13,6 +13,8 @@ router.register(r'report-issue', TestsIssueReportViewSet, basename='report-issue
 router.register(r'user', UserViewSet, basename='user')
 router.register(r'activity', ActionViewSet, basename='activity')
 router.register(r'moderation', ModeratedObjectViewSet, basename='moderation')
+router.register(r'client-without-bloodtest', ClientsWithoutClientHeightViewSet, basename='client-without-bloodtest')
+router.register(r'client-without-testreport', ClientsWithoutTestReport, basename='client-without-testreport')
 
 urlpatterns = [
 
