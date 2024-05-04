@@ -495,10 +495,8 @@ class ClientsWithoutTestReport(ModelViewSet):
 
     def get_queryset(self):
         return Client.objects.annotate(
-            has_report=Exists(Report.objects.filter(report_client=OuterRef('pk')))
-        ).filter(has_report=False).annotate(
-            has_height=Exists(ClientHeight.objects.filter(has_report=False, client=OuterRef('pk')))
-        ).filter(has_height=True)
+            no_reports=Exists(ClientHeight.objects.filter(has_report=False, client=OuterRef('pk')))
+        ).filter(no_reports=True)
 
     def get_permissions(self):
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
