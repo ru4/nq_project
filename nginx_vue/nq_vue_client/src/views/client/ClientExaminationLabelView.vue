@@ -14,11 +14,7 @@
 						</td>
 					</tr>
 					
-					<tr>
-						<td style="padding: 0; text-align: center">
-							<img :src="qr_code" style="max-width: 2.5cm; max-height: 2.5cm;" />
-						</td>
-					</tr>
+					
 				</table>
 				<button class="printPageButton" onclick="window.print();return false;">طباعة</button><button class="printPageButton" onclick="history.back()">عودة</button>
 			</article>
@@ -27,11 +23,22 @@
 </template>
 
 
-<style>
+<style scoped>
 @media print {
   .printPageButton {
     display: none;
   }
+  
+}
+
+body {
+    width: 1.514in; height: 0.984in;
+}
+
+table {
+  text-align: center;
+  width: 1.514in;
+  height: 0.984in;
 }
 	.A4 {
 			display: flex;
