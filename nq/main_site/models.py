@@ -418,7 +418,10 @@ def save_report(sender, instance, using, **kwargs):
         img = qrcode.make(data)
         img_name = 'qr' + str(instance.issue_uid) + '-' + str(time.time()) + '.png'
         img_relative_path = 'reports_qr/' + img_name
-        img.save(settings.MEDIA_ROOT + img_relative_path)
+        try:
+            img.save(settings.MEDIA_ROOT + img_relative_path)
+        except:
+            pass
         instance.qr_code = img_relative_path
         instance.save()
     pass

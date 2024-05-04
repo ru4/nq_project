@@ -8,8 +8,8 @@
 				<hr />
 				<table style="width: 100%;">
 					<tr>
-						<td class="text-bold nowrap font-16">الاسم: {{ issue.client.name }}</td>
-						<td class="text-bold font-16">تاريخ الميلاد: {{ issue.client.dob }}</td>
+						<td class="text-bold nowrap font-14">الاسم: {{ issue.client.name }}</td>
+						<td class="text-bold font-14">تاريخ الميلاد: {{ issue.client.dob }}</td>
 						<td rowspan="4">
 							<!-- <img src="./static/avatars/010m.jpg" style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle" /> -->
 							<img :src="issue.client.photo"  style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle"/>
@@ -409,57 +409,28 @@
 </template>
 
 <style v-if="$route.name === 'report_issue'" >
-@page {
-    size: A4
-}
 
-@page { margin: 0 }
+
 body { margin: 0 }
 .sheet {
   margin: 0;
-  overflow: hidden;
-  position: relative;
-  box-sizing: border-box;
-  page-break-after: always;
+
 }
 
-/** Paper sizes **/
-body.A3           .sheet { width: 297mm; height: 419mm }
-body.A3.landscape .sheet { width: 420mm; height: 296mm }
-body.A4           .sheet { width: 210mm; height: 296mm }
-body.A4.landscape .sheet { width: 297mm; height: 209mm }
-body.A5           .sheet { width: 148mm; height: 209mm }
-body.A5.landscape .sheet { width: 210mm; height: 147mm }
+body.A4           .sheet { width: 180mm; height: auto }
 
-/** Padding area **/
-.sheet.padding-10mm { padding: 10mm }
-.sheet.padding-15mm { padding: 15mm }
-.sheet.padding-20mm { padding: 20mm }
-.sheet.padding-25mm { padding: 25mm }
 
 /** For screen preview **/
-@media screen {
-  body.A4{ background: #e0e0e0 }
-  .sheet {
-    background: white;
-    box-shadow: 0 .5mm 2mm rgba(0,0,0,.3);
-    margin: 5mm;
-  }
-}
+
 
 /** Fix for Chrome issue #273306 **/
-@media print {
-           body.A3.landscape { width: 420mm }
-  body.A3, body.A4.landscape { width: 297mm }
-  body.A4, body.A5.landscape { width: 210mm }
-  body.A5                    { width: 148mm }
-}
+
 .A4 {
     /* display: flex; */
     justify-content: center;
     font-family: 'Traditional Arabic';
     font-weight: bold;
-    font-size: 10pt;
+    font-size: 8pt;
 
 }
 
