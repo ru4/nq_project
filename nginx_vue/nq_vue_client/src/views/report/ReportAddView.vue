@@ -350,7 +350,46 @@
                                             <label class="form-label">الفحوصات المخبـريـة</label>
                                             <fieldset class="form-fieldset col-12">
                                                 <div class="row">
-                                                    <div class="col-12 col-lg-12 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
+                                                        <label class="form-label">نسبة السكر في الدم (Bl. Sugar)</label>
+                                                        <div class="input-group mb-2">
+                                                            <input class="form-control"
+                                                                :class="form_errors.b_sugar ? 'is-invalid' : ''"
+                                                                v-model="form.b_sugar" />
+                                                            <span class="input-group-text">
+                                                                mg/dl
+                                                            </span>
+                                                            <div class="invalid-feedback">{{ form_errors.b_sugar?.[0] }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12 col-lg-6 mb-4">
+                                                        <label class="form-label">نسبة اليوريا في الدم (B. Urea)</label>
+                                                        <div class="input-group mb-2">
+                                                            <input class="form-control"
+                                                                :class="form_errors.b_urea ? 'is-invalid' : ''"
+                                                                v-model="form.b_urea" />
+                                                            <span class="input-group-text">
+                                                                mg/dl
+                                                            </span>
+                                                            <div class="invalid-feedback">{{ form_errors.b_urea?.[0] }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12 col-lg-6 mb-4">
+                                                        <label class="form-label">نسبة الصفراء في الدم (TBS)</label>
+                                                        <div class="input-group mb-2">
+                                                            <input class="form-control"
+                                                                :class="form_errors.tbs ? 'is-invalid' : ''"
+                                                                v-model="form.tbs" />
+                                                            <span class="input-group-text">
+                                                                mg/dl
+                                                            </span>
+                                                            <div class="invalid-feedback">{{ form_errors.tbs?.[0] }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">فحص البول العام </label>
                                                         <select class="form-control"
                                                             :class="form_errors.general_urine_examination ? 'is-invalid' : ''"
@@ -480,47 +519,9 @@
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label">نسبة السكر في الدم (Bl. Sugar)</label>
-                                                        <div class="input-group mb-2">
-                                                            <input class="form-control"
-                                                                :class="form_errors.b_sugar ? 'is-invalid' : ''"
-                                                                v-model="form.b_sugar" />
-                                                            <span class="input-group-text">
-                                                                mg/dl
-                                                            </span>
-                                                            <div class="invalid-feedback">{{ form_errors.b_sugar?.[0] }}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label">نسبة اليوريا في الدم (B. Urea)</label>
-                                                        <div class="input-group mb-2">
-                                                            <input class="form-control"
-                                                                :class="form_errors.b_urea ? 'is-invalid' : ''"
-                                                                v-model="form.b_urea" />
-                                                            <span class="input-group-text">
-                                                                mg/dl
-                                                            </span>
-                                                            <div class="invalid-feedback">{{ form_errors.b_urea?.[0] }}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label">نسبة الصفراء في الدم (TBS)</label>
-                                                        <div class="input-group mb-2">
-                                                            <input class="form-control"
-                                                                :class="form_errors.tbs ? 'is-invalid' : ''"
-                                                                v-model="form.tbs" />
-                                                            <span class="input-group-text">
-                                                                mg/dl
-                                                            </span>
-                                                            <div class="invalid-feedback">{{ form_errors.tbs?.[0] }}
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                                   
 
-                                                    <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-12 mb-4">
                                                         <label class="form-label">ملاحظة</label>
                                                         <textarea class="form-control"
                                                             :class="form_errors.lab_tests_notes ? 'is-invalid' : ''"
