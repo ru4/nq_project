@@ -71,7 +71,7 @@
                                             <fieldset class="fieldset col-12">
                                                 <div class="col-12 col-lg12 mb-4">
                                                     <label class="form-label">تاريخ الفحص</label>
-                                                    <input type="date" class="form-control"
+                                                    <input disabled type="date" class="form-control"
                                                         :class="form_errors.report_date ? 'is-invalid' : ''"
                                                         v-model="form.report_date" />
                                                     <div class="invalid-feedback">{{ form_errors.report_date?.[0] }}
@@ -642,7 +642,6 @@ export default {
             },
             nationality_choices: [],
             marital_status_choices: [],
-            report_doctor_choices: [],
             // place_of_issue_choices: [],
 
             report_client_name: '',
@@ -688,12 +687,7 @@ export default {
         },
         async getData() {
 
-            const response = await this.axios.options('/api/client/');
-            const doctors_response = await this.axios.get('/api/doctor-list/');
-            // set the data returned as tasks
-            if (response) {
-                this.report_doctor_choices = doctors_response.data;
-            }
+           
             if (this.form.id) {
                 const response = await this.axios.get(`/api/report/${this.form.id}/`);
                 // set the data returned as tasks
@@ -711,21 +705,32 @@ export default {
             }
             else if (this.form.height_blood_sample_uid) {
                 const response = await this.axios.get(`/api/sample/${this.form.height_blood_sample_uid}/`);
+
                 // set the data returned as tasks
                 if (response) {
                     this.report_client_name = response.data.client_name;
                     this.report_client_height = response.data.height;
-                    this.form.report_client  = response.data.client
-                    this.form.dob = response.data.dob;
-                    this.form.mobile = response.data.mobile;
-                    this.form.name = response.data.name;
-                    this.form.passport_no = response.data.passport_no;
-                    this.form.date_of_issue = response.data.date_of_issue;
-                    this.form.place_of_issue = response.data.place_of_issue;
-                    this.form.nationality = response.data.nationality;
-                    this.form.marital_status = response.data.marital_status;
-                    this.form.occupation = response.data.occupation;
+                    this.form.report_client  = response.data.client;
+        
+                    // #report date
+                    this.form.report_date = response.data.created;
+
                 }
+                if (this.form.report_client){
+                    const client_response = await this.axios.get(`/api/client/${this.form.report_client}/`)
+
+                    this.form.dob = client_response.data.dob;
+                    this.form.mobile = client_response.data.mobile;
+                    this.form.name = client_response.data.name;
+                    this.form.passport_no = client_response.data.passport_no;
+                    this.form.date_of_issue = client_response.data.date_of_issue;
+                    this.form.place_of_issue = client_response.data.place_of_issue;
+                    this.form.nationality = client_response.data.nationality;
+                    this.form.marital_status = client_response.data.marital_status;
+                    this.form.occupation = client_response.data.occupation;
+
+                }
+
                 this.form.report_client_id = this.form.report_client;
                 this.post_method = this.axios.post;
                 this.url = `/api/report/`;

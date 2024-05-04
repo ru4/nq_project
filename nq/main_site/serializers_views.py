@@ -252,6 +252,7 @@ class ReportViewSet(ModelViewSet):
         user = self.request.user
         # if user.groups.filter(name='doctor').exists():
         serializer.validated_data['report_doctor2'] = user
+        serializer.validated_data['report_date'] = user
 
         serializer.save(created_by=self.request.user)
 

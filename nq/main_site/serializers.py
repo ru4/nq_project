@@ -389,6 +389,8 @@ class ReportSerializer(serializers.ModelSerializer):
         validated_data['report_client'] = report_client
         validated_data['height_blood_client'] = height_blood_client
 
+        validated_data['report_date'] = height_blood_client.created.date()
+
         report_client_dict['name'] = report_client.name
         report_client_dict['normalized_name'] = report_client.normalized_name
         report_client_dict['dob'] = report_client.dob
