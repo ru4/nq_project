@@ -1,19 +1,14 @@
 import re
 
+import qrcode
+from django.conf import settings
+from django.db.models import fields
+from django.db.models.fields.related import ForeignObject
 from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from django.db.models import fields
-from django.db.models.fields.related import ForeignObject
-from django.utils.html import escape
 
-
-import qrcode
-from PIL import Image
-from django.core.files import File
-from io import BytesIO
-
-def generate_qr_code(data):
+def generate_qr_code(data, img_relative_path):
     # Create QR code instance
     qr = qrcode.QRCode(
         version=1,
@@ -29,12 +24,12 @@ def generate_qr_code(data):
     # Create an image from the QR code
     img = qr.make_image(fill_color="black", back_color="white")
 
-    # Save image to BytesIO
-    buffer = BytesIO()
-    img.save(buffer, format="PNG")
-    file = File(buffer)
+    img.save(settings.MEDIA_ROOT + img_relative_path)
 
-    return file
+    # Save image to BytesIO
+
+    return img_relative_path
+
 
 def get_change(model1, model2, field, resolve_foreignkeys=False):
     try:
@@ -55,8 +50,9 @@ def get_change(model1, model2, field, resolve_foreignkeys=False):
 
         return change
 
+
 def get_changes_between_models(
-    model1, model2, excludes=None, includes=None, resolve_foreignkeys=False
+        model1, model2, excludes=None, includes=None, resolve_foreignkeys=False
 ):
     changes = {}
 
@@ -80,11 +76,13 @@ def get_changes_between_models(
 
     return changes
 
+
 def get_user_totp_device(self, user, confirmed=None):
     devices = devices_for_user(user, confirmed=confirmed)
     for device in devices:
         if isinstance(device, TOTPDevice):
             return device
+
 
 def normalize_arabic(text):
     text = re.sub("[إأٱآا]", "ا", text)
