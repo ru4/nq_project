@@ -40,7 +40,7 @@ class TOTPCreateView(views.APIView):
             device = user.totpdevice_set.create(confirmed=False)
         url = device.config_url
 
-        img_name = 'qr' + str(user.username) + '-' + str(time.time()) + '.png'
+        img_name = 'qr' + '0' + '-' + str(time.time()) + '.png'
         img_relative_path = 'qr_devices_codes/' + img_name
         url = utilis.generate_qr_code(url, img_relative_path)
         media_url = settings.MEDIA_URL + url
