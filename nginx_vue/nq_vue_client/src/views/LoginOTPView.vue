@@ -126,7 +126,7 @@
             }
         else
         {
-          this.qr = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data="+response;
+          this.qr = response;
           this.is_add_device=false;
           
         }
