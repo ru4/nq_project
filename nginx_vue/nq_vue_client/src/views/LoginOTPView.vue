@@ -126,7 +126,7 @@
             }
         else
         {
-          this.qr = "https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl="+response;
+          this.qr = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data="+response;
           this.is_add_device=false;
           
         }

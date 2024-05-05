@@ -39,6 +39,7 @@ class TOTPCreateView(views.APIView):
         if not device:
             device = user.totpdevice_set.create(confirmed=False)
         url = device.config_url
+
         return Response(url, status=status.HTTP_201_CREATED)
 
 
