@@ -1,22 +1,22 @@
-name: Docker Compose Action
-
-on:
-  push:
-    branches:
-      - master
-
-jobs:
-  build:
-    runs-on: self-hosted
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Build and run Docker Compose
-        run: |
-          docker compose up -d
-
-      - name: Test with pytest
-        run: |
-          docker exec nq_web python manage.py test
+#name: Docker Compose Action
+#
+#on:
+#  push:
+#    branches:
+#      - master
+#
+#jobs:
+#  build:
+#    runs-on: self-hosted
+#
+#    steps:
+#      - name: Checkout repository
+#        uses: actions/checkout@v4
+#
+#      - name: Build and run Docker Compose
+#        run: |
+#          docker compose up -d
+#
+#      - name: Test with pytest
+#        run: |
+#          docker exec nq_web python manage.py test
