@@ -1,1 +1,3 @@
 /nq/media/
+/backup/db/*
+/backup/logs/*

@@ -45,6 +45,7 @@ services:
     build:
       context: ./db
       dockerfile: Dockerfile
+    image: nq_project_db
     container_name: nq_db
     restart: always
     #    command: --default-authentication-plugin=mysql_native_password
@@ -57,6 +58,7 @@ services:
     networks:
       - nq_net
 
+  #to compress db
   db_backup:
     image: nq_project_db
     volumes:
@@ -66,24 +68,29 @@ services:
       - ./.env.db
     networks:
       - nq_net
+    depends_on:
+      - db
 
+  #to sync media
   rclone0:
     image: rclone/rclone:latest
     volumes:
       - media_volume:/media
-      - ./backup/rclone.conf:/rclone.conf
-    command: [ "sync", "--verbose", "/media", "DigitalOceanSaber:saberbackup/media" ]
+      - ./backup:/backup
+    command: [ "sync", "--verbose", "--log-file=/backup/logs/rclone.log", "/media", "DigitalOceanSaber:saberbackup/media" ]
     environment:
-      - RCLONE_CONFIG=/rclone.conf
+      - RCLONE_CONFIG=/backup/rclone.conf
 
+  #to sync db
   rclone1:
     image: rclone/rclone:latest
     volumes:
-      - ./backup/rclone.conf:/rclone.conf
+      - ./backup/:/backup
       - ./backup/db:/db_backups
-    command: [ "sync", "--verbose", "/db_backups", "DigitalOceanSaber:saberbackup/db_backups" ]
+    command: [ "sync", "--verbose","--log-file=/backup/logs/rclone.log", "/db_backups", "DigitalOceanSaber:saberbackup/db_backups" ]
     environment:
-      - RCLONE_CONFIG=/rclone.conf
+      - RCLONE_CONFIG=/backup/rclone.conf
+
 
 
 volumes:
