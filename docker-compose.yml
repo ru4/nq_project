@@ -58,7 +58,7 @@ services:
       - nq_net
 
   db_backup:
-    image: nq_project-db
+    image: nq_project_db
     volumes:
       - ./backup/db:/db_backups
     command: [ "sh", "-c", "bash /backup_db.sh" ]
