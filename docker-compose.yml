@@ -77,7 +77,7 @@ services:
     volumes:
       - media_volume:/media
       - ./backup:/backup
-    command: [ "sync", "--verbose", "--log-file=/backup/logs/rclone.log", "/media", "DigitalOceanSaber:saberbackup/media" ]
+    command: [ "copy", "--verbose", "--no-delete", "--log-file=/backup/logs/rclone.log", "/media", "DigitalOceanSaber:saberbackup/media" ]
     environment:
       - RCLONE_CONFIG=/backup/rclone.conf
 
@@ -87,7 +87,7 @@ services:
     volumes:
       - ./backup/:/backup
       - ./backup/db:/db_backups
-    command: [ "sync", "--verbose","--log-file=/backup/logs/rclone.log", "/db_backups", "DigitalOceanSaber:saberbackup/db_backups" ]
+    command: [ "copy", "--verbose", "--log-file=/backup/logs/rclone.log", "/db_backups", "DigitalOceanSaber:saberbackup/db_backups" ]
     environment:
       - RCLONE_CONFIG=/backup/rclone.conf
 
