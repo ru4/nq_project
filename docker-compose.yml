@@ -57,6 +57,35 @@ services:
     networks:
       - nq_net
 
+  db_backup:
+    image: nq_project-db
+    volumes:
+      - ./backup/db:/db_backups
+    command: [ "sh", "-c", "bash /backup_db.sh" ]
+    env_file:
+      - ./.env.db
+    networks:
+      - nq_net
+
+  rclone0:
+    image: rclone/rclone:latest
+    volumes:
+      - media_volume:/media
+      - ./backup/rclone.conf:/rclone.conf
+    command: [ "sync", "--verbose", "/media", "DigitalOceanSaber:saberbackup/media" ]
+    environment:
+      - RCLONE_CONFIG=/rclone.conf
+
+  rclone1:
+    image: rclone/rclone:latest
+    volumes:
+      - ./backup/rclone.conf:/rclone.conf
+      - ./backup/db:/db_backups
+    command: [ "sync", "--verbose", "/db_backups", "DigitalOceanSaber:saberbackup/db_backups" ]
+    environment:
+      - RCLONE_CONFIG=/rclone.conf
+
+
 volumes:
   static_volume:
   media_volume:
