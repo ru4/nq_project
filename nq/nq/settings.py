@@ -27,7 +27,7 @@ SITE_ID = 1
 SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True  # bool(int(os.environ.get("DEBUG", default=False)))
+DEBUG = bool(int(os.environ.get("DEBUG", default=False)))
 
 ALLOWED_HOSTS = ['*']
 CORS_ALLOW_ALL_ORIGINS = True
@@ -192,3 +192,32 @@ LOGIN_REDIRECT_URL = 'client'
 AUTH_USER_MODEL = 'main_site.User'
 
 OTP_TOTP_ISSUER = 'sabertests.com'
+
+##EMAIL
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'sabertests.com@gmail.com'
+EMAIL_HOST_PASSWORD = 'saber@tests@com'
+
+ADMINS = [('SaberLab', 'sabertests.com@gmail.com')]
+SERVER_EMAIL = 'sabertests.com@gmail.com'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'mail_admins': {
+            'level': 'ERROR',
+            'class': 'django.utils.log.AdminEmailHandler',
+            'email_backend': 'django.core.mail.backends.smtp.EmailBackend',
+        }
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['mail_admins'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+    }
+}
