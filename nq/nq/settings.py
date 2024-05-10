@@ -201,8 +201,7 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'sabertests.com@gmail.com'
 EMAIL_HOST_PASSWORD = 'saber@tests@com'
 
-ADMINS = [('SaberLab', 'sabertests.com@gmail.com')]
-SERVER_EMAIL = 'sabertests.com@gmail.com'
+ADMINS = ('SaberLab', 'sabertests.com@gmail.com')
 
 # LOGGING = {
 #     'version': 1,
