@@ -10,9 +10,9 @@
 					<tr>
 						<td class="text-bold nowrap font-14">الاسم: {{ issue.client.name }}</td>
 						<td class="text-bold font-14">تاريخ الميلاد: {{ issue.client.dob }}</td>
-						<td rowspan="4">
+						<td rowspan="4" style="background: #eee;">
 							<!-- <img src="./static/avatars/010m.jpg" style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle" /> -->
-							<img :src="issue.client.photo"  style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle"/>
+							<!-- <img :src="issue.client.photo"  style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle"/> -->
 
 						</td>
 						
