@@ -17,6 +17,7 @@ router.register(r'client-without-bloodtest', ClientsWithoutClientHeightViewSet, 
 router.register(r'client-without-testreport', ClientsWithoutTestReport, basename='client-without-testreport')
 
 urlpatterns = [
+    path('report-default-values/', ReportDefaultValues.as_view()),
 
     path('count-per-day/', ClientReportCountPerDay.as_view(), name='count-per-day'),
 

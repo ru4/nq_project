@@ -417,3 +417,10 @@ class ReportSerializer(serializers.ModelSerializer):
             action.send(self.context['request'].user, verb=_('updated test'), action_object=instance,
                         target=instance.report_client)
             return super().update(instance=instance, validated_data=validated_data)
+
+    # def to_representation(self, instance):
+    #     data = super().to_representation(instance)
+    #     for field in instance._meta.get_fields():
+    #         if hasattr(field, 'default') and isinstance(field.default, (int, str, float, bool, type(None))):
+    #             data[f"{field.name}_default"] = field.default
+    #     return data

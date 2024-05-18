@@ -511,3 +511,13 @@ class ClientsWithoutTestReport(ModelViewSet):
 
     def get_permissions(self):
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+
+
+from django.db.models.fields import NOT_PROVIDED
+
+
+class ReportDefaultValues(APIView):
+    def get(self, request):
+        default_values = {f.name: f.default for f in Report._meta.get_fields() if
+                          hasattr(f, 'default') and f.default != NOT_PROVIDED}
+        return Response(default_values)

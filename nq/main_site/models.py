@@ -293,7 +293,7 @@ class Report(models.Model):
 
     height = models.IntegerField(null=True, blank=True)
 
-    blood_pressure = models.CharField(max_length=10, null=True, blank=True)
+    blood_pressure = models.CharField(max_length=10, default="120/80")
 
     general_examination_notes = models.TextField(null=True, blank=True)
 
@@ -309,9 +309,9 @@ class Report(models.Model):
     general_stool_examination = models.SmallIntegerField(choices=normality_CHOICES,
                                                          default=0, null=True, blank=True)
 
-    worms = models.CharField(max_length=10, null=True, blank=True, default="Nil")
-    bacteria = models.CharField(max_length=10, null=True, blank=True, default="Nil")
-    v_cholera = models.CharField(max_length=10, null=True, blank=True, default="Nil")
+    worms = models.CharField(max_length=10, default="Nil")
+    bacteria = models.CharField(max_length=10, default="Nil")
+    v_cholera = models.CharField(max_length=10, default="Nil")
 
     ##blood
     # aids
@@ -334,11 +334,11 @@ class Report(models.Model):
                                    default=0, null=True, blank=True)
 
     # نسبة السكر في الدم
-    b_sugar = models.FloatField(null=True, blank=True)
+    b_sugar = models.FloatField(default="97")
     # نسبة اليوريا في الدم:
-    b_urea = models.FloatField(null=True, blank=True)
+    b_urea = models.FloatField(default="34")
     # نسبة الصفراء في الدم
-    tbs = models.FloatField(null=True, blank=True)
+    tbs = models.FloatField(default="0.3")
 
     lab_tests_notes = models.TextField(null=True, blank=True)
 

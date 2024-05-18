@@ -687,8 +687,15 @@ export default {
 
         },
         async getData() {
+            // #=get default values
+            this.axios.get('/api/report-default-values/')
+                .then(response => {
+                    const defaultValueObj = response.data;
+                    for (const [key, value] of Object.entries(defaultValueObj)) {
+                    this.form[key] = value;
+                    }
+                });
 
-           
             if (this.form.id) {
                 const response = await this.axios.get(`/api/report/${this.form.id}/`);
                 // set the data returned as tasks
@@ -750,5 +757,19 @@ export default {
 
 
     },
+
+    // mounted() {
+	// 	this.axios.get('/api/report/')
+	// 	.then(response => {
+	// 	Object.keys(response.data).forEach(key => {
+	// 		if (!key.endsWith('_default')) {
+	// 		this.form[key] = response.data[`${key}_default`];
+	// 		}
+	// 	});
+	// 	})
+	// 	.catch(error => {
+	// 	console.error(error);
+	// 	});
+    // }
 }
 </script>
