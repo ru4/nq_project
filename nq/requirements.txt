@@ -13,10 +13,9 @@ djangorestframework==3.13.1
 html5lib==1.1
 django-countries==7.3.2
 qrcode==7.3.1
-django-cors-headers
-django-filter
-django-phonenumber-field[phonenumbers]
-django-moderation
-git+https://github.com/justquick/django-activity-stream.git
-django_otp
+django-cors-headers==4.3.1
+django-filter==23.5
+django-moderation==0.8.0
+django-activity-stream @ git+https://github.com/justquick/django-activity-stream.git@a7df85e3aec2ddc7e512d05a405d038528a00c36
+django-otp==1.5.0
 mysqlclient==2.0.3
