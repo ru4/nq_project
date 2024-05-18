@@ -250,9 +250,9 @@ class ReportViewSet(ModelViewSet):
 
     def perform_create(self, serializer):
         # Check if the associated client has all required fields non-empty
-        client = serializer.validated_data.get('report_client')
-        if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
-            raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
+        # client = serializer.validated_data.get('report_client')
+        # if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
+        #     raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
 
         user = self.request.user
         # if user.groups.filter(name='doctor').exists():
@@ -307,6 +307,12 @@ class TestsIssueReportViewSet(ModelViewSet):
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
+        # Check if the associated client has all required fields non-empty
+        report = serializer.validated_data['report']
+        client = report.report_client
+        if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
+            raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
+
         serializer.save(created_by=self.request.user)
 
 
