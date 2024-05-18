@@ -231,7 +231,7 @@
                                         <div class="row">
 
                                             <div class="col-12">
-                                                <div class="table-responsive overflow-visible">
+                                                <div class="table-responsive">
                                                     <table
                                                         class="table table-responsive card-table table-vcenter text-nowrap table-hover">
                                                         <thead>
