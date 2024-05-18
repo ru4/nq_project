@@ -687,14 +687,7 @@ export default {
 
         },
         async getData() {
-            // #=get default values
-            this.axios.get('/api/report-default-values/')
-                .then(response => {
-                    const defaultValueObj = response.data;
-                    for (const [key, value] of Object.entries(defaultValueObj)) {
-                    this.form[key] = value;
-                    }
-                });
+
 
             if (this.form.id) {
                 const response = await this.axios.get(`/api/report/${this.form.id}/`);
@@ -712,6 +705,16 @@ export default {
                 this.url = `/api/report/${this.form.report_uid}/`;
             }
             else if (this.form.height_blood_sample_uid) {
+
+                // #=get default values
+                this.axios.get('/api/report-default-values/')
+                .then(response => {
+                    const defaultValueObj = response.data;
+                    for (const [key, value] of Object.entries(defaultValueObj)) {
+                    this.form[key] = value;
+                    }
+                });
+
                 const response = await this.axios.get(`/api/sample/${this.form.height_blood_sample_uid}/`);
 
                 // set the data returned as tasks
