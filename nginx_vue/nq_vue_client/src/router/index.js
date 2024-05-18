@@ -103,7 +103,7 @@ const routes = [
     name: 'login',
     component: LoginOTPView,
     meta: {
-      title: 'مستشفى صابر | تجسل الدخول ',
+      title: 'مستشفى صابر | تسجيل الدخول ',
 
     }
   },
