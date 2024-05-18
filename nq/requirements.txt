@@ -19,3 +19,4 @@ django-moderation==0.8.0
 django-activity-stream @ git+https://github.com/justquick/django-activity-stream.git@a7df85e3aec2ddc7e512d05a405d038528a00c36
 django-otp==1.5.0
 mysqlclient==2.0.3
+django-phonenumber-field[phonenumbers]
