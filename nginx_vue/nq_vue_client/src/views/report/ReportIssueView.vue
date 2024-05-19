@@ -10,13 +10,9 @@
 					<tr>
 						<td class="text-bold nowrap font-14">الاسم: {{ issue.client.name }}</td>
 						<td class="text-bold font-14">تاريخ الميلاد: {{ issue.client.dob }}</td>
-						<td rowspan="4" style="background: #eee;">
-							<!-- <img src="./static/avatars/010m.jpg" style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle" /> -->
-							<!-- <img :src="issue.client.photo"  style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle"/> -->
-
-						</td>
 						
-						<td rowspan="4" align="left">
+						
+						<td rowspan="4">
 												
 							<table style="border:3pt solid #000; margin: 0; font-family: 'Arial'">
 								<tr>
@@ -45,7 +41,12 @@
 								</tr>
 							</table>
 						</td>
-						
+						<td rowspan="4">
+							<span style="background: #eee;display: block;min-width: 130px;height: 159px;"></span>
+							<!-- <img src="./static/avatars/010m.jpg" style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle" /> -->
+							<!-- <img :src="issue.client.photo"  style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle"/> -->
+
+						</td>
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">الجنسية: {{ choices.nationality[issue.client.nationality] }}</td>
