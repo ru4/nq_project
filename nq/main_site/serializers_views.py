@@ -464,7 +464,7 @@ class ClientReportCountPerDay(APIView):
 
         # Generate a list of the last 30 days
         categories = [(start_date + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(30)]
-
+        categories.reverse()
         # Prepare series data
         series = [
             {

@@ -376,9 +376,9 @@ export default {
         .then(response => {
           const data = response.data;
           const categories = data.xaxis.categories.map(date => {
-            const formattedDate = new Date(date).toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
-            return formattedDate;
-          });
+  const formattedDate = new Date(date).toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+  return formattedDate;
+});
 
           this.options = {
             dataLabels: {
@@ -399,18 +399,19 @@ export default {
                           }
                         },
                       },
-                      yaxis: [
+                      yaxis: 
                       {
+                        opposite: true,
                         labels: {
                           formatter: function(val) {
                             return val.toFixed(0);
                           }
                         }
-                      }
-                    ],
+                      },
                   };
         
           this.series = data.series;
+          // this.series.map(s => s['data'].reverese())
         })
         .catch(error => {
           console.error('Error fetching chart data:', error);
