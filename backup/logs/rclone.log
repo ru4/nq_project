@@ -1,0 +1,14 @@
+2024/05/19 02:33:38 INFO  : db_backup_2024-05-09.sql.gz: Updated modification time in destination
+2024/05/19 02:33:38 INFO  : db_backup_2024-05-18.sql.gz: Updated modification time in destination
+2024/05/19 02:33:38 INFO  : There was nothing to transfer
+2024/05/19 02:33:38 INFO  : 
+Transferred:   	          0 B / 0 B, -, 0 B/s, ETA -
+Checks:                 2 / 2, 100%
+Elapsed time:         0.1s
+
+2024/05/19 02:34:56 INFO  : There was nothing to transfer
+2024/05/19 02:34:56 INFO  : 
+Transferred:   	          0 B / 0 B, -, 0 B/s, ETA -
+Checks:                 1 / 1, 100%
+Elapsed time:         0.1s
+
