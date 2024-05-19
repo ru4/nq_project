@@ -382,7 +382,7 @@ export default {
 
           this.options = {
             dataLabels: {
-  enabled: false,
+            enabled: false,
             },
                     chart: {
                       
@@ -399,6 +399,15 @@ export default {
                           }
                         },
                       },
+                      yaxis: [
+                      {
+                        labels: {
+                          formatter: function(val) {
+                            return val.toFixed(0);
+                          }
+                        }
+                      }
+                    ],
                   };
         
           this.series = data.series;
