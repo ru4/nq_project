@@ -254,7 +254,10 @@ class ClientHeightSerializer(serializers.ModelSerializer):
 
             # Call the super method to create the ClientHeight instance
             instance = super().create(validated_data)
-            action.send(self.context['request'].user, verb=_('took blood sample'), target=instance)
+            # action.send(self.context['request'].user, verb=_('took blood sample'), target=instance)
+
+            action.send(self.context['request'].user, verb=_('took blood sample'), action_object=instance,
+                        target=client)
 
         return instance
 
