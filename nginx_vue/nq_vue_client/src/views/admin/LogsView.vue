@@ -175,8 +175,9 @@ export default {
         async onfilterClick()
         {
 
-            let url = `${this.dataUrl}?actor=${this.actor}&search=${this.log_type}&fromDate=${this.date_from}&toDate=${this.date_to}`;
-            await this.getData(url);
+            let url = `?actor=${this.actor}&search=${this.log_type}&fromDate=${this.date_from}&toDate=${this.date_to}`;
+            // await this.getData(url);
+            this.$router.push(url, { silent: true })
 
         },
         async getData(url) {
@@ -189,7 +190,7 @@ export default {
                 const urlParams = new URL(response.request.responseURL);
                 this.urlArgs = urlParams.search
 
-                this.$router.replace(this.urlArgs, { silent: true })
+                this.$router.push(this.urlArgs, { silent: true })
             }
             if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
 
