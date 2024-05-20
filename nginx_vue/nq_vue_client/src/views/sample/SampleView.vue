@@ -109,7 +109,7 @@
                                                 </button>
                                                 &nbsp;
                                                 <button 
-                                                    @click="$router.push({ name: 'examination_label', params: { height_blood_sample_uid: sample.blood_test_uid} })"
+                                                   @click="open_sample_code(sample)"
                                                     class="btn-sm btn btn-primary">
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                                                         viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
@@ -173,7 +173,12 @@ export default {
 
     methods: {
 
-       
+        open_sample_code(sample)
+        {
+            let url = this.$router.resolve({ name: 'examination_label', params: { height_blood_sample_uid: sample.blood_test_uid} });
+            window.open(url.href, '_blank');
+
+        },
 
         async getData(url) {
 
