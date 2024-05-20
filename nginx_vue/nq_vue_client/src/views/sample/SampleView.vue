@@ -46,11 +46,12 @@
                                         <tr>
                                             <th class="w-1">#</th>
                                             <th>كود العينة
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-test-pipe-2" width="44" 
-                                                height="44" viewBox="0 0 24 24" stroke-width="1.5" stroke="#ffffff" fill="none" 
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                <path d="M15 3v15a3 3 0 0 1 -6 0v-15"></path><path d="M9 12h6"></path><path d="M8 3h8"></path>
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                    class="icon icon-sm text-dark icon-thick" width="24" height="24"
+                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+                                                    fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                    <polyline points="6 15 12 9 18 15" />
                                                 </svg>
                                             </th>
 
@@ -110,11 +111,11 @@
                                                 <button 
                                                    @click="open_sample_code(sample)"
                                                     class="btn-sm btn btn-primary">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                        
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-test-pipe-2" width="44" 
+                                                    height="44" viewBox="0 0 24 24" stroke-width="1.5" stroke="#ffffff" fill="none" 
+                                                    stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                    <path d="M15 3v15a3 3 0 0 1 -6 0v-15"></path><path d="M9 12h6"></path><path d="M8 3h8"></path>
                                                     </svg>
                                                         كود العينة
                                                 </button>
