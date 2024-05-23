@@ -17,7 +17,7 @@
 							<table style="border:3pt solid #000; margin: 0; font-family: 'Arial'">
 								<tr>
 									<td style="padding: 0">
-										<p style="font-size: 10pt; margin: 0" class="nowrap dir-ltr text-bold">
+										<p style="margin: 0" class="nowrap dir-ltr text-bold">
 										SABERTESTS.COM
 										<br />
 										ID: {{ get_issue_uid(issue_uid) }}
@@ -26,7 +26,7 @@
 								</tr>
 								<tr>
 									<td style="padding: 0">
-										<p style="font-size: 10pt; margin: 0" class="nowrap dir-ltr text-bold">
+										<p style="margin: 0" class="nowrap dir-ltr text-bold">
 										PIN: {{ pin }}
 										</p>
 									</td>
@@ -76,7 +76,7 @@
 					</tr>
 				</table>
 				<hr />
-				<table style="width: 100%">
+				<table class="font-13" style="width: 100%">
 					<tr>
 						<td style="width: 50%">التاريخ المرضي لأي أمراض سابقة مثل: 1.الحساسية والربو 
 						<template v-if="issue.report_data.history_of_respiratory_diseases">&#9745;</template>
@@ -89,7 +89,7 @@
 					</tr>
 				</table>
 				
-				<table class="report-details-table" border="1" cellspacing="0" cellpadding="0" style="width: 100%;">
+				<table class="report-details-table font-13" border="1" cellspacing="0" cellpadding="0" style="width: 100%;">
 					<tbody>
 						<tr>
 							<td colspan="3" style="width: 45%;" class="subtitle center-text">الفحـص الطــبي الـعـام</td>
@@ -366,7 +366,7 @@
 					</tbody>
 				</table>
 				
-				<table style="width: 100%">
+				<table class="font-13" style="width: 100%">
 					<tr>
 						<td class="subtitle" style="width: 15%">النـتـيـجــــة:</td>
 						<td class="subtitle right-text" style="width: 10%">لائـــــــق</td>
@@ -390,7 +390,7 @@
 						<td style=""></td>
 					</tr>
 				</table>
-				<table style="width: 100%">
+				<table class="font-13" style="width: 100%">
 					<tr>
 						<td style="width: 50%" class="subtitle center-text">
 							رئيس قسم المختبر
@@ -431,7 +431,6 @@ body.A4           .sheet { width: 180mm; height: auto }
     justify-content: center;
     font-family: 'Traditional Arabic';
     font-weight: bold;
-    font-size: 8pt;
 
 }
 
@@ -464,7 +463,6 @@ body.A4           .sheet { width: 180mm; height: auto }
 }
 
 .subtitle {
-    font-size: 10pt;
     font-weight: bold;
 }
 td {
@@ -499,17 +497,13 @@ td {
     font-weight: bold;
 }
 
-.english-font {
-    font-family: 'Times New Roman';
-    font-size: 10pt;
-}
 
-.font-16 {
-    font-size: 12pt;
+.font-13 {
+    font-size: 13pt;
 }
 
 .font-14 {
-    font-size: 10pt;
+    font-size: 14pt;
 }
 </style>
 <script>
