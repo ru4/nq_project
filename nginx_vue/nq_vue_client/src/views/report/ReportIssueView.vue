@@ -15,7 +15,7 @@
 						</td>
 						
 						
-						<td class="left-text" rowspan="4">
+						<td style="padding: 0" class="left-text" rowspan="4">
 												
 							<table style="border:3pt solid #000; margin: 0; font-family: 'Arial';display: inline-block; height: 159px;">
 								<tr>
