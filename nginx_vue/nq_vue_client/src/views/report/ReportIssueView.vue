@@ -11,13 +11,15 @@
 						<td colspan="2" class="text-bold nowrap font-14">
 							<span class="font-15">الاسم: {{ issue.client.name }}</span>
 							<br/>
-							تاريخ الميلاد: {{ issue.client.dob }}
+							<span class="font-13">تاريخ الميلاد: {{ issue.client.dob }}</span>
+							<br/>
+							<span class="font-13">تاريخ الفحص: {{ issue.report_data.report_date }}</span>
 						</td>
 						
 						
 						<td style="padding: 0" class="left-text" rowspan="4">
 												
-							<table style="border:3pt solid #000; margin: 0; font-family: 'Arial';display: inline-block; height: 159px;">
+							<table style="margin-left:5px;border:3pt solid #000;  font-family: 'Arial';display: inline-block; height: 159px;">
 								<tr>
 									<td style="padding: 0">
 										<p style="margin: 0" class="nowrap dir-ltr text-bold">
