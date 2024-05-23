@@ -8,13 +8,16 @@
 				<hr />
 				<table style="width: 100%;">
 					<tr>
-						<td class="text-bold nowrap font-14">الاسم: {{ issue.client.name }}</td>
-						<td class="text-bold font-14">تاريخ الميلاد: {{ issue.client.dob }}</td>
+						<td colspan="2" class="text-bold nowrap font-14">
+							<span class="font-15">الاسم: {{ issue.client.name }}</span>
+							<br/>
+							تاريخ الميلاد: {{ issue.client.dob }}
+						</td>
 						
 						
-						<td rowspan="4">
+						<td class="left-text" rowspan="4">
 												
-							<table style="border:3pt solid #000; margin: 0; font-family: 'Arial'">
+							<table style="border:3pt solid #000; margin: 0; font-family: 'Arial';display: inline-block; height: 159px;">
 								<tr>
 									<td style="padding: 0">
 										<p style="margin: 0" class="nowrap dir-ltr text-bold">
@@ -40,30 +43,23 @@
 									</td>
 								</tr>
 							</table>
-						</td>
-						<td rowspan="4">
-							<span style="background: #eee;display: block;min-width: 130px;height: 159px;border: 3px solid #000;"></span>
-							<!-- <img src="./static/avatars/010m.jpg" style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle" /> -->
-							<!-- <img :src="issue.client.photo"  style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle"/> -->
+							<span style="display: inline-block;background: #eee;display: inline-block;width: 130px;height: 159px;border: 3px solid #000;"></span>
 
 						</td>
+						
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">الجنسية: {{ choices.nationality[issue.client.nationality] }}</td>
 						<td class="text-bold font-14 nowrap">رقم الجواز: {{ issue.client.passport_no }}</td>
-						<td class="text-bold"></td>
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">الحالة الاجتماعية: {{ choices.marital_status[issue.client.marital_status] }}</td>
 						<td class="text-bold font-14 nowrap">مكان إصدار الجواز: {{ issue.client.place_of_issue }}</td>
-						<td></td>
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">المهنة: {{ issue.client.occupation }}</td>
 
 						<td class="text-bold font-14 nowrap">تاريخ إصدار الجواز: {{ issue.client.date_of_issue }}</td>
-						<td></td>
-						<td></td>
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">رقم الطلب: {{ issue.client.application_no }}</td>
@@ -78,11 +74,11 @@
 				<hr />
 				<table class="font-13" style="width: 100%">
 					<tr>
-						<td style="width: 50%">التاريخ المرضي لأي أمراض سابقة مثل: 1.الحساسية والربو 
+						<td>التاريخ المرضي لأي أمراض سابقة مثل: 1.الحساسية والربو 
 						<template v-if="issue.report_data.history_of_respiratory_diseases">&#9745;</template>
 						<template v-else>&#9634;</template>
 						</td>
-						<td style="width: 50%">2. الأمراض النفسية والعصبية كالصرع والاكتئاب وغيرها 
+						<td>2. الأمراض النفسية والعصبية كالصرع والاكتئاب وغيرها 
 						<template v-if="issue.report_data.mental_illnesses">&#9745;</template>
 						<template v-else>&#9634;</template>						
 						</td>
@@ -100,22 +96,25 @@
 								قـوة الإبـــصـار
 							</td>
 							<td colspan="2" class="nowrap">
-								العين اليمنى: {{ choices.normality[issue.report_data.right_eye] }}
+								العين اليمنى: <br/>
+								{{ choices.normality[issue.report_data.right_eye] }}
 							</td>
-							<td colspan="2" rowspan="2" class="bl-0 align-top nowrap" style="">
-								فحص البول العام: {{ choices.normality[issue.report_data.general_urine_examination] }}
-							</td>
-							<td colspan="2" rowspan="2" class="br-0 left-text nowrap align-top" style="">
+							
+							<td colspan="4" rowspan="2" class="br-0 left-text nowrap align-top" style="">
 								<span class="english-font">General urine examination: {{ get_normality_en(issue.report_data.general_urine_examination) }}</span>
 								<br />
 								<span class="english-font">Sugar: {{ issue.report_data.sugar || 'nil' }}</span>
 								<br />
 								<span class="english-font">Albumin: {{ issue.report_data.albumin || 'nil' }}</span>
+								<br/>
+								فحص البول العام: {{ choices.normality[issue.report_data.general_urine_examination] }}
+
 							</td>
 						</tr>
 						<tr>
 							<td colspan="2" class="nowrap">
-								العين اليسرى: {{ choices.normality[issue.report_data.left_eye] }}
+								العين اليسرى: <br/>
+								{{ choices.normality[issue.report_data.left_eye] }}
 							</td>
 						</tr>
 						<tr>
@@ -125,10 +124,8 @@
 							<td colspan="2">
 								
 							</td>
-							<td colspan="2" rowspan="3" class="bl-0 align-top nowrap">
-								فحص البراز العام: {{ choices.normality[issue.report_data.general_stool_examination] }}
-							</td>
-							<td colspan="2" rowspan="3" class="br-0 align-top left-text nowrap">
+							
+							<td colspan="4" rowspan="3" class="br-0 align-top left-text nowrap">
 								<span class="english-font">General stool examination: {{ get_normality_en(issue.report_data.general_stool_examination) }}</span>
 								<br />
 								<span class="english-font">Worms: {{ issue.report_data.worms || 'nil' }}</span>
@@ -136,6 +133,9 @@
 								<span class="english-font">Bacteria: {{ issue.report_data.bacteria || 'nil' }}</span>
 								<br />
 								<span class="english-font">V.Cholera: {{ issue.report_data.v_cholera || 'nil' }}</span>
+								<br/>
+								فحص البراز العام: {{ choices.normality[issue.report_data.general_stool_examination] }}
+
 							</td>
 						</tr>
 						<tr>
@@ -212,7 +212,7 @@
 								<template v-if="issue.report_data.clinical_examination_of_lungs">&#10004;</template>
 							</td>
 							<td class="nowrap right-text">
-								التهاب الكبد الفيروسي ب
+								التهاب الكبد <br/>الفيروسي ب
 							</td>
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Positive 
@@ -239,7 +239,7 @@
 								<template v-if="issue.report_data.abdominal_clinical_examination">&#10004;</template>
 							</td>
 							<td class="nowrap right-text">
-								التهاب الكبد الفيروسي ج
+								التهاب الكبد<br/> الفيروسي ج
 							</td>
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Positive 
@@ -266,7 +266,7 @@
 								<template v-if="issue.report_data.clinical_examination_of_limbs">&#10004;</template>
 							</td>
 							<td class="nowrap right-text">
-								الالتهابات التناسلية/ السفلس
+								الالتهابات التناسلية/<br/> السفلس
 							</td>
 							<td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
 								Positive 
@@ -499,10 +499,14 @@ td {
 
 
 .font-13 {
-    font-size: 13pt;
+    font-size: 11pt;
 }
 
 .font-14 {
+    font-size: 12pt;
+}
+
+.font-15 {
     font-size: 14pt;
 }
 </style>
