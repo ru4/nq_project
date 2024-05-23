@@ -42,7 +42,7 @@
 							</table>
 						</td>
 						<td rowspan="4">
-							<span style="background: #eee;display: block;min-width: 130px;height: 159px;"></span>
+							<span style="background: #eee;display: block;min-width: 130px;height: 159px;border: 3px solid #000;"></span>
 							<!-- <img src="./static/avatars/010m.jpg" style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle" /> -->
 							<!-- <img :src="issue.client.photo"  style="max-width: 3.8cm; max-height: 5.7cm; border: 2pt solid black; vertical-align: middle"/> -->
 
