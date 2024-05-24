@@ -166,6 +166,18 @@ class ClientViewSet(ModelViewSet):
     filter_backends = [CustomSearchFilter]
     search_fields = ['name', 'normalized_name', '=passport_no']
 
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+
+        # Create an activity stream action
+        # action.send(request.user, verb=f'deleted {instance}', )
+        # self.perform_destroy(instance)
+        
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def perform_destroy(self, instance):
+        instance.delete()
+
     def get_permissions(self):
         if self.action == 'create' or self.action == 'update':
             return [permissions.IsAuthenticated(), app_permissions.IsRECEPTIONIST(), app_permissions.IsOtpVerified()]
