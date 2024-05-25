@@ -80,7 +80,7 @@
                                             <div class="row divide-y">
                                                 <br>
                                                 <div class="col-2">
-                                                    <label class="form-label">العمر</label>
+                                                    <label class="form-label">تاريخ الميلاد</label>
                                                     <div class="form-control-plaintext">{{ client.dob }}</div>
                                                 </div>
                                                 <div class="col-2">
