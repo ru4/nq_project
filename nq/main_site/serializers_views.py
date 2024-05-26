@@ -172,7 +172,7 @@ class ClientViewSet(ModelViewSet):
         # Create an activity stream action
         # action.send(request.user, verb=f'deleted {instance}', )
         # self.perform_destroy(instance)
-        
+
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def perform_destroy(self, instance):
@@ -265,6 +265,12 @@ class ReportViewSet(ModelViewSet):
         # client = serializer.validated_data.get('report_client')
         # if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
         #     raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
+
+        # to check if there is already a report with the same blood sample:
+        height_blood_sample_uid = serializer.initial_data.get('height_blood_sample_uid')
+
+        if Report.objects.filter(height_blood_client__blood_test_uid=height_blood_sample_uid).exists():
+            raise ValidationError({"detail": "يوجد بالفعل فحص لنفس هذه العينة!"})
 
         user = self.request.user
         # if user.groups.filter(name='doctor').exists():
