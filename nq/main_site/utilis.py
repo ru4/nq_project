@@ -70,7 +70,7 @@ def get_changes_between_models(
             if field.name in excludes:
                 continue
 
-            name = field.name
+            name = field.verbose_name
             if get_change(model1, model2, field, resolve_foreignkeys):
                 changes[name] = get_change(model1, model2, field, resolve_foreignkeys)
 
