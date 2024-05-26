@@ -122,6 +122,7 @@ export default {
                 blood_test_uid: '',
                 height: '',
                 client: '',
+                has_report:false,
 
             },
 
@@ -165,6 +166,7 @@ export default {
                 {
                     this.form.height = response.data.height;
                     this.form.moderation_status = response.data.moderation_status;
+                    this.form.has_report = response.data.has_report;
 
                 }
             }
