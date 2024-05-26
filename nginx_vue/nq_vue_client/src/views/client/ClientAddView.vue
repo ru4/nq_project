@@ -283,7 +283,7 @@ export default {
                 dob: '',
                 passport_no: '',
                 date_of_issue: null,
-                place_of_issue: 'aden',
+                place_of_issue: 'عدن',
                 nationality: 'YE',
                 marital_status: 0,
                 occupation: '',
