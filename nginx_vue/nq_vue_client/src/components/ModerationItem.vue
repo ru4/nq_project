@@ -24,7 +24,7 @@
             {{ moderation_object.status }}
         </td>
         <td class="text-right">
-            {{ formate_datetime(moderation_object.by) }}
+            {{ (moderation_object.by) }}
         </td>
         <td class="text-right">
             {{ formate_datetime(moderation_object.on) }}
@@ -82,8 +82,8 @@
                             <tbody>
                                 <tr v-for="value, key in moderation_object.change_list" :key="key">
                                     <td>{{ key }}</td>
-                                    <td>{{ (value[0]) }}</td>
-                                    <td class="fw-bold">{{ (value[1]) }}</td>
+                                    <td> {{ formate_datetime(value[0]) }} </td>
+                                    <td class="fw-bold">{{ formate_datetime(value[1]) }}</td>
                                 </tr>
                                 
                             </tbody>
