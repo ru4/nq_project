@@ -177,7 +177,7 @@
                 <div class="col-12">
           
           <div class="row row-cards">
-            <div  v-if="role == 1 || role == 5" class="col-sm-12 col-lg-6">
+            <div  v-if="role == 1 || role == 5" :class="['col-sm-12', { 'col-lg-6': role === 1 }]">
               <div class="card">
                 <div class="card-body">
                   <h3 class="card-title">العملاء في انتظار نتيجة الفحص</h3>
@@ -236,7 +236,7 @@
               
             </div>
 
-            <div  v-if="role == 1 || role == 4" class="col-sm-12 col-lg-6">
+            <div  v-if="role == 1 || role == 4" :class="['col-sm-12', { 'col-lg-6': role === 1 }]">
               <div class="card">
                 <div class="card-body">
                   <h3 class="card-title">العملاء في انتظار سحب عينة الدم</h3>
