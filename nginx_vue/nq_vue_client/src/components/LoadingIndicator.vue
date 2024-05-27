@@ -15,7 +15,6 @@
   </script>
   
   <style>
-  @import '@/assets/tabler.rtl.css';
 
   .loading-indicator {
   /* Center the loading indicator */

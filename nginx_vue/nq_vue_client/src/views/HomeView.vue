@@ -458,3 +458,19 @@ export default {
 
 
 </script>
+
+
+<style>
+
+
+.table-responsive{
+    overflow: auto;
+    max-height: 300px;
+}
+
+.table-responsive td{
+    max-width: 200px;
+    overflow-x: auto;
+}
+
+</style>
