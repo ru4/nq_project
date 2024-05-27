@@ -288,6 +288,16 @@ class TestsIssueReportViewSet(ModelViewSet):
     search_fields = ['=issue_uid']
     lookup_field = "issue_uid"
 
+    def get_client_ip(self):
+        x_forwarded_for = self.request.META.get('HTTP_X_FORWARDED_FOR')
+        if x_forwarded_for:
+            # X-Forwarded-For might contain multiple IP addresses, in case of multiple proxies.
+            # The first one is the original client's IP address.
+            ip = x_forwarded_for.split(',')[0]
+        else:
+            ip = self.request.META.get('REMOTE_ADDR')
+        return ip
+
     def retrieve(self, request, *args, **kwargs):
         # do your customization here
         pin = self.request.GET.get("pin")
@@ -309,7 +319,8 @@ class TestsIssueReportViewSet(ModelViewSet):
                 action.send(self.request.user, verb=_('viewed report'), action_object=issue,
                             target=issue.report.report_client)
             else:
-                action.send(issue, verb=_('report was viewed from %s' % self.request.META['REMOTE_ADDR']),
+                ip = self.get_client_ip()
+                action.send(issue, verb=_('report was viewed from %s' % ip),
                             target=issue.report.report_client)
 
         if not issue:
