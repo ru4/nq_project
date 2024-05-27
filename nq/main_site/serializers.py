@@ -418,6 +418,12 @@ class ReportSerializer(serializers.ModelSerializer):
         return test
 
     def update(self, instance, validated_data):
+        height_blood_sample_uid = self.initial_data.get('height_blood_sample_uid')
+
+        height_blood_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid)
+
+        validated_data['height'] = height_blood_client.height
+
         with transaction.atomic():
             action.send(self.context['request'].user, verb=_('updated test'), action_object=instance,
                         target=instance.report_client)
