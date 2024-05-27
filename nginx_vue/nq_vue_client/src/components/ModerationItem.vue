@@ -82,8 +82,8 @@
                             <tbody>
                                 <tr v-for="value, key in moderation_object.change_list" :key="key">
                                     <td>{{ key }}</td>
-                                    <td> {{ formate_datetime(value[0]) }} </td>
-                                    <td class="fw-bold">{{ formate_datetime(value[1]) }}</td>
+                                    <td> {{ (value[0]) }} </td>
+                                    <td class="fw-bold">{{ (value[1]) }}</td>
                                 </tr>
                                 
                             </tbody>
