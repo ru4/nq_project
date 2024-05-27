@@ -65,9 +65,9 @@
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">رقم الطلب: {{ issue.client.application_no }}</td>
+						<td class="text-bold font-14 nowrap"> اسم المكتب: {{ issue.client.office_name }}</td>
 					</tr>
 					<tr>
-						<td class="text-bold font-14 nowrap"> اسم المكتب: {{ issue.client.office_name }}</td>
 						<td class="text-bold font-14 nowrap">رقم الخطاب: {{ issue.client.letter_no }}</td>
 						<td class="text-bold font-14 nowrap">تاريخ الخطاب: {{ issue.client.letter_date }}</td>
 
