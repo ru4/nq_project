@@ -38,7 +38,7 @@
 <script>
 
 export default {
-    props: ['pagination_data'],
+    props: ['pagination_data', 'urlArgs'],
 
     data() {
         return {
@@ -52,13 +52,21 @@ export default {
         }
     },
     methods: {
-
+        get_queryString(url){
+            const url_obj = new URL(url);
+            const queryString = url_obj.search;
+            return queryString
+        },
         loadNext() {
-            this.$parent.getData(this.nextUrl);
+            
+            const queryString = this.get_queryString(this.nextUrl)
+            this.$router.replace(queryString, { silent: true });
             this.getIndexingDetails(this.nextUrl);
+
         },
         loadPrev() {
-            this.$parent.getData(this.previousUrl);
+            const queryString = this.get_queryString(this.previousUrl)
+            this.$router.replace(queryString, { silent: true });
             this.getIndexingDetails(this.nextUrl);
         },
 

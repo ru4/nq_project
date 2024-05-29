@@ -190,7 +190,6 @@ export default {
                 const urlParams = new URL(response.request.responseURL);
                 this.urlArgs = urlParams.search
 
-                this.$router.push(this.urlArgs, { silent: true })
             }
             if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
 

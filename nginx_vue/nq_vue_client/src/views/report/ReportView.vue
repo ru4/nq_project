@@ -238,7 +238,6 @@ export default {
     },
     async created() {
         this.urlArgs = window.location.search;
-        this.$router.replace(this.urlArgs, { silent: true })
         this.getData(this.dataUrl + this.urlArgs);
     },
 

@@ -110,7 +110,6 @@ export default {
                 const urlParams = new URL(response.request.responseURL);
                 this.urlArgs = urlParams.search
 
-                this.$router.replace(this.urlArgs, { silent: true })
             }
             if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
 
@@ -126,13 +125,7 @@ export default {
     },
 
 
-    watch: {
-        '$route.query': function (query) {
-            if (Object.keys(query).length === 0) {
-                this.getData(this.dataUrl);
-            }
-        }
-    }
+
 
 };
 

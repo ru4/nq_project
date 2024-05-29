@@ -176,12 +176,7 @@ export default {
 
     methods: {
 
-        loadNext() {
-            this.getData(this.nextUrl)
-        },
-        loadPrev() {
-            this.getData(this.previousUrl)
-        },
+
 
     async deleteClient(clientId) {
         if (confirm("حذف العميل؟") != true) return false;
@@ -209,9 +204,9 @@ export default {
                 this.pagination_data = response.data;
                 this.clients = response.data.results;
 
+
                 const urlParams = new URL(response.request.responseURL);
                 this.urlArgs = urlParams.search
-
                 
 
             }
@@ -225,17 +220,16 @@ export default {
     },
     async created() {
         this.urlArgs = window.location.search;
-        this.$router.replace(this.urlArgs, { silent: true })
         this.getData(this.dataUrl + this.urlArgs);
     },
 
-    watch: {
-        '$route.query': function (query) {
-            if (Object.keys(query).length === 0) {
-                this.getData(this.dataUrl);
-            }
-        }
-    }
+    // watch: {
+    //     '$route.query': function (query) {
+    //         if (Object.keys(query).length === 0) {
+    //             this.getData(this.dataUrl);
+    //         }
+    //     }
+    // }
 
 };
 
