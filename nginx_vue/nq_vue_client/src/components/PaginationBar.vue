@@ -60,13 +60,13 @@ export default {
         loadNext() {
             
             const queryString = this.get_queryString(this.nextUrl)
-            this.$router.replace(queryString, { silent: true });
+            this.$router.push(queryString, { silent: true });
             this.getIndexingDetails(this.nextUrl);
 
         },
         loadPrev() {
             const queryString = this.get_queryString(this.previousUrl)
-            this.$router.replace(queryString, { silent: true });
+            this.$router.push(queryString, { silent: true });
             this.getIndexingDetails(this.nextUrl);
         },
 
