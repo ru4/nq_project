@@ -13,8 +13,18 @@ const getDefaultState = () => {
 };
 export default new Vuex.Store({
   strict: true,
-  plugins: [createPersistedState()],
-  state: getDefaultState(),
+  plugins: [
+    createPersistedState({
+      key: 'report-pin', // adjust this to your app's name
+      paths: ['reportPin'], // only persist the reportPin
+      storage: window.sessionStorage,
+    }),
+    createPersistedState({
+      key: 'states', // adjust this to your app's name
+      paths: ['token', 'user', 'http_error', 'isLoading'], // persist everything except reportPin
+      storage: window.localStorage,
+    }),
+  ],  state: getDefaultState(),
   getters: {
     isLoggedIn: state => {
       if (state.token) return true
