@@ -6,6 +6,7 @@ from django.db.models import fields
 from django.db.models.fields.related import ForeignObject
 from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
+from moderation import moderation
 
 
 def generate_qr_code(data, img_relative_path):
@@ -51,6 +52,32 @@ def get_change(model1, model2, field, resolve_foreignkeys=False):
         return change
 
 
+# to only allow autoapprove for initial office details for clients
+def contains_only_specified_keys(changes):
+    # Define the set of required keys
+    required_keys = {'application no', 'letter no', 'office name', 'letter date', 'modified'}
+
+    # Get the set of keys from the changes dictionary
+    changes_keys = set(changes.keys())
+
+    # Check if the keys in changes match exactly the required keys
+    return changes_keys == required_keys
+
+
+# to check if the initials office data is empty
+def first_items_empty(changes):
+    # Iterate through the dictionary items
+    for key, value in changes.items():
+        if key == 'modified':
+            continue
+
+        # Check if the first item in the tuple is not empty
+        if value[0] != '' and value[0] != 'None':
+            return False
+    # If all first items are empty, return True
+    return True
+
+
 def get_changes_between_models(
         model1, model2, excludes=None, includes=None, resolve_foreignkeys=False
 ):
@@ -75,6 +102,33 @@ def get_changes_between_models(
                 changes[name] = get_change(model1, model2, field, resolve_foreignkeys)
 
     return changes
+
+
+def auto_approve_initial_office_details(instance, user):
+    moderated_object = instance.moderated_object
+
+    # moderated_object = ModeratedObject.objects.get(content_object=instance)
+    changed_obj = moderated_object.changed_object
+
+    moderator = moderation.get_moderator(changed_obj.__class__)
+
+    old_object = moderated_object.get_object_for_this_type()
+    new_object = changed_obj
+
+    changes = get_changes_between_models(
+        old_object,
+        new_object,
+        moderator.fields_exclude,
+        resolve_foreignkeys=moderator.resolve_foreignkeys,
+    )
+    is_only_office_details = contains_only_specified_keys(changes)
+
+    if is_only_office_details:
+        is_office_initial = first_items_empty(changes)
+        if is_office_initial:
+            instance.moderated_object.approve(by=user, reason='Added initial office details!')
+            return True
+    return False
 
 
 def get_user_totp_device(self, user, confirmed=None):

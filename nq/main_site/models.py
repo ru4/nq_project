@@ -4,12 +4,14 @@ from random import randint
 import qrcode
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
+from django.contrib.contenttypes.models import ContentType
 from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 from django_countries.fields import CountryField
 from main_site import utilis
+from moderation.models import ModeratedObject
 # Create your models here.
 from rest_framework.authtoken.models import Token
 

@@ -190,7 +190,6 @@ export default {
                 const urlParams = new URL(response.request.responseURL);
                 this.urlArgs = urlParams.search
 
-                this.$router.replace(this.urlArgs, { silent: true })
             }
             if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
 
@@ -203,6 +202,7 @@ export default {
     },
     async created() {
         this.urlArgs = window.location.search;
+        this.$router.replace(this.urlArgs, { silent: true })
         this.getData(this.dataUrl + this.urlArgs);
 
     },

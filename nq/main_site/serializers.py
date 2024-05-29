@@ -3,7 +3,6 @@ import json
 from actstream import action
 from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
-from django.contrib.contenttypes.models import ContentType
 from django.core import serializers as djs
 from django.core.exceptions import ObjectDoesNotExist, MultipleObjectsReturned
 from django.db import transaction
@@ -11,11 +10,10 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from django_countries.serializers import CountryFieldMixin
 from moderation import moderation
-from moderation.models import ModeratedObject
 from rest_framework import serializers
 
 from .models import *
-from .utilis import get_user_totp_device, get_changes_between_models
+from .utilis import get_user_totp_device, get_changes_between_models, auto_approve_initial_office_details
 
 
 class ModeratedObjectSerializer(serializers.ModelSerializer):
@@ -209,8 +207,16 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
         except ObjectDoesNotExist:
 
             with transaction.atomic():
-                action.send(self.context['request'].user, verb=_('updated client'), target=instance)
-                return super().update(instance=instance, validated_data=validated_data)
+                instance = super().update(instance, validated_data)
+                is_office_initial = auto_approve_initial_office_details(instance, self.context['request'].user)
+                if is_office_initial:
+                    action.send(self.context['request'].user, verb=_('add initial office details to client'),
+                                target=instance)
+
+                else:
+                    action.send(self.context['request'].user, verb=_('updated client'), target=instance)
+
+                return instance
 
         except MultipleObjectsReturned:
             raise serializers.ValidationError({

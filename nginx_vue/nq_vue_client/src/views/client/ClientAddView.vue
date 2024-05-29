@@ -286,15 +286,15 @@ export default {
                 place_of_issue: 'عدن',
                 nationality: 'YE',
                 marital_status: 0,
-                occupation: '',
-                mobile: '',
+                occupation: null,
+                mobile: null,
                 photo: null,
-                moderation_status: '',
+                moderation_status: null,
                 
-                letter_date:'',
-                application_no:'',
-                letter_no:'',
-                office_name:''
+                letter_date:null,
+                application_no:null,
+                letter_no:null,
+                office_name:null
             },
             nationality_choices: [],
             marital_status_choices: [],
