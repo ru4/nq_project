@@ -30,10 +30,7 @@ urlpatterns = [
 ]
 
 urlpatterns += [
-    path('client/count/', CountView.as_view(model=Client)),
-    path('test/count/', CountView.as_view(model=Report)),
-    path('report-issue/count/', CountView.as_view(model=TestsIssueReport)),
-    path('sample/count/', CountView.as_view(model=ClientHeight)),
+    path('all-counts/', AllCountsView.as_view()),
 ]
 
 urlpatterns += router.urls

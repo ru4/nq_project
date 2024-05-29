@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from django.contrib.auth.models import update_last_login
 from django.db.models import Count, Exists, OuterRef
+from django.db.models.fields import NOT_PROVIDED
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -560,12 +561,6 @@ class ClientsWithoutTestReport(ModelViewSet):
             no_reports=Exists(ClientHeight.objects.filter(has_report=False, client=OuterRef('pk')))
         ).filter(no_reports=True)
 
-    def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
-
-from django.db.models.fields import NOT_PROVIDED
-
 
 class ReportDefaultValues(APIView):
     def get(self, request):
@@ -575,11 +570,12 @@ class ReportDefaultValues(APIView):
 
 
 ##dashboard
-class CountView(APIView):
-    model = None
-
+class AllCountsView(APIView):
     def get(self, request):
-        if not self.model:
-            raise ValueError("Model must be specified")
-        count = self.model.objects.count()
-        return Response({'count': count})
+        counts = {
+            'clients': Client.objects.count(),
+            'tests': Report.objects.count(),
+            'report_issues': TestsIssueReport.objects.count(),
+            'blood_samples': ClientHeight.objects.count(),
+        }
+        return Response(counts)

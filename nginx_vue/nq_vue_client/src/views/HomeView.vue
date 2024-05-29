@@ -429,20 +429,17 @@ export default {
 
     async getData() {
 
-      const client_response = await this.axios.get('/api/client/count/');
-      const sample_response = await this.axios.get('/api/sample/count/')
-      const test_response = await this.axios.get('/api/test/count');
-      const report_response = await this.axios.get('/api/report-issue/count');
-
+      const all_counts_response = await this.axios.get('/api/all-counts/');
+     
 
       const client_no_bloodtest_response = await this.axios.get('/api/client-without-bloodtest/')
       const client_no_testreport_response = await this.axios.get('/api/client-without-testreport/')
 
       // set the data returned as tasks
-      this.client_count = client_response?.data.count
-      this.test_count = test_response?.data.count
-      this.report_count = report_response?.data.count
-      this.sample_count = sample_response?.data.count
+      this.client_count = all_counts_response?.data.clients
+      this.test_count = all_counts_response?.data.tests
+      this.report_count = all_counts_response?.data.report_issues
+      this.sample_count = all_counts_response?.data.blood_samples
 
       this.client_no_bloodtest = client_no_bloodtest_response.data.results
       this.client_no_testreport = client_no_testreport_response.data.results
