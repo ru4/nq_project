@@ -38,14 +38,17 @@
 								</tr>
 								<tr>
 									<td style="padding: 0; text-align: center">
-										<img :src="issue.qr_code" style="max-width: 2.5cm; max-height: 2.5cm;" />
+										<img alt="qr code" :src="issue.qr_code" style="max-width: 2.5cm; max-height: 2.5cm;" />
 										<!-- <img src="/static/qr-code.svg" style="max-width: 2.5cm; max-height: 2.5cm;" /> -->
 
 
 									</td>
 								</tr>
 							</table>
-							<span style="display: inline-block;background: #eee;display: inline-block;width: 130px;height: 159px;border: 3px solid #000;"></span>
+							<span style="display: inline-block;background: #eee;display: inline-block;width: 130px;height: 159px;border: 3px solid #000;">
+							<img v-if="allow_photo" :src="issue.client.photo" alt="client photo" style="display: block;"/>
+
+							</span>
 
 						</td>
 						
@@ -542,6 +545,7 @@ export default {
             
 			issue_uid:0,
 			pin:0,
+			allow_photo:false,
         }
     },
     methods:
@@ -551,8 +555,18 @@ export default {
 			return  val.match(/.{1,3}/g).join('-');   
 		},
         async getData() {
+			let response ={};
+			if(!this.pin)
+			{
+				this.pin = this.$store.getters.getReportPin;
+			response = await this.axios.post(`/api/report-issue/${this.issue_uid}/`, 
+                    { pin: this.pin });
+				if(response){
+					this.allow_photo = true;
+				}
 
-            const response = await this.axios.get(`/api/report-issue/${this.issue_uid}/?pin=${this.pin}`);
+			}
+            else {response = await this.axios.get(`/api/report-issue/${this.issue_uid}/?pin=${this.pin}`);}
 
             const options_response = await this.axios.get('/api/choices/');
 

@@ -298,6 +298,30 @@ class TestsIssueReportViewSet(ModelViewSet):
             ip = self.request.META.get('REMOTE_ADDR')
         return ip
 
+    def post(self, request, *args, **kwargs):
+        self.action = 'post'
+
+        pin = request.data.get('pin')
+        auth = request.data.get('auth')
+        issue_uid = self.kwargs.get('issue_uid')
+        # Do something with pin and auth
+        try:
+            issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
+        except Exception as e:
+            raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
+
+        if issue:
+            if auth:
+                return Response({"detail": _("تم المصادقة!")})
+
+            # user = self.request.user
+            ip = self.get_client_ip()
+            action.send(issue, verb=_('report was viewed from %s' % ip),
+                        target=issue.report.report_client)
+
+        serializer = self.get_serializer(issue)
+        return Response(serializer.data)
+
     def retrieve(self, request, *args, **kwargs):
         # do your customization here
         pin = self.request.GET.get("pin")
@@ -315,22 +339,20 @@ class TestsIssueReportViewSet(ModelViewSet):
                 return Response({"detail": _("تم المصادقة!")})
 
             # user = self.request.user
-            if not request.user.is_anonymous:
-                action.send(self.request.user, verb=_('viewed report'), action_object=issue,
-                            target=issue.report.report_client)
-            else:
-                ip = self.get_client_ip()
-                action.send(issue, verb=_('report was viewed from %s' % ip),
-                            target=issue.report.report_client)
+            action.send(self.request.user, verb=_('viewed report'), action_object=issue,
+                        target=issue.report.report_client)
 
-        if not issue:
+        else:
             raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})
 
         serializer = self.get_serializer(issue)
         return Response(serializer.data)
 
     def get_permissions(self):
-        if self.action == "retrieve":
+        if self.action is None:
+            self.action = 'post'
+
+        if self.action == "post":
             return [permissions.AllowAny()]
 
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]

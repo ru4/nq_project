@@ -200,10 +200,21 @@ const routes = [
     }
   }, 
   {
+    path: '/report/issue/:issue_uid',
+    name: 'report_issue_with_pin_outer',
+    component: ReportIssueView,
+    meta: {
+      title: 'مستشفى صابر | تقرير ',
+
+    }
+
+  },  
+  {
     path: '/report/issue/:issue_uid/:pin/',
     name: 'report_issue_with_pin',
     component: ReportIssueView,
     meta: {
+
       title: 'مستشفى صابر | تقرير ',
 
     }

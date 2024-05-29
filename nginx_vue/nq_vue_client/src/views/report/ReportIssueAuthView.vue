@@ -63,9 +63,10 @@ export default {
         async submitForm() {
             if (!this.form.issue_uid || !this.form.pin) {this.form_errors.detail = "الكود ورمز التحقق لايمكن ان يكونا فارغين!"; return;}
 
-          
-                await this.axios.get(`/api/report-issue/${this.form.issue_uid || 0}/?pin=${this.form.pin}&auth=1`).then(() => {
-                    //Perform Success Action
+            const authReportPin = this.form.pin;
+            await this.axios.post(`/api/report-issue/${this.form.issue_uid || 0}/`, 
+                    { pin: authReportPin, auth: 1 })
+                    .then(() => {                    //Perform Success Action
                     if (this.$store.getters.getHttpError) {
 
                         let error_obj = this.$store.getters.getHttpError
@@ -73,8 +74,15 @@ export default {
 
                     }
 
-                    else this.$router.push({ name: 'report_issue_with_pin', params: {pin: this.form.pin, issue_uid: this.form.issue_uid } })
-                }); 
+                    else {
+                            this.$store.dispatch('authReportPin', authReportPin);
+
+                            this.$router.push({ 
+                                name: 'report_issue_with_pin_outer',
+                                params: { issue_uid: this.form.issue_uid } // Passing response data as a prop
+                            })
+                        }                
+                    }); 
         },
 
     },

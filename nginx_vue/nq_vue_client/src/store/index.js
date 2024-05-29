@@ -7,7 +7,8 @@ const getDefaultState = () => {
     token: '',
     user: {},
     http_error:'',
-    isLoading: false 
+    isLoading: false,
+    reportPin: '',
   };
 };
 export default new Vuex.Store({
@@ -24,6 +25,10 @@ export default new Vuex.Store({
     getUser: state => {
       return state.user;
     },
+
+    getReportPin: state =>{
+      return state.reportPin;
+    },
     
     getHttpError: state => {
       return state.http_error;
@@ -35,6 +40,10 @@ export default new Vuex.Store({
     },
     SET_USER: (state, user) => {
       state.user = user;
+    },
+
+    SET_REPORT_PIN:(state, reportPin) => {
+      state.reportPin = reportPin;
     },
    
     SET_HTTP_ERROR:(state, http_error)=>{
@@ -65,6 +74,9 @@ export default new Vuex.Store({
     },
     setLoading: ({ commit }, isLoading) => {
       commit('SET_LOADING', isLoading);
-    }
+    },
+    authReportPin:({ commit }, reportPin) => {
+      commit('SET_REPORT_PIN', reportPin);
+    },
   }
 });
