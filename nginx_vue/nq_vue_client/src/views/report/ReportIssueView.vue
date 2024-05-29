@@ -46,7 +46,7 @@
 								</tr>
 							</table>
 							<span style="display: inline-block;background: #eee;display: inline-block;width: 130px;height: 159px;border: 3px solid #000;">
-							<img v-if="allow_photo" :src="issue.client.photo" alt="client photo" style="display: block;"/>
+							<img v-if="allow_photo" :src="issue.client.photo" alt="client photo" style="display: block;height: 100%;margin: 0 auto;"/>
 
 							</span>
 
