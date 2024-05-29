@@ -7,6 +7,7 @@ from django.db.models.fields.related import ForeignObject
 from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from moderation import moderation
+from moderation.constants import MODERATION_STATUS_PENDING
 
 
 def generate_qr_code(data, img_relative_path):
@@ -104,7 +105,9 @@ def get_changes_between_models(
     return changes
 
 
-def auto_approve_initial_office_details(instance, user):
+def auto_approve_initial_office_details(instance, user, prev_status):
+    if prev_status == MODERATION_STATUS_PENDING:
+        return False
     moderated_object = instance.moderated_object
 
     # moderated_object = ModeratedObject.objects.get(content_object=instance)

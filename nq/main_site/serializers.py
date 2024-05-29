@@ -207,8 +207,10 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
         except ObjectDoesNotExist:
 
             with transaction.atomic():
+                prev_status = instance.moderated_object.status
                 instance = super().update(instance, validated_data)
-                is_office_initial = auto_approve_initial_office_details(instance, self.context['request'].user)
+                is_office_initial = auto_approve_initial_office_details(instance, self.context['request'].user,
+                                                                        prev_status)
                 if is_office_initial:
                     action.send(self.context['request'].user, verb=_('add initial office details to client'),
                                 target=instance)
