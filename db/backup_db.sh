@@ -4,7 +4,7 @@
 BACKUP_FOLDER=/db_backups
 
 # Set the database credentials from environment variables
-DB_USER=${MYSQL_USER}
+DB_USER=root
 DB_PASSWORD=${MYSQL_PASSWORD}
 DB_NAME=${MYSQL_DATABASE}
 
