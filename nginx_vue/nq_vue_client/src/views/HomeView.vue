@@ -429,10 +429,10 @@ export default {
 
     async getData() {
 
-      const client_response = await this.axios.get('/api/client/');
-      const sample_response = await this.axios.get('/api/sample/')
-      const test_response = await this.axios.get('/api/report/');
-      const report_response = await this.axios.get('/api/report-issue/');
+      const client_response = await this.axios.get('/api/client/count/');
+      const sample_response = await this.axios.get('/api/sample/count/')
+      const test_response = await this.axios.get('/api/test/count');
+      const report_response = await this.axios.get('/api/report-issue/count');
 
 
       const client_no_bloodtest_response = await this.axios.get('/api/client-without-bloodtest/')

@@ -572,3 +572,14 @@ class ReportDefaultValues(APIView):
         default_values = {f.name: f.default for f in Report._meta.get_fields() if
                           hasattr(f, 'default') and f.default != NOT_PROVIDED}
         return Response(default_values)
+
+
+##dashboard
+class CountView(APIView):
+    model = None
+
+    def get(self, request):
+        if not self.model:
+            raise ValueError("Model must be specified")
+        count = self.model.objects.count()
+        return Response({'count': count})

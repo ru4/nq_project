@@ -17,6 +17,7 @@ router.register(r'client-without-bloodtest', ClientsWithoutClientHeightViewSet, 
 router.register(r'client-without-testreport', ClientsWithoutTestReport, basename='client-without-testreport')
 
 urlpatterns = [
+
     path('report-default-values/', ReportDefaultValues.as_view()),
 
     path('count-per-day/', ClientReportCountPerDay.as_view(), name='count-per-day'),
@@ -26,6 +27,13 @@ urlpatterns = [
     re_path(r'^totp/create/$', TOTPCreateView.as_view(), name='totp-create'),
     # this is not token but otp
     re_path(r'^totp/login/(?P<token>[0-9]{6})/$', TOTPVerifyView.as_view(), name='totp-login'),
+]
+
+urlpatterns += [
+    path('client/count/', CountView.as_view(model=Client)),
+    path('test/count/', CountView.as_view(model=Report)),
+    path('report-issue/count/', CountView.as_view(model=TestsIssueReport)),
+    path('sample/count/', CountView.as_view(model=ClientHeight)),
 ]
 
 urlpatterns += router.urls
