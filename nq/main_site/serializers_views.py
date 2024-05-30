@@ -15,6 +15,7 @@ from rest_framework import status
 from rest_framework import views, permissions
 from rest_framework.authtoken.serializers import AuthTokenSerializer
 from rest_framework.compat import coreapi, coreschema
+from rest_framework.decorators import action as rest_action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.schemas import ManualSchema
@@ -299,7 +300,8 @@ class TestsIssueReportViewSet(ModelViewSet):
             ip = self.request.META.get('REMOTE_ADDR')
         return ip
 
-    def post(self, request, *args, **kwargs):
+    @rest_action(detail=True, methods=['post'])
+    def report_out(self, request, *args, **kwargs):
 
         pin = request.data.get('pin')
         auth = request.data.get('auth')
@@ -349,7 +351,7 @@ class TestsIssueReportViewSet(ModelViewSet):
         return Response(serializer.data)
 
     def get_permissions(self):
-        if self.request.method == 'POST':
+        if self.action == 'report_out':
             return [permissions.AllowAny()]
 
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]

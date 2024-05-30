@@ -559,8 +559,8 @@ export default {
 			if(!this.pin)
 			{
 				this.pin = this.$store.getters.getReportPin;
-			response = await this.axios.post(`/api/report-issue/${this.issue_uid}/`, 
-                    { pin: this.pin });
+				response = await this.axios.post(`/api/report-issue/${this.issue_uid}/report_out/`, { pin: this.pin });
+				
 				if(response){
 					this.allow_photo = true;
 				}
