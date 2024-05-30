@@ -300,7 +300,6 @@ class TestsIssueReportViewSet(ModelViewSet):
         return ip
 
     def post(self, request, *args, **kwargs):
-        self.action = 'post'
 
         pin = request.data.get('pin')
         auth = request.data.get('auth')
@@ -350,10 +349,8 @@ class TestsIssueReportViewSet(ModelViewSet):
         return Response(serializer.data)
 
     def get_permissions(self):
-        if self.action is None:
-            self.action = 'post'
-
-        if self.action == "post":
+        a = self.request.method
+        if self.request.method == 'POST':
             return [permissions.AllowAny()]
 
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
