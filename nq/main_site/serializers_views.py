@@ -349,7 +349,6 @@ class TestsIssueReportViewSet(ModelViewSet):
         return Response(serializer.data)
 
     def get_permissions(self):
-        a = self.request.method
         if self.request.method == 'POST':
             return [permissions.AllowAny()]
 
