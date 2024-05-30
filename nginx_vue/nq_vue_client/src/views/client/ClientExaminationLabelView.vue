@@ -16,7 +16,10 @@
 					
 					
 				</table>
-				<button class="printPageButton" onclick="window.print();return false;">طباعة</button><button class="printPageButton" onclick="history.back()">عودة</button>
+				<div class="printPageButton">
+					<button class="btn" onclick="window.print();return false;">طباعة</button>
+					<button class="btn" @click="goBackOrClose">عودة</button>
+				</div>
 			</article>
 		</section>
 	</body>
@@ -27,12 +30,13 @@
 @media print {
   .printPageButton {
     display: none;
+	height: 0.984in;
   }
   
 }
 
 body {
-    width: 1.514in; height: 0.984in;
+    width: 1.514in; 
 }
 
 table {
@@ -114,6 +118,13 @@ export default {
     },
     methods:
     {
+		goBackOrClose() {
+			if (window.history.length > 1) {
+				window.history.back();
+			} else {
+				window.close();
+			}
+		},
 		get_issue_uid(val)
 		{
 			return  val.match(/.{1,3}/g).join('-');   

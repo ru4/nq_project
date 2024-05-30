@@ -131,7 +131,7 @@
 
                                 <div class="card-footer text-end">
                                     <div class="d-flex order-reversed">
-                                        <!-- <a href="#" class="btn btn-link">إلغاء</a> -->
+                                        <a href="#" onclick="history.back()" class="btn">إلغاء</a>
                                         <button type="submit" class="btn btn-primary ms-auto">حفظ</button>
                                     </div>
                                 </div>
