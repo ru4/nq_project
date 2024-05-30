@@ -207,13 +207,7 @@ export default {
     },
 
 
-    watch: {
-        '$route.query': function (query) {
-            if (Object.keys(query).length === 0) {
-                this.getData(this.dataUrl);
-            }
-        }
-    }
+
 
 };
 
