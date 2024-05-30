@@ -9,5 +9,5 @@ COMMAND="cd $WORK_DIR && docker compose up -d rclone0 rclone1"
 # Check if the command already exists in cron
 if ! crontab -l | grep -q "$COMMAND"; then
   # Add the command to cron if it doesn't exist
-  crontab -l | { cat; echo "0 0 * * * $COMMAND"; } | crontab -
+  crontab -l | { cat; echo "0 2 * * * $COMMAND"; } | crontab -
 fi
