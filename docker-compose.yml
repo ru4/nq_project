@@ -53,23 +53,13 @@ services:
       - 3306
     volumes:
       - db_volume:/var/lib/mysql
+      - ./backup/db:/db_backups
+
     env_file:
       - ./.env.db
     networks:
       - nq_net
 
-  #to compress db
-  db_backup:
-    image: nq_project_db
-    volumes:
-      - ./backup/db:/db_backups
-    command: [ "sh", "-c", "bash /backup_db.sh" ]
-    env_file:
-      - ./.env.db
-    networks:
-      - nq_net
-    depends_on:
-      - db
 
   #to sync media
   rclone0:
