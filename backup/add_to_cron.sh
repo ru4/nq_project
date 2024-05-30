@@ -4,7 +4,7 @@
 WORK_DIR="/home/ubuntu/nq_project"
 
 # Set the command to add to cron
-COMMAND="cd $WORK_DIR && docker compose up -d db_backup rclone0 rclone1"
+COMMAND="cd $WORK_DIR && docker compose up -d rclone0 rclone1"
 
 # Check if the command already exists in cron
 if ! crontab -l | grep -q "$COMMAND"; then
