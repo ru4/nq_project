@@ -160,7 +160,7 @@
                                                         <div class="invalid-feedback">{{ form_errors.left_eye?.[0] }}
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-12 mb-4">
                                                         <label class="form-label">امراض العيون الأخرى </label>
                                                         <input class="form-control"
                                                             :class="form_errors.other_eyes_illnesses ? 'is-invalid' : ''"
@@ -172,7 +172,7 @@
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-12 col-lg-6 mb-4">
+                                                    <!-- <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> السمع</label>
                                                         <select class="form-control"
                                                             :class="form_errors.hearing ? 'is-invalid' : ''"
@@ -183,7 +183,7 @@
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hearing?.[0] }}
                                                         </div>
-                                                    </div>
+                                                    </div> -->
                                                     <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> أشعة الصدر C.X.R </label>
                                                         <select class="form-control"
@@ -209,7 +209,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label"> السمع</label>
+                                                        <label class="form-label"> قوة السمع</label>
                                                         <select class="form-control"
                                                             :class="form_errors.hearing ? 'is-invalid' : ''"
                                                             v-model="form.hearing">
