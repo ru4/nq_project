@@ -580,17 +580,17 @@ class AllCountsView(APIView):
 
 class Upgrade(APIView):
     def get(self, request):
-        reports = Report.objects.filter(client_data__isnull=True)
-        for report in reports:
-            client = report.report_client
-            report.client_data = ClientSerializer(client).data
-            if not report.b_sugar:
-                report.b_sugar = "97"
-
-            report_prev_status = report.moderated_object.status
-            report.save()
-            if report_prev_status != MODERATION_STATUS_PENDING:
-                report.moderated_object.approve(by=report.created_by,
-                                                reason='Added initial office details!')
+        # reports = Report.objects.filter(client_data__isnull=True)
+        # for report in reports:
+        #     client = report.report_client
+        #     report.client_data = ClientSerializer(client).data
+        #     if not report.b_sugar:
+        #         report.b_sugar = "97"
+        #
+        #     report_prev_status = report.moderated_object.status
+        #     report.save()
+        #     if report_prev_status != MODERATION_STATUS_PENDING:
+        #         report.moderated_object.approve(by=report.created_by,
+        #                                         reason='Added initial office details!')
 
         return Response("ok")
