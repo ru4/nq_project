@@ -584,6 +584,9 @@ class Upgrade(APIView):
         for report in reports:
             client = report.report_client
             report.client_data = ClientSerializer(client).data
+            if not report.b_sugar:
+                report.b_sugar = "97"
+
             report_prev_status = report.moderated_object.status
             report.save()
             if report_prev_status != MODERATION_STATUS_PENDING:
