@@ -373,6 +373,7 @@ class ActionViewSet(ModelViewSet):
     search_fields = ['verb']
 
     def get_queryset(self):
+        
         queryset = self.queryset
         actor_id = self.request.GET.get('actor')
         from_date = self.request.GET.get('fromDate')

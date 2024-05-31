@@ -463,7 +463,6 @@ export default {
 .table-responsive{
     overflow: auto;
     max-height: 300px;
-    min-height: auto;
 }
 
 .table-responsive td{
