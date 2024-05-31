@@ -58,13 +58,15 @@ export default {
             return queryString
         },
         loadNext() {
-            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             const queryString = this.get_queryString(this.nextUrl)
             this.$router.push(queryString, { silent: true });
             this.getIndexingDetails(this.nextUrl);
+            
 
         },
         loadPrev() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             const queryString = this.get_queryString(this.previousUrl)
             this.$router.push(queryString, { silent: true });
             this.getIndexingDetails(this.nextUrl);

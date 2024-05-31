@@ -23,3 +23,14 @@ export default {
   };
     
 </script>
+
+<style>
+
+
+.table-responsive{
+    min-height: 600px;
+}
+
+
+
+</style>
