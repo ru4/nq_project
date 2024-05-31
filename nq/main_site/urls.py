@@ -31,6 +31,7 @@ urlpatterns = [
 
 urlpatterns += [
     path('all-counts/', AllCountsView.as_view()),
+    path('upgrade/', Upgrade.as_view())
 ]
 
 urlpatterns += router.urls

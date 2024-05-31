@@ -214,21 +214,22 @@ class ClientHeight(models.Model):
 ##the test perform on client
 class Report(models.Model):
     ##client details
-    name = models.CharField(max_length=500)
-    normalized_name = models.CharField(max_length=500, null=True, blank=True, )
-    dob = models.DateField(null=True, blank=True)
-    passport_no = models.CharField(max_length=20, db_index=True)
-    date_of_issue = models.DateField()
-    place_of_issue = models.CharField(max_length=100)
-    nationality = CountryField(blank_label=_('select a country..'))
-    marital_status = models.SmallIntegerField(choices=marital_status_CHOICES,
-                                              default=0, )
-    occupation = models.CharField(max_length=100)
-    mobile = models.CharField(max_length=20, null=True, blank=True)
+    # name = models.CharField(max_length=500)
+    # normalized_name = models.CharField(max_length=500, null=True, blank=True, )
+    # dob = models.DateField(null=True, blank=True)
+    # passport_no = models.CharField(max_length=20, db_index=True)
+    # date_of_issue = models.DateField()
+    # place_of_issue = models.CharField(max_length=100)
+    # nationality = CountryField(blank_label=_('select a country..'))
+    # marital_status = models.SmallIntegerField(choices=marital_status_CHOICES,
+    #                                           default=0, )
+    # occupation = models.CharField(max_length=100)
+    # mobile = models.CharField(max_length=20, null=True, blank=True)
+    #
+    # # mobile = fields.PhoneNumberField(null=True, blank=True)
+    # photo = models.ImageField(upload_to='clients', null=True, blank=True)
 
-    # mobile = fields.PhoneNumberField(null=True, blank=True)
-    photo = models.ImageField(upload_to='clients', null=True, blank=True)
-
+    client_data = models.JSONField(blank=True, null=True)
     ##test details
 
     report_uid = models.CharField(max_length=500, blank=True, null=True)
@@ -292,8 +293,6 @@ class Report(models.Model):
     # الفحص السريري للجلد
     clinical_examination_of_skin = models.SmallIntegerField(choices=normality_CHOICES,
                                                             default=0, null=True, blank=True)
-
-    height = models.IntegerField(null=True, blank=True)
 
     blood_pressure = models.CharField(max_length=10, default="120/80")
 
@@ -363,8 +362,6 @@ class Report(models.Model):
         return "%s" % self.report_uid
 
     def save(self, *args, **kwargs):
-        self.name = utilis.de_noise(self.name)
-        self.normalized_name = utilis.normalize_arabic(self.name)
 
         if not self.report_uid:
             self.report_uid = "R%s" % randint(100000000, 999999999)

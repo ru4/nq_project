@@ -9,7 +9,7 @@ RUN microdnf update -y && microdnf install -y cronie
 # Ensure /etc/cron.d directory exists
 RUN mkdir -p /etc/cron.d
 
-RUN echo "0 0 * * * /backup_db.sh >> /var/log/cron.log 2>&1" > /etc/cron.d/backup_db
+RUN echo "46 0 * * * /backup_db.sh >> /var/log/cron.log 2>&1" > /etc/cron.d/backup_db
 
 
 # Apply cron job
@@ -20,3 +20,10 @@ RUN touch /var/log/cron.log
 
 # Ensure the entrypoint script is executable
 RUN chmod +x /backup_db.sh
+
+
+# Add a script to run both MySQL and crond
+COPY start.sh /start.sh
+RUN chmod +x /start.sh
+
+ENTRYPOINT ["/start.sh"]

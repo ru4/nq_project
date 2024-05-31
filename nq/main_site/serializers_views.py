@@ -8,7 +8,6 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_countries import countries
 from django_filters.rest_framework import DjangoFilterBackend
-from moderation.constants import MODERATION_STATUS_PENDING
 from rest_framework import filters
 from rest_framework import parsers, renderers
 from rest_framework import status
@@ -577,3 +576,18 @@ class AllCountsView(APIView):
             'blood_samples': ClientHeight.objects.count(),
         }
         return Response(counts)
+
+
+class Upgrade(APIView):
+    def get(self, request):
+        reports = Report.objects.filter(client_data__isnull=True)
+        for report in reports:
+            client = report.report_client
+            report.client_data = ClientSerializer(client).data
+            report_prev_status = report.moderated_object.status
+            report.save()
+            if report_prev_status != MODERATION_STATUS_PENDING:
+                report.moderated_object.approve(by=report.created_by,
+                                                reason='Added initial office details!')
+
+        return Response("ok")

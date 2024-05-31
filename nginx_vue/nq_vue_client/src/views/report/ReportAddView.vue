@@ -16,7 +16,7 @@
                             <h2 v-else class="page-title">
                                 إضافة فحص جديد
                             </h2>
-                            <h3 v-if="report_client_name" class="card-subtitle m-2">لـ: {{ report_client_name }}</h3>
+                            <h3 v-if="client_data" class="card-subtitle m-2">لـ: {{ client_data.name }}</h3>
                         </div>
                     </div>
                 </div>
@@ -280,14 +280,10 @@
                                                     <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">طول العميل</label>
                                                         <div class="input-group mb-2">
-                                                            <input disabled  class="form-control"
-                                                                :class="form_errors.height ? 'is-invalid' : ''"
-                                                                v-model="report_client_height" />
+                                                            <input disabled  class="form-control" v-model="client_data.last_height" />
                                                             <span class="input-group-text">
                                                                 سنتيمتر
                                                             </span>
-                                                            <div class="invalid-feedback">{{ form_errors.height?.[0] }}
-                                                            </div>
                                                         </div>
                                                     </div>
 
@@ -590,68 +586,18 @@ export default {
     },
     data() {
         return {
-            form: {
-                client_uid :'',
-                report_client: '',
-                height_blood_sample_uid: '',
-
-                attachment: null,
-                id: '',
-                report_uid: '',
-                report_doctor2: '',
-                report_date: null,
-                blood_pressure: '',
-
-                b_sugar: '',
-                b_urea: "",
-                tbs: "",
-                height: "",
-
-                history_of_respiratory_diseases: 0,
-                mental_illnesses: 0,
-                right_eye: 0,
-                left_eye: 0,
-                other_eyes_illnesses: '',
-                hearing: 0,
-                chest_xray: 0,
-                ecg: 0,
-                clinical_examination_of_lungs: 0,
-                abdominal_clinical_examination: 0,
-                clinical_examination_of_limbs: 0,
-                clinical_examination_of_skin: 0,
-                general_examination_notes: '',
-
-                general_urine_examination: 0,
-                sugar: '',
-                albumin: '',
-                general_stool_examination: 0,
-                worms: '',
-                bacteria: '',
-                v_cholera: '',
-
-                hiv: 0,
-                hbsag: 0,
-                hcv: 0,
-                vdrl: 0,
-
-                lab_tests_notes: '',
-                result: 0,
-
-                moderation_status: '',
-
-
-            },
+            form: {},
             nationality_choices: [],
             marital_status_choices: [],
             // place_of_issue_choices: [],
 
-            report_client_name: '',
-            report_client_height:'',
             msg: '',
             form_errors: {},
 
             post_method: this.axios.post,
             url: `/api/report/`,
+            client_data:{}
+
         }
     },
 
@@ -694,10 +640,8 @@ export default {
                 // set the data returned as tasks
                 if (response) {
                     this.form = response.data;
-                    this.report_client_name = this.form.name;
-                    this.report_client_height = this.form.height;
 
-
+                    this.client_data = response.data.client_data;
                 }
                 delete this.form.report_client;
 
@@ -719,26 +663,15 @@ export default {
 
                 // set the data returned as tasks
                 if (response) {
-                    this.report_client_name = response.data.client_name;
-                    this.report_client_height = response.data.height;
                     this.form.report_client  = response.data.client;
         
                     // #report date
                     this.form.report_date = response.data.created;
 
-                }
-                if (this.form.report_client){
-                    const client_response = await this.axios.get(`/api/client/${this.form.report_client}/`)
+                    this.client_data['last_height'] = response.data.height;
+                    this.client_data['name'] = response.data.client_name;
 
-                    this.form.dob = client_response.data.dob;
-                    this.form.mobile = client_response.data.mobile;
-                    this.form.name = client_response.data.name;
-                    this.form.passport_no = client_response.data.passport_no;
-                    this.form.date_of_issue = client_response.data.date_of_issue;
-                    this.form.place_of_issue = client_response.data.place_of_issue;
-                    this.form.nationality = client_response.data.nationality;
-                    this.form.marital_status = client_response.data.marital_status;
-                    this.form.occupation = client_response.data.occupation;
+
 
                 }
 

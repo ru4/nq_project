@@ -9,11 +9,11 @@
 				<table style="width: 100%;">
 					<tr>
 						<td colspan="2" class="text-bold nowrap font-14">
-							<span class="font-15">الاسم: {{ issue.client.name }}</span>
+							<span class="font-15">الاسم: {{ issue.report_data?.client_data?.name }}</span>
 							<br/>
-							<span class="font-13">تاريخ الميلاد: {{ issue.client.dob }}</span>
+							<span class="font-13">تاريخ الميلاد: {{ issue.report_data?.client_data?.dob }}</span>
 							<br/>
-							<span class="font-13">تاريخ الفحص: {{ issue.report_data.report_date }}</span>
+							<span class="font-13">تاريخ الفحص: {{ issue.report_data?.report_date }}</span>
 						</td>
 						
 						
@@ -46,7 +46,7 @@
 								</tr>
 							</table>
 							<span style="display: inline-block;background: #eee;display: inline-block;width: 130px;height: 159px;border: 3px solid #000;">
-							<img v-if="allow_photo" :src="issue.client.photo" alt="client photo" style="display: block;height: 100%;margin: 0 auto;"/>
+							<img v-if="allow_photo" :src="issue.report_data?.client_data?.photo" alt="client photo" style="display: block;height: 100%;margin: 0 auto;"/>
 
 							</span>
 
@@ -54,25 +54,25 @@
 						
 					</tr>
 					<tr>
-						<td class="text-bold font-14 nowrap">الجنسية: {{ choices.nationality[issue.client.nationality] }}</td>
-						<td class="text-bold font-14 nowrap">رقم الجواز: {{ issue.client.passport_no }}</td>
+						<td class="text-bold font-14 nowrap">الجنسية: {{ choices.nationality[issue.report_data?.client_data?.nationality] }}</td>
+						<td class="text-bold font-14 nowrap">رقم الجواز: {{ issue.report_data?.client_data?.passport_no }}</td>
 					</tr>
 					<tr>
-						<td class="text-bold font-14 nowrap">الحالة الاجتماعية: {{ choices.marital_status[issue.client.marital_status] }}</td>
-						<td class="text-bold font-14 nowrap">مكان إصدار الجواز: {{ issue.client.place_of_issue }}</td>
+						<td class="text-bold font-14 nowrap">الحالة الاجتماعية: {{ choices.marital_status[issue.report_data?.client_data?.marital_status] }}</td>
+						<td class="text-bold font-14 nowrap">مكان إصدار الجواز: {{ issue.report_data?.client_data?.place_of_issue }}</td>
 					</tr>
 					<tr>
-						<td class="text-bold font-14 nowrap">المهنة: {{ issue.client.occupation }}</td>
+						<td class="text-bold font-14 nowrap">المهنة: {{ issue.report_data?.client_data?.occupation }}</td>
 
-						<td class="text-bold font-14 nowrap">تاريخ إصدار الجواز: {{ issue.client.date_of_issue }}</td>
+						<td class="text-bold font-14 nowrap">تاريخ إصدار الجواز: {{ issue.report_data?.client_data?.date_of_issue }}</td>
 					</tr>
 					<tr>
-						<td class="text-bold font-14 nowrap">رقم الطلب: {{ issue.client.application_no }}</td>
-						<td class="text-bold font-14 nowrap"> اسم المكتب: {{ issue.client.office_name }}</td>
+						<td class="text-bold font-14 nowrap">رقم الطلب: {{ issue.report_data?.client_data?.application_no }}</td>
+						<td class="text-bold font-14 nowrap"> اسم المكتب: {{ issue.report_data?.client_data?.office_name }}</td>
 					</tr>
 					<tr>
-						<td class="text-bold font-14 nowrap">رقم الخطاب: {{ issue.client.letter_no }}</td>
-						<td class="text-bold font-14 nowrap">تاريخ الخطاب: {{ issue.client.letter_date }}</td>
+						<td class="text-bold font-14 nowrap">رقم الخطاب: {{ issue.report_data?.client_data?.letter_no }}</td>
+						<td class="text-bold font-14 nowrap">تاريخ الخطاب: {{ issue.report_data?.client_data?.letter_date }}</td>
 
 					</tr>
 				</table>
@@ -319,7 +319,7 @@
 								الطول
 							</td>
 							<td colspan="2" class="center-text">
-								{{ issue.report_data.height }} سنتيمتر
+								{{ issue.report_data.client_data?.last_height }} سنتيمتر
 							</td>
 							<td colspan="1" class="nowrap bl-0">
 								نسبة السكر في الدم:
@@ -527,7 +527,6 @@ export default {
 				random_pin:'',
 				qr_code:'',
 				report_data:{},
-				client:{},
 				doctor:{},
 				created:'',
 				status:1,
@@ -591,18 +590,7 @@ export default {
 			return "Normal";
 		},
 
-        get_last_date_tests() {
-            return this.reports[0]?.report_date || "لا يوجد";
-        },
-        get_nationality(key) {
-            return this.nationality_choices.find(o => o.value === key)?.display_name;
-        },
-        get_marital_status(key) {
-            return this.marital_status_choices.find(o => o.value === key)?.display_name;
-        },
-        // get_place_of_issue(key) {
-        //     return this.place_of_issue_choices.find(o => o.value === key)?.display_name;
-        // }
+
 
     },
     async created() {
