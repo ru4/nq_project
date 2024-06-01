@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from django.contrib.auth.models import update_last_login
-from django.db.models import Exists
+from django.db.models import Exists, OuterRef, Count
 from django.db.models.fields import NOT_PROVIDED
 from django.db.models.functions import TruncDate
 from django.utils import timezone

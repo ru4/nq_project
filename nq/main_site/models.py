@@ -406,7 +406,7 @@ class TestsIssueReport(models.Model):
                 return self.save()
         if not self.random_pin:
             self.random_pin = randint(10000, 99999)
-
+        
         TestsIssueReport.objects.filter(report=self.report).update(status=0)
         super().save()
 
