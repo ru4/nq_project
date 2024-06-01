@@ -13,7 +13,7 @@
 							<br/>
 							<span class="font-13">تاريخ الميلاد: {{ issue.client_data?.dob }}</span>
 							<br/>
-							<span class="font-13">تاريخ الفحص: {{ issue.report_date }}</span>
+							<span class="font-13">تاريخ الفحص: {{ issue.report_data.report_date }}</span>
 						</td>
 						
 						
