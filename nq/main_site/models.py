@@ -390,6 +390,8 @@ class TestsIssueReport(models.Model):
     status = models.SmallIntegerField(choices=status_CHOICES,
                                       default=1, null=True, blank=True, db_index=True)
 
+    client_data = models.JSONField(blank=True, null=True)
+
     class Meta:
         ordering = ['-created']
 

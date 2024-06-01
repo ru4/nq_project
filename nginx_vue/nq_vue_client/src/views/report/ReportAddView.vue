@@ -16,7 +16,7 @@
                             <h2 v-else class="page-title">
                                 إضافة فحص جديد
                             </h2>
-                            <h3 v-if="client_data" class="card-subtitle m-2">لـ: {{ client_data.name }}</h3>
+                            <h3 class="card-subtitle m-2">لـ: {{ form.sample_data?.client_name }}</h3>
                         </div>
                     </div>
                 </div>
@@ -280,7 +280,8 @@
                                                     <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">طول العميل</label>
                                                         <div class="input-group mb-2">
-                                                            <input disabled  class="form-control" v-model="client_data.last_height" />
+                                                            <input v-if="form.sample_data" disabled 
+                                                             class="form-control" v-model="form.sample_data.height" />
                                                             <span class="input-group-text">
                                                                 سنتيمتر
                                                             </span>
@@ -596,7 +597,6 @@ export default {
 
             post_method: this.axios.post,
             url: `/api/report/`,
-            client_data:{}
 
         }
     },
@@ -641,9 +641,7 @@ export default {
                 if (response) {
                     this.form = response.data;
 
-                    this.client_data = response.data.client_data;
                 }
-                delete this.form.report_client;
 
                 this.post_method = this.axios.put;
                 this.url = `/api/report/${this.form.report_uid}/`;
@@ -661,21 +659,19 @@ export default {
 
                 const response = await this.axios.get(`/api/sample/${this.form.height_blood_sample_uid}/`);
 
-                // set the data returned as tasks
-                if (response) {
-                    this.form.report_client  = response.data.client;
-        
-                    // #report date
-                    this.form.report_date = response.data.created;
+                    // set the data returned as tasks
+                    if (response) {
 
-                    this.client_data['last_height'] = response.data.height;
-                    this.client_data['name'] = response.data.client_name;
+                        // #report date
+                        this.form.report_date = response.data.created;
 
+                        this.form['sample_data']= response.data;
+                        // this.form.sample_data['client_name'] = response.data.client_name;
 
 
-                }
+                    }
 
-                this.form.report_client_id = this.form.report_client;
+
                 this.post_method = this.axios.post;
                 this.url = `/api/report/`;
 

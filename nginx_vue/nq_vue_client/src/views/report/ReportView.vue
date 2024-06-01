@@ -230,7 +230,7 @@ export default {
                     issue.status = 0;
                 });
 
-                report.reports_issues.push(issue_response.data);
+                report.reports_issues.unshift(issue_response.data);
 
             });
         },

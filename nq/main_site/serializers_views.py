@@ -1,13 +1,14 @@
 from datetime import datetime, timedelta
 
 from django.contrib.auth.models import update_last_login
-from django.db.models import Count, Exists, OuterRef
+from django.db.models import Exists
 from django.db.models.fields import NOT_PROVIDED
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_countries import countries
 from django_filters.rest_framework import DjangoFilterBackend
+from moderation.constants import MODERATION_STATUS_PENDING
 from rest_framework import filters
 from rest_framework import parsers, renderers
 from rest_framework import status
@@ -373,7 +374,7 @@ class ActionViewSet(ModelViewSet):
     search_fields = ['verb']
 
     def get_queryset(self):
-        
+
         queryset = self.queryset
         actor_id = self.request.GET.get('actor')
         from_date = self.request.GET.get('fromDate')
