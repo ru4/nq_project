@@ -265,7 +265,7 @@ class Report(models.Model):
     left_eye = models.SmallIntegerField(choices=normality_CHOICES,
                                         default=0, null=True, blank=True)
 
-    other_eyes_illnesses = models.TextField(null=True, blank=True)
+    other_eyes_illnesses = models.TextField(null=True, blank=True, default='')
 
     # hearing
     hearing = models.SmallIntegerField(choices=normality_CHOICES,
@@ -296,7 +296,7 @@ class Report(models.Model):
 
     blood_pressure = models.CharField(max_length=10, default="120/80")
 
-    general_examination_notes = models.TextField(null=True, blank=True)
+    general_examination_notes = models.TextField(null=True, blank=True, default='')
 
     # LAB TESTS
     ##urine
@@ -341,7 +341,7 @@ class Report(models.Model):
     # نسبة الصفراء في الدم
     tbs = models.FloatField(default="0.3")
 
-    lab_tests_notes = models.TextField(null=True, blank=True)
+    lab_tests_notes = models.TextField(null=True, blank=True, default='')
 
     result = models.SmallIntegerField(choices=fittness_CHOICES,
                                       default=0, null=True, blank=True)
