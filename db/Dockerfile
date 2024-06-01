@@ -9,7 +9,7 @@ RUN microdnf update -y && microdnf install -y cronie
 # Ensure /etc/cron.d directory exists
 RUN mkdir -p /etc/cron.d
 
-RUN echo "46 0 * * * /backup_db.sh >> /var/log/cron.log 2>&1" > /etc/cron.d/backup_db
+RUN echo "0 0 * * * /backup_db.sh >> /var/log/cron.log 2>&1" > /etc/cron.d/backup_db
 
 
 # Apply cron job
