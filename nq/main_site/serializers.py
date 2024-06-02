@@ -38,7 +38,7 @@ class ModeratedObjectSerializer(serializers.ModelSerializer):
         changes = get_changes_between_models(
             old_object,
             new_object,
-            moderator.fields_exclude,
+            moderator.fields_exclude + ['normalized_name'],
             resolve_foreignkeys=moderator.resolve_foreignkeys,
         )
 
