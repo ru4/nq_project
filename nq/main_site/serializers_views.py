@@ -189,6 +189,9 @@ class ClientViewSet(ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
+    def perform_update(self, serializer):
+        serializer.save(modified_by=self.request.user)
+
 
 class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
     queryset = ClientHeight.objects.all()
@@ -214,6 +217,9 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
             raise ValidationError({"detail": "تم اخذ عينة للعميل بالفعل!"})
 
         serializer.save(created_by=self.request.user)
+
+    def perform_update(self, serializer):
+        serializer.save(modified_by=self.request.user)
 
 
 # class DoctorViewSet(ModelViewSet):
@@ -280,6 +286,9 @@ class ReportViewSet(ModelViewSet):
         serializer.validated_data['report_date'] = user
 
         serializer.save(created_by=self.request.user)
+
+    def perform_update(self, serializer):
+        serializer.save(modified_by=self.request.user)
 
 
 class TestsIssueReportViewSet(ModelViewSet):
@@ -364,6 +373,9 @@ class TestsIssueReportViewSet(ModelViewSet):
             raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
 
         serializer.save(created_by=self.request.user)
+
+    def perform_update(self, serializer):
+        serializer.save(modified_by=self.request.user)
 
 
 class ActionViewSet(ModelViewSet):

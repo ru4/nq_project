@@ -12,7 +12,7 @@
             {{ moderation_object.status }}
         </td>
         <td class="text-right">
-            {{ (moderation_object.by) }}
+            {{ (moderation_object.modified_by || moderation_object.by) }}
         </td>
         <td class="text-right">
             {{ formate_datetime(moderation_object.updated) }}

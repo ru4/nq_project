@@ -112,6 +112,9 @@ class Client(models.Model):
     created_by = models.ForeignKey(User, related_name="%(class)s_reviewed_objs",
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="أنشأه")
 
+    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
+                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
+
     name = models.CharField(max_length=500, verbose_name="الاسم")
     normalized_name = models.CharField(max_length=500, null=True, blank=True)
     # dob = models.DateField()
@@ -158,6 +161,9 @@ class ClientHeight(models.Model):
 
     created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
+
+    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
+                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
 
     client = models.ForeignKey(Client, related_name='heights', on_delete=models.CASCADE, db_index=True, )
 
@@ -241,6 +247,9 @@ class Report(models.Model):
 
     created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="أنشأه")
+
+    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
+                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
 
     report_doctor2 = models.ForeignKey(User, related_name="doctors", on_delete=models.CASCADE, db_index=True,
                                        verbose_name="الطبيب")
@@ -389,6 +398,9 @@ class TestsIssueReport(models.Model):
 
     created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True)
+
+    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
+                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
 
     report = models.ForeignKey(Report, related_name='reports_issues', on_delete=models.CASCADE, db_index=True)
 

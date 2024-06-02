@@ -20,11 +20,12 @@ class ModeratedObjectSerializer(serializers.ModelSerializer):
     content_type = serializers.SerializerMethodField(read_only=True)
     status = serializers.SerializerMethodField(read_only=True)
     change_list = serializers.SerializerMethodField(read_only=True)
+    modified_by = serializers.CharField(read_only=True, source="changed_object.modified_by")
     by = serializers.CharField(read_only=True, source="by.username")
 
     class Meta:
         model = ModeratedObject
-        fields = ('id', 'changed_object', 'content_type', 'status', 'by', 'updated', 'change_list')
+        fields = ('id', 'changed_object', 'content_type', 'status', 'modified_by', 'by', 'updated', 'change_list')
 
     def get_change_list(self, obj):
         moderated_object = ModeratedObject.objects.get(pk=obj.id)
