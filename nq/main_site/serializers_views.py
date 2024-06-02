@@ -437,6 +437,9 @@ class UserViewSet(ModelViewSet):
 class ModeratedObjectViewSet(ModelViewSet):
     queryset = ModeratedObject.objects.filter(status=MODERATION_STATUS_PENDING).exclude(content_type_id__isnull=True)
     serializer_class = ModeratedObjectSerializer
+    filter_backends = [filters.OrderingFilter]
+    # ordering_fields = ['updated']  # Fields you want to allow ordering on
+    ordering = ['updated']
 
     def partial_update(self, request, *args, **kwargs):
         approve = request.data.get("approve")
