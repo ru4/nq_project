@@ -44,7 +44,6 @@
                                         <tr>
                                             <th class="text-right">العنصر</th>
                                             <th class="text-right">نوع العنصر</th>
-                                            <th class="text-right">ناريخ الانشاء</th>
                                             <th class="text-right">الحالة</th>
                                             <th class="text-right">بواسطة</th>
                                             <th class="text-right">تاريخ التعديل</th>

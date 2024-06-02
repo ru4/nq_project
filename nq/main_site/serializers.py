@@ -24,7 +24,7 @@ class ModeratedObjectSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ModeratedObject
-        fields = ('id', 'changed_object', 'content_type', 'created', 'status', 'by', 'on', 'change_list')
+        fields = ('id', 'changed_object', 'content_type', 'status', 'by', 'updated', 'change_list')
 
     def get_change_list(self, obj):
         moderated_object = ModeratedObject.objects.get(pk=obj.id)
