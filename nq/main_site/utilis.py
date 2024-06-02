@@ -2,7 +2,7 @@ import re
 
 import qrcode
 from django.conf import settings
-from django.db.models import fields
+from django.db.models import fields, ImageField
 from django.db.models.fields.related import ForeignObject
 from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
@@ -41,6 +41,12 @@ def get_change(model1, model2, field, resolve_foreignkeys=False):
         if isinstance(field, ForeignObject) and resolve_foreignkeys:
             value1 = str(getattr(model1, field.name))
             value2 = str(getattr(model2, field.name))
+
+        elif isinstance(field, ImageField):
+            value1 = getattr(model1, field.name)
+            value2 = getattr(model2, field.name)
+            value1 = value1.url if value1 else ''
+            value2 = value2.url if value2 else ''
         else:
             value1 = field.value_from_object(model1)
             value2 = field.value_from_object(model2)
@@ -99,8 +105,9 @@ def get_changes_between_models(
                 continue
 
             name = field.verbose_name
-            if get_change(model1, model2, field, resolve_foreignkeys):
-                changes[name] = get_change(model1, model2, field, resolve_foreignkeys)
+            change = get_change(model1, model2, field, resolve_foreignkeys)
+            if change:
+                changes[name] = change
 
     return changes
 

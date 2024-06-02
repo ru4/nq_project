@@ -82,10 +82,19 @@
                             <tbody>
                                 <tr v-for="value, key in moderation_object.change_list" :key="key">
                                     <td>{{ key }}</td>
-                                    <td> {{ (value[0]) }} </td>
-                                    <td class="fw-bold">{{ (value[1]) }}</td>
+                                    <template v-if="key === 'modified'">
+                                        <td><span class="special-tag">{{ formate_datetime(value[0]) }}</span></td>
+                                        <td class="fw-bold"><span class="special-tag">{{ formate_datetime(value[1]) }}</span></td>
+                                    </template>
+                                    <template v-else-if="key === 'photo'">
+                                        <td><span v-if="value[0]" class="photo-tag"><img :src="value[0]"/></span></td>
+                                        <td class="fw-bold"><span v-if="value[1]" class="photo-tag"><img :src="value[1]"/></span></td>
+                                    </template>
+                                    <template v-else>
+                                        <td>{{ value[0] }}</td>
+                                        <td class="fw-bold">{{ value[1] }}</td>
+                                    </template>
                                 </tr>
-                                
                             </tbody>
                         </table>
                     </div>
