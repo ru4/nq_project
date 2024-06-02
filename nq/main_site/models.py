@@ -101,43 +101,45 @@ class User(AbstractUser):
 
 
 class Client(models.Model):
-    application_no = models.CharField(max_length=100, blank=True, null=True)
-    letter_no = models.CharField(max_length=100, blank=True, null=True)
-    letter_date = models.DateField(blank=True, null=True)
-    office_name = models.CharField(max_length=200, blank=True, null=True)
+    application_no = models.CharField(max_length=100, blank=True, null=True, verbose_name="رقم الطلب")
+    letter_no = models.CharField(max_length=100, blank=True, null=True, verbose_name="رقم الخطاب")
+    letter_date = models.DateField(blank=True, null=True, verbose_name="تاريخ الخطاب")
+    office_name = models.CharField(max_length=200, blank=True, null=True, verbose_name="اسم المكتب")
 
-    created = models.DateTimeField(auto_now_add=True, db_index=True)
-    modified = models.DateTimeField(auto_now=True)
+    created = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء")
+    modified = models.DateTimeField(auto_now=True, verbose_name="تاريخ التعديل")
 
     created_by = models.ForeignKey(User, related_name="%(class)s_reviewed_objs",
-                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True)
+                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="أنشأه")
 
-    name = models.CharField(max_length=500)
-    normalized_name = models.CharField(max_length=500, null=True, blank=True, )
+    name = models.CharField(max_length=500, verbose_name="الاسم")
+    normalized_name = models.CharField(max_length=500, null=True, blank=True)
     # dob = models.DateField()
-    age = models.SmallIntegerField(null=True, blank=True)
-    dob = models.DateField(null=True, blank=True)
+    age = models.SmallIntegerField(null=True, blank=True, verbose_name="العمر")
+    dob = models.DateField(null=True, blank=True, verbose_name="تاريخ الميلاد")
 
-    passport_no = models.CharField(max_length=20, unique=True, db_index=True)
-    date_of_issue = models.DateField()
-    place_of_issue = models.CharField(max_length=100)
-    nationality = CountryField(blank_label=_('select a country..'))
+    passport_no = models.CharField(max_length=20, unique=True, db_index=True, verbose_name="رقم الجواز")
+    date_of_issue = models.DateField(verbose_name="تاريخ الاصدار")
+    place_of_issue = models.CharField(max_length=100, verbose_name="محل الاصدار")
+    nationality = CountryField(blank_label=_('اختر دولة..'), verbose_name="الجنسة")
     marital_status = models.SmallIntegerField(choices=marital_status_CHOICES,
-                                              default=0, null=True, blank=True)
-    occupation = models.CharField(max_length=100)
+                                              default=0, null=True, blank=True, verbose_name="الحالة الاجتماعية")
+    occupation = models.CharField(max_length=100, verbose_name="المهنة")
 
     # mobile = fields.PhoneNumberField(null=True, blank=True)
-    mobile = models.CharField(max_length=20, null=True, blank=True)
+    mobile = models.CharField(max_length=20, null=True, blank=True, verbose_name="رقم الهاتف")
 
-    photo = models.ImageField(upload_to='clients', null=True, blank=True)
+    photo = models.ImageField(upload_to='clients', null=True, blank=True, verbose_name="الصورة")
 
     # height = models.IntegerField(null=True, blank=True)
 
     status = models.SmallIntegerField(choices=status_CHOICES,
-                                      default=1, null=True, blank=True, db_index=True)
+                                      default=1, null=True, blank=True, db_index=True, verbose_name="الحالة")
 
     class Meta:
         ordering = ['-id']
+        verbose_name = "عميل"
+        verbose_name_plural = "عملاء"
 
     def save(self, *args, **kwargs):
         self.name = utilis.de_noise(self.name)
@@ -229,32 +231,33 @@ class Report(models.Model):
     # # mobile = fields.PhoneNumberField(null=True, blank=True)
     # photo = models.ImageField(upload_to='clients', null=True, blank=True)
 
-    client_data = models.JSONField(blank=True, null=True)
+    # client_data = models.JSONField(blank=True, null=True, verbose_name="بيانات العميل")
     ##test details
 
-    report_uid = models.CharField(max_length=500, blank=True, null=True)
+    report_uid = models.CharField(max_length=500, blank=True, null=True, verbose_name="رقم الفحص")
 
-    created = models.DateTimeField(auto_now_add=True, db_index=True)
-    modified = models.DateTimeField(auto_now=True)
+    created = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء")
+    modified = models.DateTimeField(auto_now=True, verbose_name="تاريخ التعديل")
 
     created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
-                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True)
+                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="أنشأه")
 
-    report_doctor2 = models.ForeignKey(User, related_name="doctors", on_delete=models.CASCADE, db_index=True)
+    report_doctor2 = models.ForeignKey(User, related_name="doctors", on_delete=models.CASCADE, db_index=True,
+                                       verbose_name="الطبيب")
     report_client = models.ForeignKey(Client, related_name='reports', on_delete=models.CASCADE, db_index=True,
-                                      null=True, blank=True)
+                                      null=True, blank=True, verbose_name="العميل")
 
     height_blood_client = models.ForeignKey(ClientHeight, related_name='heights', on_delete=models.CASCADE,
-                                            db_index=True, null=True, blank=True)
+                                            db_index=True, null=True, blank=True, verbose_name="العينة")
 
-    report_date = models.DateField()
+    report_date = models.DateField(verbose_name="تاريخ الفحص")
 
     status = models.SmallIntegerField(choices=status_CHOICES,
-                                      default=1, null=True, blank=True, db_index=True)
+                                      default=1, null=True, blank=True, db_index=True, verbose_name="الحالة")
 
     # QUESTINAIRES
     # التاريخ المرضي لأي أمراض سابقة مثل : 1.الحساسية والربو
-    history_of_respiratory_diseases = models.BooleanField(default=False, )
+    history_of_respiratory_diseases = models.BooleanField(default=False)
     # 2 الامراض النفسية والعصبية
     mental_illnesses = models.BooleanField(default=False, )
 
@@ -265,7 +268,7 @@ class Report(models.Model):
     left_eye = models.SmallIntegerField(choices=normality_CHOICES,
                                         default=0, null=True, blank=True)
 
-    other_eyes_illnesses = models.TextField(null=True, blank=True, default='')
+    other_eyes_illnesses = models.TextField(null=True, blank=True, default='', verbose_name="امراض العيون الاخرى")
 
     # hearing
     hearing = models.SmallIntegerField(choices=normality_CHOICES,
@@ -296,7 +299,7 @@ class Report(models.Model):
 
     blood_pressure = models.CharField(max_length=10, default="120/80")
 
-    general_examination_notes = models.TextField(null=True, blank=True, default='')
+    general_examination_notes = models.TextField(null=True, blank=True, default='', verbose_name="ملاحظات الفحص العام")
 
     # LAB TESTS
     ##urine
@@ -341,10 +344,10 @@ class Report(models.Model):
     # نسبة الصفراء في الدم
     tbs = models.FloatField(default="0.3")
 
-    lab_tests_notes = models.TextField(null=True, blank=True, default='')
+    lab_tests_notes = models.TextField(null=True, blank=True, default='', verbose_name="ملاحظات فحص المختبر")
 
     result = models.SmallIntegerField(choices=fittness_CHOICES,
-                                      default=0, null=True, blank=True)
+                                      default=0, null=True, blank=True, verbose_name="النتيحة")
 
     attachment = models.FileField(
         upload_to='attachment',
@@ -352,11 +355,13 @@ class Report(models.Model):
         blank=True,
         validators=[
             FileExtensionValidator(['pdf', 'doc', 'docx', 'jpeg', 'jpg', 'png'])
-        ]
-    )
+        ],
+        verbose_name="المرفقات")
 
     class Meta:
         ordering = ['-id']
+        verbose_name = "فحص"
+        verbose_name_plural = "فحوصات"
 
     def __str__(self):
         return "%s" % self.report_uid
