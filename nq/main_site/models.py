@@ -190,7 +190,10 @@ class ClientHeight(models.Model):
             img = qrcode.make(data)
             img_name = 'qr' + str(self.blood_test_uid) + '-' + str(time.time()) + '.png'
             img_relative_path = 'qr_codes/' + img_name
-            img.save(settings.MEDIA_ROOT + img_relative_path)
+            try:
+                img.save(settings.MEDIA_ROOT + img_relative_path)
+            except:
+                pass
             self.qr_code = img_relative_path
             return self.save()
         super().save()

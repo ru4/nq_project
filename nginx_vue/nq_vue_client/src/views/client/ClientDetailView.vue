@@ -469,7 +469,6 @@
                                                             <tr>
                                                                 <th class="text-right">المستخدم</th>
                                                                 <th class="text-right">الوصف</th>
-                                                                <th class="text-right">العنصر</th>
                                                                 <th>الوقت</th>
                                                             </tr>
                                                         </thead>
@@ -485,9 +484,7 @@
                                                                     </template>
                                                                 - {{ log.timesince }}
                                                                 </td>
-                                                                <td class="text-right">
-                                                                    {{ log.target }}
-                                                                </td>
+                                                                
                                                                 <td class="text-right">
                                                                     <svg xmlns="http://www.w3.org/2000/svg"
                                                                         class="icon icon-tabler icon-tabler-calendar-event text-muted"
