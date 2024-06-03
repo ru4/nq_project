@@ -463,7 +463,7 @@
                                         <div class="row">
 
                                             <div class="col-12">
-                                                <div class="table-responsive">
+                                                <div class="client-logs-table table-responsive">
                                                     <table class="table table-vcenter text-nowrap table-striped table-hover">
                                                         <thead>
                                                             <tr>
@@ -646,3 +646,10 @@ export default {
     },
 };
 </script>
+
+<style scoped>
+
+.client-logs-table{
+    max-height: 583px;
+}
+</style>
