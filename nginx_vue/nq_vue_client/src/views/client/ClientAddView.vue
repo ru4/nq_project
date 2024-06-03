@@ -342,7 +342,7 @@ export default {
             if (!allFieldsAreEmpty && !allFieldsHaveValues) {
                 this.$notify({
 
-                text: "يجب ادخال جميع بيانات المكتب!",
+                text: "يجب ادخال بيانات المكتب جميعها معا!",
                 type: 'error',
 
                 });
