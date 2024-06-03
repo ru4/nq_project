@@ -352,7 +352,7 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
         representation = super().to_representation(instance)
 
         client_data = representation.get('client_data', {})
-        keys_to_exclude = ['reports', 'created', 'created_by', 'heights', 'id',
+        keys_to_exclude = ['reports', 'created', 'created_by', 'heights', 'id', 'moderation_status',
                            'normalized_name', 'reports_count', 'reports_issues_count', 'status']
 
         filtered_client_data = {key: value for key, value in client_data.items() if key not in keys_to_exclude}
