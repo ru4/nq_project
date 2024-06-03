@@ -139,6 +139,8 @@ class Client(models.Model):
     status = models.SmallIntegerField(choices=status_CHOICES,
                                       default=1, null=True, blank=True, db_index=True, verbose_name="الحالة")
 
+    notes = models.TextField(null=True, blank=True, default='', verbose_name="ملاحظات")
+
     class Meta:
         ordering = ['-id']
         verbose_name = "عميل"

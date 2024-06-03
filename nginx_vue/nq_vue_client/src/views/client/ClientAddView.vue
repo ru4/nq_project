@@ -51,48 +51,71 @@
                                     </div>
 
                                     <div class="row">
+                                        <div class="office-details col-12 col-lg-6">
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <label class="form-label form-check form-switch">بيانات المكتب
+                                                        <input class="form-check-input" type="checkbox"  v-model="isEnabled">
+                                                    </label>
 
-<div class="col-12 col-lg-6">
-    <fieldset class="form-fieldset col-12 mb-4">
-        <div class="row divide-y">
-            <div class="col-12 mb-3">
-                <label class="form-label">رقم الطلب</label>
-                <input class="form-control"
-                    :class="form_errors.application_no ? 'is-invalid' : ''"
-                    v-model="form.application_no" placeholder="رقم الطلب" />
-                <div class="invalid-feedback">{{ form_errors.application_no?.[0] }}</div>
-            </div>
-            <div class="col-12 mb-3">
-                <label class="form-label">رقم الخطاب</label>
-                <input class="form-control"
-                    :class="form_errors.letter_no ? 'is-invalid' : ''"
-                    v-model="form.letter_no" placeholder="رقم الخطاب" />
-                <div class="invalid-feedback">{{ form_errors.letter_no?.[0] }}</div>
-            </div>
-            <div class="col-12 mb-3">
-                <label class="form-label">تاريخ الخطاب</label>
-                <input type="date" class="form-control"
-                    :class="form_errors.letter_date ? 'is-invalid' : ''"
-                    v-model="form.letter_date" />
-                <div class="invalid-feedback">{{ form_errors.letter_date?.[0] }}</div>
-            </div>
-            <div class="col-12 mb-3">
-                <label class="form-label">اسم المكتب</label>
-                <input class="form-control"
-                    :class="form_errors.office_name ? 'is-invalid' : ''"
-                    v-model="form.office_name" placeholder="اسم المكتب" />
-                <div class="invalid-feedback">{{ form_errors.office_name?.[0] }}</div>
-            </div>
-</div>
-</fieldset>
-</div>
+                                                    <fieldset class="form-fieldset col-12 mb-4">
+                                                        <div class="row divide-y">
+                                                            <div class="col-12 mb-3">
+                                                                <label class="form-label">رقم الطلب</label>
+                                                                <input :disabled="!isEnabled" class="form-control"
+                                                                    :class="form_errors.application_no ? 'is-invalid' : ''"
+                                                                    v-model="form.application_no" placeholder="رقم الطلب" />
+                                                                <div class="invalid-feedback">{{ form_errors.application_no?.[0] }}</div>
+                                                            </div>
+                                                            <div class="col-12 mb-3">
+                                                                <label class="form-label">رقم الخطاب</label>
+                                                                <input :disabled="!isEnabled" class="form-control"
+                                                                    :class="form_errors.letter_no ? 'is-invalid' : ''"
+                                                                    v-model="form.letter_no" placeholder="رقم الخطاب" />
+                                                                <div class="invalid-feedback">{{ form_errors.letter_no?.[0] }}</div>
+                                                            </div>
+                                                            <div class="col-12 mb-3">
+                                                                <label class="form-label">تاريخ الخطاب</label>
+                                                                <input :disabled="!isEnabled" type="date" class="form-control"
+                                                                    :class="form_errors.letter_date ? 'is-invalid' : ''"
+                                                                    v-model="form.letter_date" />
+                                                                <div class="invalid-feedback">{{ form_errors.letter_date?.[0] }}</div>
+                                                            </div>
+                                                            <div class="col-12 mb-3">
+                                                                <label class="form-label">اسم المكتب</label>
+                                                                <input :disabled="!isEnabled" class="form-control"
+                                                                    :class="form_errors.office_name ? 'is-invalid' : ''"
+                                                                    v-model="form.office_name" placeholder="اسم المكتب" />
+                                                                <div class="invalid-feedback">{{ form_errors.office_name?.[0] }}</div>
+                                                            </div>
+                                                        </div>
+                                                    </fieldset>
+                                                </div>                                            
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <label class="form-label">ملاحظات</label>
 
+                                                    <fieldset class="form-fieldset col-12 mb-4">
+                                                        <div class="row divide-y">
+                                                            <div class="col-12 mb-3">
+                                                                <textarea class="form-control"
+                                                                    :class="form_errors.notes ? 'is-invalid' : ''"
+                                                                    v-model="form.notes" />
 
+                                                                <div class="invalid-feedback">{{
+                                                                form_errors.notes?.[0]
+                                                                }}
+                                                                </div>
+                                                            </div>
 
-
-
-
-                                      
+                                                        </div>
+                                                    </fieldset>
+                                                </div>                                            
+                                            </div>
+                                           
+                                        </div>
+                 
 
                                         <div class="col-12 col-lg-6">
                                             <label class="form-label">البيانات الأساسية</label>
@@ -212,7 +235,11 @@
 
                                         </div>
 
-                                        </div>
+                                    </div>
+                                    
+                                    
+                                
+                                    
                                 </div>
 
                                 <div class="card-footer text-end">
@@ -252,6 +279,7 @@ export default {
     },
     data() {
         return {
+            isEnabled: false, // or false, based on your default requirement
             customPlace:'',
 
             placeOfIssueOptions: [
@@ -294,7 +322,8 @@ export default {
                 letter_date:null,
                 application_no:null,
                 letter_no:null,
-                office_name:null
+                office_name:null,
+                notes:null,
             },
             nationality_choices: [],
             marital_status_choices: [],

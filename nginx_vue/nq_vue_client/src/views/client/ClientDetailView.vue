@@ -131,77 +131,81 @@
                                         <div class="col-12">
                                             <div class="row divide-y">
                                                 <br>
-                                                <div v-if="client.last_height" class="col-6">
+                                                <div v-if="client.last_height" class="col-12">
                                                     <label class="form-label"> طول العميل </label>
                                                     <div class="form-control-plaintext">{{ client.last_height }} سم
                                                     </div>
                                                 </div>
-                                                <div class="col-6">
-                                                </div>
+                                               
                                             </div>
                                         </div>
 
                                         <div class="col-12">
                                             <div class="row divide-y">
                                                 <br>
-                                                <div class="col-6">
+                                                <div class="col-12">
                                                     <label class="form-label">تاريخ آخر فحص</label>
                                                     <div class="form-control-plaintext">{{ get_last_date_tests() }}
                                                     </div>
                                                 </div>
-                                                <div class="col-6">
-                                                </div>
+                                              
                                             </div>
                                         </div>
 
                                         <div class="col-12">
                                             <div class="row divide-y">
                                                 <br>
-                                                <div class="col-6">
+                                                <div class="col-12">
                                                     <label class="form-label">رقم الطلب</label>
                                                     <div class="form-control-plaintext">{{ client.application_no }}
                                                     </div>
                                                 </div>
-                                                <div class="col-6">
-                                                </div>
                                             </div>
                                         </div>
 
                                         <div class="col-12">
                                             <div class="row divide-y">
                                                 <br>
-                                                <div class="col-6">
+                                                <div class="col-12">
                                                     <label class="form-label">رقم الخطاب</label>
                                                     <div class="form-control-plaintext">{{ client.letter_no }}
                                                     </div>
                                                 </div>
-                                                <div class="col-6">
-                                                </div>
+                                               
                                             </div>
                                         </div>
                                         <div class="col-12">
                                             <div class="row divide-y">
                                                 <br>
-                                                <div class="col-6">
+                                                <div class="col-12">
                                                     <label class="form-label">تاريخ الخطاب</label>
                                                     <div class="form-control-plaintext">{{ get_letter_date() }}
                                                     </div>
                                                 </div>
-                                                <div class="col-6">
-                                                </div>
+                                              
                                             </div>
                                         </div>
 
                                         <div class="col-12">
                                             <div class="row divide-y">
                                                 <br>
-                                                <div class="col-6">
+                                                <div class="col-12">
                                                     <label class="form-label"> اسم المكتب</label>
                                                     <div class="form-control-plaintext">{{ client.office_name }}
                                                     </div>
                                                 </div>
-                                                <div class="col-6">
+                                               
+                                            </div>
+                                        </div>
+
+                                        <div v-if="client.notes" class="col-12">
+                                            <div class="row divide-y">
+                                                <br>
+                                                <div class="col-12">
+                                                    <label class="form-label"> ملاحظات</label>
+                                                    <div class="form-control-plaintext">{{ client.notes }}</div>
                                                 </div>
+                                               
                                             </div>
                                         </div>
                                      

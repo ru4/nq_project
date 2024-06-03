@@ -63,10 +63,12 @@ def get_change(model1, model2, field, resolve_foreignkeys=False):
 def contains_only_specified_keys(changes):
     # Define the set of required keys
     required_keys = {'application_no', 'letter_date', 'office_name',
-                     'letter_no', 'modified', 'modified_by'}
+                     'letter_no', }
 
     # Get the set of keys from the changes dictionary
     changes_keys = set(changes.keys())
+    changes_keys.discard("modified_by")
+    changes_keys.discard("modified")
 
     # Check if the keys in changes match exactly the required keys
     return changes_keys == required_keys
