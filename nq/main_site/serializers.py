@@ -324,7 +324,8 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
 
     def get_doctor(self, obj):
         # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
-        return UserSerializer(obj.report.report_doctor2).data
+        return {'first_name': obj.report.report_doctor2.first_name,
+                'last_name': obj.report.report_doctor2.last_name}
 
     def get_created(self, obj):
         return obj.created.date()
@@ -345,6 +346,19 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
             action.send(self.context['request'].user, verb=_('updated report'), action_object=instance,
                         target=instance.report.report_client)
             return super().update(instance=instance, validated_data=validated_data)
+
+    def to_representation(self, instance):
+        # First, get the default representation of the instance
+        representation = super().to_representation(instance)
+
+        client_data = representation.get('client_data', {})
+        keys_to_exclude = ['reports', 'created', 'created_by', 'heights', 'id',
+                           'normalized_name', 'reports_count', 'reports_issues_count', 'status']
+
+        filtered_client_data = {key: value for key, value in client_data.items() if key not in keys_to_exclude}
+        representation['client_data'] = filtered_client_data
+
+        return representation
 
 
 class IssueListSerializer(serializers.ModelSerializer):
