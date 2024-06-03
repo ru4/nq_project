@@ -395,11 +395,11 @@ class ClientActionViewSet(ModelViewSet):
         else:
             raise ValidationError({"detail": _("حدث خطأ في عرض سجلات العميل")})
 
-    def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+    # def list(self, request, *args, **kwargs):
+    #     queryset = self.filter_queryset(self.get_queryset())
+    #
+    #     serializer = self.get_serializer(queryset, many=True)
+    #     return Response(serializer.data)
 
     def get_permissions(self):
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]

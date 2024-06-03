@@ -463,7 +463,7 @@
                                         <div class="row">
 
                                             <div class="col-12">
-                                                <div class="client-logs-table table-responsive">
+                                                <div class="client-logs-table table-responsive infinite-scroll-container" ref="scrollContainer">
                                                     <table class="table table-vcenter text-nowrap table-striped table-hover">
                                                         <thead>
                                                             <tr>
@@ -503,10 +503,12 @@
                                                                 </td>
                                                             
                                                             </tr>
-
                                                         </tbody>
                                                     </table>
+                                                    <div v-if="loading" class="loading">Loading...</div>
+
                                                 </div>
+
 
                                             </div>
 
@@ -559,10 +561,59 @@ export default {
             // place_of_issue_choices: [],
             client_logs:[],
 
+            limit: 20,
+            offset: 0,
+            loading: false,
+            allLoaded: false,
+
         }
     },
+    mounted() {
+        if(this.role == 1){
+            this.loadItems();
+            this.$refs.scrollContainer.addEventListener('scroll', this.handleScroll);
+        }
+    },
+    beforeUnmount() {
+        this.$refs.scrollContainer.removeEventListener('scroll', this.handleScroll);
+    },
+
     methods:
     {
+        async loadItems() {
+            if (this.allLoaded || this.loading) return;
+                this.loading = true;
+                try {                   
+                    const client_logs_response = await this.axios.get(`/api/client-logs/`, {
+                        params: {
+                            limit: this.limit,
+                            offset: this.offset,
+                            id: this.client.id
+                        },
+                    });
+                    const data = client_logs_response.data;
+                    this.client_logs = [...this.client_logs, ...data.results];
+                    if (data.results.length < this.limit) {
+                    this.allLoaded = true;
+                    } else {
+                    this.offset += this.limit;
+                    }
+                } catch (error) {
+                    console.error(error);
+                } finally {
+                    this.loading = false;
+                }
+            },
+            handleScroll() {
+            const scrollContainer = this.$refs.scrollContainer;
+            if (
+                scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 10 &&
+                !this.loading
+            ) {
+                this.loadItems();
+            }
+            
+        },
         open_sample_code(sample)
         {
             let url = this.$router.resolve({ name: 'examination_label', params: { height_blood_sample_uid: sample.blood_test_uid} });
@@ -596,13 +647,7 @@ export default {
             // set the data returned as tasks
             if (height_blood_samples_response) this.height_blood_samples = height_blood_samples_response.data.results;
 
-            
-
-            // to get client logs
-            if(this.role == 1){
-                const client_logs_response = await this.axios.get(`/api/client-logs/?id=${this.client?.id}`);
-                this.client_logs = client_logs_response.data;
-            }   
+  
 
         },
 
