@@ -456,7 +456,7 @@
                             <div  v-if="role == 1" class="col-12">
                                 <div class="card">
                                     <div class="card-header">
-                                        <h4 class="card-title">سجلات العميل</h4>
+                                        <h4 class="card-title">سجل العميل</h4>
                                         
                                     </div>
                                     <div class="card-body p-0">
