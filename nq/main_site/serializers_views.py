@@ -378,6 +378,33 @@ class TestsIssueReportViewSet(ModelViewSet):
         serializer.save(modified_by=self.request.user)
 
 
+class ClientActionViewSet(ModelViewSet):
+    queryset = Action.objects.all()
+    serializer_class = ActionSerializer
+
+    def get_queryset(self):
+
+        queryset = self.queryset
+        target_id = self.request.GET.get('id')
+
+        if target_id:
+            # ctype = ContentType.objects.get(model="client")
+            queryset = queryset.filter(target_object_id=target_id, target_content_type__model='client')
+
+            return queryset
+        else:
+            raise ValidationError({"detail": _("حدث خطأ في عرض سجلات العميل")})
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def get_permissions(self):
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+
+
 class ActionViewSet(ModelViewSet):
     queryset = Action.objects.all()
     serializer_class = ActionSerializer
@@ -393,8 +420,7 @@ class ActionViewSet(ModelViewSet):
         to_date = self.request.GET.get('toDate')
 
         if actor_id:
-            ctype = ContentType.objects.get(model="user")
-            queryset = queryset.filter(actor_object_id=actor_id, actor_content_type=ctype)
+            queryset = queryset.filter(actor_object_id=actor_id, actor_content_type__model='user')
         if from_date:
             queryset = queryset.filter(timestamp__gte=from_date)
 

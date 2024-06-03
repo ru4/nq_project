@@ -451,6 +451,77 @@
 
                                 </div>
                             </div>
+
+                            <br>
+                            <div  v-if="role == 1" class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4 class="card-title">سجلات العميل</h4>
+                                        
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div class="row">
+
+                                            <div class="col-12">
+                                                <div class="table-responsive">
+                                                    <table class="table table-vcenter text-nowrap table-striped table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-right">المستخدم</th>
+                                                                <th class="text-right">الوصف</th>
+                                                                <th class="text-right">العنصر</th>
+                                                                <th>الوقت</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr v-for="log in client_logs" :key="log.id">
+                                                                <td class="text-right">
+                                                                    {{ log.actor }}
+                                                                </td>
+                                                                <td class="text-right">
+                                                                {{ log.verb }} <br/>
+                                                                <template v-if="log.action_object">
+                                                                    {{ log.action_object }}  <br/>
+                                                                    </template>
+                                                                - {{ log.timesince }}
+                                                                </td>
+                                                                <td class="text-right">
+                                                                    {{ log.target }}
+                                                                </td>
+                                                                <td class="text-right">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                                                        class="icon icon-tabler icon-tabler-calendar-event text-muted"
+                                                                        width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                                        stroke="currentColor" fill="none" stroke-linecap="round"
+                                                                        stroke-linejoin="round">
+                                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                                        <rect x="4" y="5" width="16" height="16" rx="2"></rect>
+                                                                        <line x1="16" y1="3" x2="16" y2="7"></line>
+                                                                        <line x1="8" y1="3" x2="8" y2="7"></line>
+                                                                        <line x1="4" y1="11" x2="20" y2="11"></line>
+                                                                        <rect x="8" y="15" width="2" height="2"></rect>
+                                                                    </svg>
+                                                                    {{ formate_datetime(log.timestamp) }}
+                                                                
+                                                                </td>
+                                                            
+                                                            </tr>
+
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                            </div>
+
+
+                                        </div>
+
+
+                                    </div>
+
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -465,12 +536,16 @@
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import DropDown from '@/components/DropDown.vue';
+import  { formate_datetime } from '@/script.js'
 
 export default {
     components: {
         FooterBar,
         SideBar,
         DropDown
+    },
+    setup(){
+      return { formate_datetime }
     },
     computed: {
         role() {
@@ -485,6 +560,7 @@ export default {
             nationality_choices: [],
             marital_status_choices: [],
             // place_of_issue_choices: [],
+            client_logs:[],
 
         }
     },
@@ -522,6 +598,14 @@ export default {
             if (reports_response) this.reports = reports_response.data.results;
             // set the data returned as tasks
             if (height_blood_samples_response) this.height_blood_samples = height_blood_samples_response.data.results;
+
+            
+
+            // to get client logs
+            if(this.role == 1){
+                const client_logs_response = await this.axios.get(`/api/client-logs/?id=${this.client?.id}`);
+                this.client_logs = client_logs_response.data;
+            }   
 
         },
 
