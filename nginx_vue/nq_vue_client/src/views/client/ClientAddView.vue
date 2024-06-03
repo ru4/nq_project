@@ -51,39 +51,39 @@
                                     </div>
 
                                     <div class="row">
-                                        <div class="office-details col-12 col-lg-6">
+                                        <div class="col-12 col-lg-6">
                                             <div class="row">
                                                 <div class="col-12">
                                                     <label class="form-label form-check form-switch">بيانات المكتب
                                                         <input class="form-check-input" type="checkbox"  v-model="isEnabled">
                                                     </label>
 
-                                                    <fieldset class="form-fieldset col-12 mb-4">
+                                                    <fieldset class="office-details form-fieldset col-12 mb-4" ref="officeDetails">
                                                         <div class="row divide-y">
                                                             <div class="col-12 mb-3">
                                                                 <label class="form-label">رقم الطلب</label>
-                                                                <input :disabled="!isEnabled" class="form-control"
+                                                                <input name="application_no" :disabled="!isEnabled" class="form-control"
                                                                     :class="form_errors.application_no ? 'is-invalid' : ''"
                                                                     v-model="form.application_no" placeholder="رقم الطلب" />
                                                                 <div class="invalid-feedback">{{ form_errors.application_no?.[0] }}</div>
                                                             </div>
                                                             <div class="col-12 mb-3">
                                                                 <label class="form-label">رقم الخطاب</label>
-                                                                <input :disabled="!isEnabled" class="form-control"
+                                                                <input name="letter_no" :disabled="!isEnabled" class="form-control"
                                                                     :class="form_errors.letter_no ? 'is-invalid' : ''"
                                                                     v-model="form.letter_no" placeholder="رقم الخطاب" />
                                                                 <div class="invalid-feedback">{{ form_errors.letter_no?.[0] }}</div>
                                                             </div>
                                                             <div class="col-12 mb-3">
                                                                 <label class="form-label">تاريخ الخطاب</label>
-                                                                <input :disabled="!isEnabled" type="date" class="form-control"
+                                                                <input name="letter_date" :disabled="!isEnabled" type="date" class="form-control"
                                                                     :class="form_errors.letter_date ? 'is-invalid' : ''"
                                                                     v-model="form.letter_date" />
                                                                 <div class="invalid-feedback">{{ form_errors.letter_date?.[0] }}</div>
                                                             </div>
                                                             <div class="col-12 mb-3">
                                                                 <label class="form-label">اسم المكتب</label>
-                                                                <input :disabled="!isEnabled" class="form-control"
+                                                                <input name="office_name" :disabled="!isEnabled" class="form-control"
                                                                     :class="form_errors.office_name ? 'is-invalid' : ''"
                                                                     v-model="form.office_name" placeholder="اسم المكتب" />
                                                                 <div class="invalid-feedback">{{ form_errors.office_name?.[0] }}</div>
@@ -341,6 +341,30 @@ export default {
 
         },
         async submitForm() {
+            const officeDetailsDiv = this.$refs.officeDetails;
+            const inputs = officeDetailsDiv.querySelectorAll('input');
+
+            if (this.isEnabled) {
+  
+                for (let input of inputs) {
+                    if (!input.value.trim()) {
+                        this.$notify({
+
+                        text: "يجب ادخال جميع بيانات المكتب!",
+                        type: 'error',
+
+                        });
+                        return;
+                    }
+                }
+
+            }
+            else{
+                for (let input of inputs) {
+                    delete this.form[input.name];
+                }
+              
+            }
             const headers = { 'Content-Type': 'multipart/form-data' };
             this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
             this.form.dob = utilis.removeTime(this.form.dob);
