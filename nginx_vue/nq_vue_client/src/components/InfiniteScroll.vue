@@ -71,7 +71,7 @@
 
           this.items = [...this.items, ...data.results];
 
-          if (data.results.length < this.limit) {
+          if (data.count <= this.limit || data.results.length < this.limit) {
             this.allLoaded = true;
           } else {
             this.offset += this.limit;
