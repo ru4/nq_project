@@ -134,9 +134,11 @@
                                         <div class="col-12">
                                             <div class="row divide-y">
                                                 <br>
-                                                <div v-if="client.last_height" class="col-4">
+                                                <div class="col-4">
                                                     <label class="form-label"> طول العميل </label>
-                                                    <div class="form-control-plaintext">{{ client.last_height }} سم
+                                                    <div class="form-control-plaintext">
+                                                        <template v-if="client.last_height">{{ client.last_height }} سم</template>
+                                                        <template v-else>N.A.</template>
                                                     </div>
                                                 </div>
                                                 <div class="col-8">
