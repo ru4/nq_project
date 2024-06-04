@@ -1,7 +1,6 @@
 <template>
     <tbody>
       <slot v-for="item in items" :key="item.id" :item="item"></slot>
-      <div v-if="loading" class="loading">تحميل المزيد...</div>
     </tbody>
   </template>
   
