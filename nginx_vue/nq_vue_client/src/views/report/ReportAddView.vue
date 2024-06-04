@@ -115,8 +115,8 @@
                                                     <select class="form-control"
                                                             :class="form_errors.result ? 'is-invalid' : ''"
                                                             v-model="form.result">
-                                                            <option value='0'>لائق</option>
-                                                            <option value='1'>فير لائق</option>
+                                                            <option value=0>لائق</option>
+                                                            <option value=1>غير لائق</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.result?.[0] }}
@@ -141,8 +141,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.right_eye ? 'is-invalid' : ''"
                                                             v-model="form.right_eye">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.right_eye?.[0] }}
@@ -153,8 +153,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.left_eye ? 'is-invalid' : ''"
                                                             v-model="form.left_eye">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.left_eye?.[0] }}
@@ -177,8 +177,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.hearing ? 'is-invalid' : ''"
                                                             v-model="form.hearing">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hearing?.[0] }}
@@ -189,8 +189,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.chest_xray ? 'is-invalid' : ''"
                                                             v-model="form.chest_xray">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.chest_xray?.[0] }}
@@ -201,8 +201,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.ecg ? 'is-invalid' : ''"
                                                             v-model="form.ecg">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.ecg?.[0] }}
@@ -213,8 +213,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.hearing ? 'is-invalid' : ''"
                                                             v-model="form.hearing">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hearing?.[0] }}
@@ -225,8 +225,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.clinical_examination_of_lungs ? 'is-invalid' : ''"
                                                             v-model="form.clinical_examination_of_lungs">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
@@ -239,8 +239,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.abdominal_clinical_examination ? 'is-invalid' : ''"
                                                             v-model="form.abdominal_clinical_examination">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
@@ -253,8 +253,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.clinical_examination_of_limbs ? 'is-invalid' : ''"
                                                             v-model="form.clinical_examination_of_limbs">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
@@ -267,8 +267,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.clinical_examination_of_skin ? 'is-invalid' : ''"
                                                             v-model="form.clinical_examination_of_skin">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
@@ -391,8 +391,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.general_urine_examination ? 'is-invalid' : ''"
                                                             v-model="form.general_urine_examination">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
@@ -421,8 +421,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.general_stool_examination ? 'is-invalid' : ''"
                                                             v-model="form.general_stool_examination">
-                                                            <option value='0'>طبيعي</option>
-                                                            <option value='1'>غير طبيعي</option>
+                                                            <option value=0>طبيعي</option>
+                                                            <option value=1>غير طبيعي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
@@ -460,8 +460,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.hiv ? 'is-invalid' : ''"
                                                             v-model="form.hiv">
-                                                            <option value='0'>سلبي</option>
-                                                            <option value='1'>ايجابي</option>
+                                                            <option value=0>سلبي</option>
+                                                            <option value=1>ايجابي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hiv?.[0] }}
@@ -472,8 +472,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.hbsag ? 'is-invalid' : ''"
                                                             v-model="form.hbsag">
-                                                            <option value='0'>سلبي</option>
-                                                            <option value='1'>ايجابي</option>
+                                                            <option value=0>سلبي</option>
+                                                            <option value=1>ايجابي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hbsag?.[0] }}
@@ -484,8 +484,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.hcv ? 'is-invalid' : ''"
                                                             v-model="form.hcv">
-                                                            <option value='0'>سلبي</option>
-                                                            <option value='1'>ايجابي</option>
+                                                            <option value=0>سلبي</option>
+                                                            <option value=1>ايجابي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.hcv?.[0] }}
@@ -496,8 +496,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.vdrl ? 'is-invalid' : ''"
                                                             v-model="form.vdrl">
-                                                            <option value='0'>سلبي</option>
-                                                            <option value='1'>ايجابي</option>
+                                                            <option value=0>سلبي</option>
+                                                            <option value=1>ايجابي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.vdrl?.[0] }}
@@ -508,8 +508,8 @@
                                                         <select class="form-control"
                                                             :class="form_errors.mps ? 'is-invalid' : ''"
                                                             v-model="form.mps">
-                                                            <option value='0'>سلبي</option>
-                                                            <option value='1'>ايجابي</option>
+                                                            <option value=0>سلبي</option>
+                                                            <option value=1>ايجابي</option>
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.mps?.[0] }}
