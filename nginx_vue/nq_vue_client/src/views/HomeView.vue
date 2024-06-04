@@ -182,7 +182,7 @@
                 <div class="card-body">
                   <h3 class="card-title">العملاء في انتظار نتيجة الفحص</h3>
                   
-                  <div class="table-responsive" ref="scrollContainer">
+                  <div class="table-responsive" ref="scrollContainerTestReport">
                     <table class="table card-table table-vcenter text-nowrap datatable table-striped table-hover">
                       <thead>
                         <tr>
@@ -195,7 +195,7 @@
                           <th></th>
                         </tr>
                       </thead>
-                      <infinite-scroll api-endpoint='/api/client-without-testreport/'  :container="$refs.scrollContainer">
+                      <infinite-scroll api-endpoint='/api/client-without-testreport/'  :container="$refs.scrollContainerTestReport">
                         <template v-slot="{ item }">
                           <tr>
                             <td>
