@@ -588,7 +588,8 @@ export default {
     computed: {
         isFormChanged() {
             if(this.form.id){
-                return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
+                return this.isObjectChanged(this.form, this.initialForm);
+
             }
             return true;
         }
@@ -612,6 +613,22 @@ export default {
     },
 
     methods: {
+        //for SmallIntegerField field interpeted as string by html select 
+        //so we need to convert them to int
+        isObjectChanged(obj1, obj2) {
+            if (obj1 === obj2) return false;
+            if (Object.keys(obj1).length !== Object.keys(obj2).length) return true;
+            for (let key in obj1) {
+                const val1 = obj1[key];
+                const val2 = obj2[key];
+                if (typeof val2 === 'number'){
+                if (val1.toString() !== val2.toString()) return true;
+                } else if (val1 !== val2) {
+                return true;
+                }
+            }
+            return false;
+            },
         editImage() {
             this.form.photo = this.$refs.file.files[0];
             console.log(this.form.photo);
@@ -696,9 +713,7 @@ export default {
         this.form.height_blood_sample_uid = this.$route.params.height_blood_sample_uid
         
         await this.getData();
-        this.initialForm = JSON.parse(JSON.stringify(this.form));
-
-
+        this.initialForm = { ...this.form };
     },
 
     // mounted() {
