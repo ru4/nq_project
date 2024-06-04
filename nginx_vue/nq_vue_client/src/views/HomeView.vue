@@ -471,4 +471,20 @@ export default {
     overflow-x: auto;
 }
 
+
+
+</style>
+<style>
+.apexcharts-legend-marker{
+  margin: 0;
+  margin-left: 3px;
+}
+
+
+
+.apexcharts-tooltip-marker {
+   
+    margin-right: 0;
+    margin-left: 10px;
+}
 </style>
