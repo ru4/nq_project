@@ -557,7 +557,7 @@
                                 <div class="card-footer text-end">
                                     <div class="d-flex order-reversed">
                                         <a href="#" onclick="history.back()" class="btn">إلغاء</a>
-                                        <button type="submit" class="btn btn-primary ms-auto">حفظ </button>
+                                        <button :disabled="!isFormChanged" type="submit" class="btn btn-primary ms-auto">حفظ </button>
                                     </div>
                                 </div>
                             </form>
@@ -585,6 +585,14 @@ export default {
         FooterBar,
         SideBar,
     },
+    computed: {
+        isFormChanged() {
+            if(this.form.id){
+                return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
+            }
+            return true;
+        }
+    },
     data() {
         return {
             form: {},
@@ -597,6 +605,8 @@ export default {
 
             post_method: this.axios.post,
             url: `/api/report/`,
+
+            initialForm: null,
 
         }
     },
@@ -684,8 +694,9 @@ export default {
     async created() {
         this.form.id = this.$route.params.id;
         this.form.height_blood_sample_uid = this.$route.params.height_blood_sample_uid
-        this.getData();
-        // Object.assign(this.form_errors, this.form);
+        
+        await this.getData();
+        this.initialForm = JSON.parse(JSON.stringify(this.form));
 
 
     },

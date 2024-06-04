@@ -244,7 +244,7 @@
                                 <div class="card-footer text-end">
                                     <div class="d-flex order-reversed">
                                         <a href="#" onclick="history.back()" class="btn">إلغاء</a>
-                                        <button type="submit" class="btn btn-primary ms-auto">حفظ </button>
+                                        <button :disabled="!isFormChanged" type="submit" class="btn btn-primary ms-auto">حفظ </button>
                                     </div>
                                 </div>
                             </form>
@@ -275,6 +275,11 @@ export default {
         FooterBar,
         SideBar,
 
+    },
+    computed: {
+        isFormChanged() {
+        return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
+        }
     },
     data() {
         return {
@@ -328,7 +333,10 @@ export default {
             // place_of_issue_choices: [],
 
             msg: '',
-            form_errors: []
+            form_errors: [],
+
+            initialForm: null,
+
         }
     },
 
@@ -421,7 +429,8 @@ export default {
     async created() {
         this.form.id = this.$route.params.id;
         
-        this.getData();
+        await this.getData();
+        this.initialForm = JSON.parse(JSON.stringify(this.form));
 
 
     },
