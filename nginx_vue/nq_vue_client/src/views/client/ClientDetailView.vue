@@ -177,7 +177,7 @@
                                     <div class="row">
 
                                         <div class="col-12">
-                                            <div class="row divide-y">
+                                            <div class="row">
                                                 <br>
                                                 <div class="col-4">
                                                     <label class="form-label">رقم الطلب</label>
