@@ -182,7 +182,7 @@
                 <div class="card-body">
                   <h3 class="card-title">العملاء في انتظار نتيجة الفحص</h3>
                   
-                  <div class="table-responsive">
+                  <div class="table-responsive" ref="scrollContainer">
                     <table class="table card-table table-vcenter text-nowrap datatable table-striped table-hover">
                       <thead>
                         <tr>
@@ -195,38 +195,39 @@
                           <th></th>
                         </tr>
                       </thead>
-                      <tbody>
-                        <tr v-for="client in client_no_testreport" :key="client.id">
-                          <td>
-                            <span class="text-muted">{{ client.id }}</span></td>
-                          <td>
-                            <span class="avatar avatar-sm mx-2">  
-                                                    <img :src="client.photo" />
-                                                </span>
-                            {{ client.name }}
-                          </td>
-                          <td class="text-center">
-                            {{ client.passport_no }}                          </td>
-                          <td class="text-center">{{ get_date(client.created) }}</td>
-                          <td class="text-start">
-                            <button class="btn d-sm-inline-block"
-                                                    @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
-                                                    <span class="mx-1">عرض</span>
-                                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                                        class="icon icon-tabler icon-tabler-arrow-left" width="24"
-                                                        height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                                        stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                        <line x1="5" y1="12" x2="11" y2="18"></line>
-                                                        <line x1="5" y1="12" x2="11" y2="6"></line>
-                                                    </svg>
-                                                </button>
-                          </td>
-                        </tr>
-                        
-                      </tbody>
+                      <infinite-scroll api-endpoint='/api/client-without-testreport/'  :container="$refs.scrollContainer">
+                        <template v-slot="{ item }">
+                          <tr>
+                            <td>
+                              <span class="text-muted">{{ item.id }}</span></td>
+                            <td>
+                              <span class="avatar avatar-sm mx-2">  
+                                                      <img :src="item.photo" />
+                                                  </span>
+                              {{ item.name }}
+                            </td>
+                            <td class="text-center">
+                              {{ item.passport_no }}                          </td>
+                            <td class="text-center">{{ get_date(item.created) }}</td>
+                            <td class="text-start">
+                              <button class="btn d-sm-inline-block"
+                                                      @click="$router.push({ name: 'detail_client', params: { id: item.id } })">
+                                                      <span class="mx-1">عرض</span>
+                                                      <svg xmlns="http://www.w3.org/2000/svg"
+                                                          class="icon icon-tabler icon-tabler-arrow-left" width="24"
+                                                          height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                          stroke="currentColor" fill="none" stroke-linecap="round"
+                                                          stroke-linejoin="round">
+                                                          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                          <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                          <line x1="5" y1="12" x2="11" y2="18"></line>
+                                                          <line x1="5" y1="12" x2="11" y2="6"></line>
+                                                      </svg>
+                                                  </button>
+                            </td>
+                          </tr>
+                        </template>
+                      </infinite-scroll>
                     </table>
                   </div>
 
@@ -241,7 +242,7 @@
                 <div class="card-body">
                   <h3 class="card-title">العملاء في انتظار سحب عينة الدم</h3>
                   
-                  <div class="table-responsive">
+                  <div class="table-responsive"  ref="scrollContainer">
                     <table class="table card-table table-vcenter text-nowrap datatable table-striped table-hover">
                       <thead>
                         <tr>
@@ -254,38 +255,41 @@
                           <th></th>
                         </tr>
                       </thead>
-                      <tbody>
-                        <tr v-for="client in client_no_bloodtest" :key="client.id">
-                          <td>
-                            <span class="text-muted">{{ client.id }}</span></td>
-                          <td>
-                            <span class="avatar avatar-sm mx-2">  
-                                                    <img :src="client.photo" />
-                                                </span>
-                            {{ client.name }}
-                          </td>
-                          <td class="text-center">
-                            {{ client.passport_no }}                          </td>
-                          <td class="text-center">{{ get_date(client.created) }}</td>
-                          <td class="text-start">
-                            <button class="btn d-sm-inline-block"
-                                                    @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
-                                                    <span class="mx-1">عرض</span>
-                                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                                        class="icon icon-tabler icon-tabler-arrow-left" width="24"
-                                                        height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                                        stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                        <line x1="5" y1="12" x2="11" y2="18"></line>
-                                                        <line x1="5" y1="12" x2="11" y2="6"></line>
-                                                    </svg>
-                                                </button>
-                          </td>
-                        </tr>
-                        
-                      </tbody>
+                      <infinite-scroll api-endpoint='/api/client-without-bloodtest/' :container="$refs.scrollContainer">
+                        <template v-slot="{ item }">
+                          <tr>
+                            <td>
+                              <span class="text-muted">{{ item.id }}</span></td>
+                            <td>
+                              <span class="avatar avatar-sm mx-2">  
+                                                      <img :src="item.photo" />
+                                                  </span>
+                              {{ item.name }}
+                            </td>
+                            <td class="text-center">
+                              {{ item.passport_no }}                          </td>
+                            <td class="text-center">{{ get_date(item.created) }}</td>
+                            <td class="text-start">
+                              <button class="btn d-sm-inline-block"
+                                                      @click="$router.push({ name: 'detail_client', params: { id: item.id } })">
+                                                      <span class="mx-1">عرض</span>
+                                                      <svg xmlns="http://www.w3.org/2000/svg"
+                                                          class="icon icon-tabler icon-tabler-arrow-left" width="24"
+                                                          height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                          stroke="currentColor" fill="none" stroke-linecap="round"
+                                                          stroke-linejoin="round">
+                                                          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                          <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                          <line x1="5" y1="12" x2="11" y2="18"></line>
+                                                          <line x1="5" y1="12" x2="11" y2="6"></line>
+                                                      </svg>
+                                                  </button>
+                            </td>
+                          </tr>
+                        </template>
+                      </infinite-scroll>
+                                                            
+                     
                     </table>
                   </div>
 
@@ -327,11 +331,14 @@
 <script>
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
+import InfiniteScroll from '@/components/InfiniteScroll.vue';
 
 export default {
   components: {
     FooterBar,
-    SideBar
+    SideBar,
+    InfiniteScroll
+
   },
   computed: {
       role(){
@@ -353,8 +360,6 @@ export default {
 
       searchTerm: '',
 
-      client_no_bloodtest: [],
-      client_no_testreport: [],
     }
   },
   mounted() {
@@ -432,8 +437,6 @@ export default {
       const all_counts_response = await this.axios.get('/api/all-counts/');
      
 
-      const client_no_bloodtest_response = await this.axios.get('/api/client-without-bloodtest/')
-      const client_no_testreport_response = await this.axios.get('/api/client-without-testreport/')
 
       // set the data returned as tasks
       this.client_count = all_counts_response?.data.clients
@@ -441,8 +444,6 @@ export default {
       this.report_count = all_counts_response?.data.report_issues
       this.sample_count = all_counts_response?.data.blood_samples
 
-      this.client_no_bloodtest = client_no_bloodtest_response.data.results
-      this.client_no_testreport = client_no_testreport_response.data.results
 
 
     },

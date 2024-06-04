@@ -467,7 +467,9 @@
                                         <div class="row">
 
                                             <div class="col-12">
-                                                <div class="client-logs-table table-responsive infinite-scroll-container" ref="scrollContainer">
+                                               
+
+                                                <div class="client-logs-table table-responsive"  ref="scrollContainer">
                                                     <table class="table table-vcenter text-nowrap table-striped table-hover">
                                                         <thead>
                                                             <tr>
@@ -476,17 +478,18 @@
                                                                 <th>الوقت</th>
                                                             </tr>
                                                         </thead>
-                                                        <tbody>
-                                                            <tr v-for="log in client_logs" :key="log.id">
+                                                            <infinite-scroll api-endpoint="/api/client-logs/" :id=client.id  :container="$refs.scrollContainer">
+                                                            <template v-slot="{ item }">
+                                                                <tr >
                                                                 <td class="text-right">
-                                                                    {{ log.actor }}
+                                                                    {{ item.actor }}
                                                                 </td>
                                                                 <td class="text-right">
-                                                                {{ log.verb }} <br/>
-                                                                <template v-if="log.action_object">
-                                                                    {{ log.action_object }}  <br/>
+                                                                {{ item.verb }} <br/>
+                                                                <template v-if="item.action_object">
+                                                                    {{ item.action_object }}  <br/>
                                                                     </template>
-                                                                - {{ log.timesince }}
+                                                                - {{ item.timesince }}
                                                                 </td>
                                                                 
                                                                 <td class="text-right">
@@ -502,14 +505,15 @@
                                                                         <line x1="4" y1="11" x2="20" y2="11"></line>
                                                                         <rect x="8" y="15" width="2" height="2"></rect>
                                                                     </svg>
-                                                                    {{ formate_datetime(log.timestamp) }}
+                                                                    {{ formate_datetime(item.timestamp) }}
                                                                 
                                                                 </td>
                                                             
                                                             </tr>
-                                                        </tbody>
+                                                            </template>
+                                                            </infinite-scroll>
+                                                            
                                                     </table>
-                                                    <div v-if="loading" class="loading">Loading...</div>
 
                                                 </div>
 
@@ -539,13 +543,15 @@
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import DropDown from '@/components/DropDown.vue';
+import InfiniteScroll from '@/components/InfiniteScroll.vue';
 import  { formate_datetime } from '@/script.js'
 
 export default {
     components: {
         FooterBar,
         SideBar,
-        DropDown
+        DropDown,
+        InfiniteScroll
     },
     setup(){
       return { formate_datetime }
@@ -563,61 +569,14 @@ export default {
             nationality_choices: [],
             marital_status_choices: [],
             // place_of_issue_choices: [],
-            client_logs:[],
-
-            limit: 20,
-            offset: 0,
-            loading: false,
-            allLoaded: false,
 
         }
     },
-    mounted() {
-        if(this.role == 1){
-            this.loadItems();
-            this.$refs.scrollContainer.addEventListener('scroll', this.handleScroll);
-        }
-    },
-    beforeUnmount() {
-        this.$refs.scrollContainer.removeEventListener('scroll', this.handleScroll);
-    },
+
 
     methods:
     {
-        async loadItems() {
-            if (this.allLoaded || this.loading) return;
-                this.loading = true;
-                try {                   
-                    const client_logs_response = await this.axios.get(`/api/client-logs/`, {
-                        params: {
-                            limit: this.limit,
-                            offset: this.offset,
-                            id: this.client.id
-                        },
-                    });
-                    const data = client_logs_response.data;
-                    this.client_logs = [...this.client_logs, ...data.results];
-                    if (data.results.length < this.limit) {
-                    this.allLoaded = true;
-                    } else {
-                    this.offset += this.limit;
-                    }
-                } catch (error) {
-                    console.error(error);
-                } finally {
-                    this.loading = false;
-                }
-            },
-            handleScroll() {
-            const scrollContainer = this.$refs.scrollContainer;
-            if (
-                scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 10 &&
-                !this.loading
-            ) {
-                this.loadItems();
-            }
-            
-        },
+
         open_sample_code(sample)
         {
             let url = this.$router.resolve({ name: 'examination_label', params: { height_blood_sample_uid: sample.blood_test_uid} });
@@ -695,7 +654,7 @@ export default {
 
 <style scoped>
 
-.client-logs-table{
-    max-height: 583px;
+.client-logs-table {
+    max-height: 283px;
 }
 </style>
