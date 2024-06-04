@@ -321,7 +321,7 @@ export default {
                 application_no:null,
                 letter_no:null,
                 office_name:null,
-                notes:null,
+                notes:'',
             },
             nationality_choices: [],
             marital_status_choices: [],
