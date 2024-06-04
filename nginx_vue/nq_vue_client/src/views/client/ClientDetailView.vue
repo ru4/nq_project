@@ -79,17 +79,17 @@
                                             </div>
                                             <div class="row divide-y">
                                                 <br>
-                                                <div class="col-2">
+                                                <div class="col-3">
                                                     <label class="form-label">تاريخ الميلاد</label>
                                                     <div class="form-control-plaintext">{{ client.dob }}</div>
                                                 </div>
-                                                <div class="col-2">
+                                                <div class="col-3">
                                                     <label class="form-label">الجنسية</label>
                                                     <div class="form-control-plaintext">{{
                                                     get_nationality(client.nationality)
                                                     }}</div>
                                                 </div>
-                                                <div class="col-2">
+                                                <div class="col-3">
                                                     <label class="form-label">المهنة</label>
                                                     <div class="form-control-plaintext">{{ client.occupation }}</div>
                                                 </div>
@@ -100,10 +100,7 @@
                                                     }}
                                                     </div>
                                                 </div>
-                                                <div class="col-3">
-                                                    <label class="form-label">رقم الهاتف</label>
-                                                    <div class="form-control-plaintext">{{ client.mobile }}</div>
-                                                </div>
+                                                
                                             </div>
 
                                         </div>
@@ -111,46 +108,45 @@
                                         <div class="col-12">
                                             <div class="row divide-y">
                                                 <br>
-                                                <div class="col-4">
+                                                <div class="col-3">
+                                                    <label class="form-label">رقم الهاتف</label>
+                                                    <div class="form-control-plaintext">{{ client.mobile }}</div>
+                                                </div>
+
+                                                <div class="col-3">
                                                     <label class="form-label">رقم الجواز</label>
                                                     <div class="form-control-plaintext">{{ client.passport_no }}</div>
                                                 </div>
-                                                <div class="col-4">
+                                                <div class="col-3">
                                                     <label class="form-label">مكان الإصدار</label>
                                                     <div class="form-control-plaintext">{{
                                                     client.place_of_issue
                                                     }}
                                                     </div>
                                                 </div>
-                                                <div class="col-4">
+                                                <div class="col-3">
                                                     <label class="form-label">تاريخ الإصدار</label>
                                                     <div class="form-control-plaintext">{{ client.date_of_issue }}</div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-4">
+                                        
+                                        <div class="col-12">
                                             <div class="row divide-y">
                                                 <br>
-                                                <div v-if="client.last_height" class="col-12">
+                                                <div v-if="client.last_height" class="col-4">
                                                     <label class="form-label"> طول العميل </label>
                                                     <div class="form-control-plaintext">{{ client.last_height }} سم
                                                     </div>
                                                 </div>
-                                               
-                                            </div>
-                                        </div>
-
-                                        <div class="col-8">
-                                            <div class="row divide-y">
-                                                <br>
-                                                <div class="col-12">
+                                                <div class="col-8">
                                                     <label class="form-label">تاريخ آخر فحص</label>
                                                     <div class="form-control-plaintext">{{ get_last_date_tests() }}
                                                     </div>
                                                 </div>
-                                              
                                             </div>
                                         </div>
+
 
 
 
@@ -180,37 +176,24 @@
                                     
                                     <div class="row">
 
-                                        <div class="col-4">
-                                            <div >
+                                        <div class="col-12">
+                                            <div class="row divide-y">
                                                 <br>
-                                                <div class="col-12">
+                                                <div class="col-4">
                                                     <label class="form-label">رقم الطلب</label>
                                                     <div class="form-control-plaintext">{{ client.application_no }}
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-4">
-                                            <div>
-                                                <br>
-                                                <div class="col-12">
+                                                <div class="col-4">
                                                     <label class="form-label">رقم الخطاب</label>
                                                     <div class="form-control-plaintext">{{ client.letter_no }}
                                                     </div>
                                                 </div>
-                                               
-                                            </div>
-                                        </div>
-                                        <div class="col-4">
-                                            <div>
-                                                <br>
-                                                <div class="col-12">
+                                                <div class="col-4">
                                                     <label class="form-label">تاريخ الخطاب</label>
                                                     <div class="form-control-plaintext">{{ get_letter_date() }}
                                                     </div>
                                                 </div>
-                                              
                                             </div>
                                         </div>
 
