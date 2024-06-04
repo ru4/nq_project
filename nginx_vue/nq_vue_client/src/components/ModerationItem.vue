@@ -70,7 +70,7 @@
                             <tbody>
                                 <tr v-for="value, key in moderation_object.change_list" :key="key">
                                     <td v-if="key === 'notes' || key === 'modified_by'">
-                                        <span v-if="value[1][0] != 'None'">{{ value[0] }}</span>
+                                        <span v-if="value[1][0] != 'None' && value[1][1]">{{ value[0] }}</span>
                                     </td>
 
                                     <td v-else>{{ value[0] }}</td>
@@ -83,10 +83,10 @@
                                         <td class="fw-bold"><span v-if="value[1]" class="photo-tag"><img :src="value[1][1]"/></span></td>
                                     </template>
                                      <template v-else-if="key === 'notes' || key === 'modified_by'">
-                                        <span v-if="value[1][0] != 'None'">
+                                        <template v-if="value[1][0] != 'None' && value[1][1]">
                                         <td>{{ value[1][0] }}</td>
                                         <td class="fw-bold">{{ value[1][1] }}</td>
-                                        </span>
+                                        </template>
                                     </template>
 
                                     <template v-else>
