@@ -655,6 +655,6 @@ export default {
 <style scoped>
 
 .client-logs-table {
-    max-height: 283px;
+    max-height: 583px;
 }
 </style>
