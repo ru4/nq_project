@@ -269,10 +269,8 @@ class ReportViewSet(ModelViewSet):
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
-        # Check if the associated client has all required fields non-empty
-        # client = serializer.validated_data.get('report_client')
-        # if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
-        #     raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
+
+        is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
 
         # to check if there is already a report with the same blood sample:
         height_blood_sample_uid = serializer.initial_data.get('height_blood_sample_uid')
@@ -283,11 +281,25 @@ class ReportViewSet(ModelViewSet):
         user = self.request.user
         # if user.groups.filter(name='doctor').exists():
         serializer.validated_data['report_doctor2'] = user
-        serializer.validated_data['report_date'] = user
+
+        # report_client_dict = {}
+
+        report_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid).client
+        height_blood_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid)
+
+        serializer.validated_data['report_client'] = report_client
+        serializer.validated_data['height_blood_client'] = height_blood_client
+
+        if not is_admin:
+            serializer.validated_data['report_date'] = height_blood_client.created.date()
 
         serializer.save(created_by=self.request.user)
 
     def perform_update(self, serializer):
+        is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
+        if not is_admin:
+            serializer.validated_data.pop('report_date', None)
+
         serializer.save(modified_by=self.request.user)
 
 

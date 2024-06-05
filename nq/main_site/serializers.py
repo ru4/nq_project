@@ -418,24 +418,6 @@ class ReportSerializer(serializers.ModelSerializer):
         return representation
 
     def create(self, validated_data):
-        # report_client = validated_data.get('report_client')
-        # client_uid = self.initial_data.get('client_uid', None)
-        # client_uid = client_uid.replace("-","")
-        height_blood_sample_uid = self.initial_data.get('height_blood_sample_uid')
-        # report_client_dict = {}
-
-        report_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid).client
-        height_blood_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid)
-
-        validated_data['report_client'] = report_client
-        validated_data['height_blood_client'] = height_blood_client
-
-        validated_data['report_date'] = height_blood_client.created.date()
-
-        # report_client_dict['client_data'] = ClientSerializer(report_client).data
-
-        # report_client_dict['client_data']['height'] = height_blood_client.height
-
         with transaction.atomic():
             test = Report.objects.create(**validated_data)
 

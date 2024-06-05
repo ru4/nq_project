@@ -71,7 +71,7 @@
                                             <fieldset class="fieldset col-12">
                                                 <div class="col-12 col-lg12 mb-4">
                                                     <label class="form-label">تاريخ الفحص</label>
-                                                    <input disabled type="date" class="form-control"
+                                                    <input :disabled="role !== 1" type="date" class="form-control"
                                                         :class="form_errors.report_date ? 'is-invalid' : ''"
                                                         v-model="form.report_date" />
                                                     <div class="invalid-feedback">{{ form_errors.report_date?.[0] }}
@@ -585,7 +585,11 @@ export default {
         FooterBar,
         SideBar,
     },
+    
     computed: {
+        role() {
+            return this.$store.getters.getUser.role;
+        },
         isFormChanged() {
             if(this.form.id){
                 return this.isObjectChanged(this.form, this.initialForm);
