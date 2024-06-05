@@ -82,7 +82,7 @@ def first_items_empty(changes):
             continue
 
         # Check if the first item in the tuple is not empty
-        if value[1][0] != '' and value[1][0] != 'None':
+        if value[1][0] != '' and value[1][0] != None:
             return False
     # If all first items are empty, return True
     return True
