@@ -216,7 +216,8 @@
                                                             <input v-if="form.place_of_issue === 'other' || form.place_of_issue === customPlace"
                                                                 class="form-control"
                                                                 v-model="customPlace"
-                                                                placeholder="Enter your own place of issue">
+                                                                :class="form_errors.place_of_issue ? 'is-invalid' : ''"
+                                                                placeholder="ادخل مكان الاصدار ...">
                                                         <div class="invalid-feedback">{{ form_errors.place_of_issue?.[0]
                                                         }}</div>
                                                     </div>
@@ -340,6 +341,14 @@ export default {
     },
 
     methods: {
+        set_custom_place_of_issue_value(){
+            const valueExists = this.placeOfIssueOptions.some(option => option.value === this.form.place_of_issue);
+                    if (!valueExists){
+                        this.placeOfIssueOptions.push({ value: this.form.place_of_issue, label: this.form.place_of_issue })
+                }
+
+                this.customPlace = '';
+        },
         office_details_is_valid(){
             const officeDetailsDiv = this.$refs.officeDetails;
             const inputs = officeDetailsDiv.querySelectorAll('input');
@@ -394,6 +403,7 @@ export default {
             await post_method(url, this.form, { headers }).then(() => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
+                    this.set_custom_place_of_issue_value()
                     let error_obj = this.$store.getters.getHttpError
                     this.msg = error_obj.message;
                     if (error_obj.response.data) this.form_errors = error_obj.response.data;
@@ -419,7 +429,12 @@ export default {
             if (this.form.id) {
                 const response = await this.axios.get(`/api/client/${this.form.id}/`);
                 // set the data returned as tasks
-                if (response) this.form = response.data;
+                if (response) 
+                {
+                    this.form = response.data;              
+                    this.set_custom_place_of_issue_value()
+                }
+
             }
             if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
 
@@ -430,8 +445,6 @@ export default {
         
         await this.getData();
         this.initialForm = JSON.parse(JSON.stringify(this.form));
-
-
     },
 }
 </script>
