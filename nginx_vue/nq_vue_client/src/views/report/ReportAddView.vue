@@ -276,18 +276,7 @@
                                                         }}
                                                         </div>
                                                     </div>
-
-                                                    <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label">طول العميل</label>
-                                                        <div class="input-group mb-2">
-                                                            <input v-if="form.sample_data" disabled 
-                                                             class="form-control" v-model="form.sample_data.height" />
-                                                            <span class="input-group-text">
-                                                                سنتيمتر
-                                                            </span>
-                                                        </div>
-                                                    </div>
-
+                                              
                                                     <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">ضغط الدم</label>
                                                         <div class="input-group mb-2">
@@ -303,7 +292,20 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
+                                                        <label class="form-label">طول العميل</label>
+                                                        <div class="input-group mb-2">
+                                                            <input v-if="form.sample_data" disabled 
+                                                             class="form-control" v-model="form.sample_data.height" />
+                                                            <span class="input-group-text">
+                                                                سنتيمتر
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <hr/>
+                                                    <div class="col-12 col-lg-12 mb-4">
                                                         <label class="form-label">ملاحظة</label>
+                                                        <small class="form-hint">ملاحظات الفحص العام </small>
+
                                                         <textarea class="form-control"
                                                             :class="form_errors.general_examination_notes ? 'is-invalid' : ''"
                                                             v-model="form.general_examination_notes" />
@@ -321,21 +323,27 @@
                                             <label class="form-label">التاريخ المرضي لأي أمراض سابقة</label>
                                             <fieldset class="form-fieldset col-12">
                                                 <div class="row">
-                                                    <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label">الحساسية والربو</label>
-                                                        <input type="checkbox" class="form-check-input form-control"
-                                                            :class="form_errors.history_of_respiratory_diseases ? 'is-invalid' : ''"
+                                                    <div class="col-12 col-lg-6">
+                                                        <label class="form-check form-label">
+                                                            <input class="form-check-input" type="checkbox" :class="form_errors.history_of_respiratory_diseases ? 'is-invalid' : ''"
                                                             v-model="form.history_of_respiratory_diseases" />
+                                                            <span class="form-check-label">الحساسية والربو</span>
+                                                        </label>
+                                                        
+                                                       
                                                         <div class="invalid-feedback">{{
                                                         form_errors.history_of_respiratory_diseases
                                                         }}
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label">الأمراض النفسية والعصبية</label>
-                                                        <input type="checkbox" class="form-check-input form-control"
-                                                            :class="form_errors.mental_illnesses ? 'is-invalid' : ''"
+                                                    <div class="col-12 col-lg-6">
+                                                       
+                                                        <label class="form-check form-label">
+                                                            <input class="form-check-input" type="checkbox"  :class="form_errors.mental_illnesses ? 'is-invalid' : ''"
                                                             v-model="form.mental_illnesses" />
+                                                            <span class="form-check-label">الأمراض النفسية والعصبية</span>
+                                                        </label>
+
                                                         <div class="invalid-feedback">{{
                                                         form_errors.mental_illnesses?.[0]
                                                         }}
@@ -347,8 +355,10 @@
                                             <label class="form-label">الفحوصات المخبـريـة</label>
                                             <fieldset class="form-fieldset col-12">
                                                 <div class="row">
-                                                    <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label">نسبة السكر في الدم (Bl. Sugar)</label>
+                                                    <div class="col-12 col-lg-4 mb-4">
+                                                        <label class="form-label">نسبة السكر في الدم</label>
+                                                        <small class="form-hint">Bl. Sugar</small>
+
                                                         <div class="input-group mb-2">
                                                             <input class="form-control"
                                                                 :class="form_errors.b_sugar ? 'is-invalid' : ''"
@@ -360,8 +370,10 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label">نسبة اليوريا في الدم (B. Urea)</label>
+                                                    <div class="col-12 col-lg-4 mb-4">
+                                                        <label class="form-label">نسبة اليوريا في الدم</label>
+                                                        <small class="form-hint">B. Urea</small>
+
                                                         <div class="input-group mb-2">
                                                             <input class="form-control"
                                                                 :class="form_errors.b_urea ? 'is-invalid' : ''"
@@ -373,8 +385,10 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-6 mb-4">
-                                                        <label class="form-label">نسبة الصفراء في الدم (TBS)</label>
+                                                    <div class="col-12 col-lg-4 mb-4">
+                                                        <label class="form-label">نسبة الصفراء في الدم</label>
+                                                        <small class="form-hint">TBS</small>
+
                                                         <div class="input-group mb-2">
                                                             <input class="form-control"
                                                                 :class="form_errors.tbs ? 'is-invalid' : ''"
@@ -386,7 +400,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-12 mb-4">
                                                         <label class="form-label">فحص البول العام </label>
                                                         <select class="form-control"
                                                             :class="form_errors.general_urine_examination ? 'is-invalid' : ''"
@@ -430,14 +444,14 @@
                                                         }}
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-4 mb-4">
                                                         <label class="form-label"> Worms </label>
                                                         <input class="form-control"
                                                             :class="form_errors.worms ? 'is-invalid' : ''"
                                                             v-model="form.worms" />
                                                         <div class="invalid-feedback">{{ form_errors.worms?.[0] }}</div>
                                                     </div>
-                                                    <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-4 mb-4">
                                                         <label class="form-label"> Bacteria </label>
                                                         <input class="form-control"
                                                             :class="form_errors.bacteria ? 'is-invalid' : ''"
@@ -445,7 +459,7 @@
                                                         <div class="invalid-feedback">{{ form_errors.bacteria?.[0] }}
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-6 mb-4">
+                                                    <div class="col-12 col-lg-4 mb-4">
                                                         <label class="form-label"> V.Cholera </label>
                                                         <input class="form-control"
                                                             :class="form_errors.v_cholera ? 'is-invalid' : ''"
@@ -455,7 +469,7 @@
                                                     </div>
                                                     <hr />
                                                     <br />
-                                                    <div class="col-12 col-lg-12 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> فحص الإيدز</label>
                                                         <select class="form-control"
                                                             :class="form_errors.hiv ? 'is-invalid' : ''"
@@ -467,7 +481,7 @@
                                                         <div class="invalid-feedback">{{ form_errors.hiv?.[0] }}
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-12 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> التهاب الكبد الفيروسي ب </label>
                                                         <select class="form-control"
                                                             :class="form_errors.hbsag ? 'is-invalid' : ''"
@@ -479,7 +493,7 @@
                                                         <div class="invalid-feedback">{{ form_errors.hbsag?.[0] }}
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-12 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> التهاب الكبد الفيروسي ج </label>
                                                         <select class="form-control"
                                                             :class="form_errors.hcv ? 'is-invalid' : ''"
@@ -491,7 +505,7 @@
                                                         <div class="invalid-feedback">{{ form_errors.hcv?.[0] }}
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-12 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label"> الالتهابات التناسلية/ السفلس</label>
                                                         <select class="form-control"
                                                             :class="form_errors.vdrl ? 'is-invalid' : ''"
@@ -503,7 +517,7 @@
                                                         <div class="invalid-feedback">{{ form_errors.vdrl?.[0] }}
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-lg-12 mb-4">
+                                                    <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">فحص الملاريا</label>
                                                         <select class="form-control"
                                                             :class="form_errors.mps ? 'is-invalid' : ''"
@@ -516,10 +530,12 @@
                                                         </div>
                                                     </div>
 
-                                                   
+                                                    <hr />
 
                                                     <div class="col-12 col-lg-12 mb-4">
                                                         <label class="form-label">ملاحظة</label>
+                                                        <small class="form-hint">ملاحظات فحص المختبر</small>
+
                                                         <textarea class="form-control"
                                                             :class="form_errors.lab_tests_notes ? 'is-invalid' : ''"
                                                             v-model="form.lab_tests_notes" />
