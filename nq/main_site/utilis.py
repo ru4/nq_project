@@ -52,7 +52,7 @@ def get_change(model1, model2, field, resolve_foreignkeys=False):
             value2 = field.value_from_object(model2)
     if value1 != value2:
         try:
-            change = str(value1), str(value2)
+            change = value1, value2
         except:
             pass
 
