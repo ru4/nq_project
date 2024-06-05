@@ -16,7 +16,7 @@
 					
 					
 				</table>
-				<div class="printPageButton">
+				<div class="printPageButton d-print-none">
 					<button class="btn" onclick="window.print();return false;">طباعة</button>
 					<button class="btn" @click="goBackOrClose">عودة</button>
 				</div>
@@ -27,13 +27,11 @@
 
 
 <style scoped>
-@media print {
   .printPageButton {
-    display: none;
 	height: 0.984in;
   }
   
-}
+
 
 body {
     width: 1.514in; 

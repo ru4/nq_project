@@ -56,8 +56,7 @@
                                             </th>
 
                                             <th class="text-center">تاريخ العينة</th>
-                                            <th></th>
-                                            <th></th>
+                                            <th class="w-1"></th>
 
                                         </tr>
                                     </thead>
@@ -71,8 +70,39 @@
 
                                            
                                             <td class="text-center">{{ sample.created }}</td>
-                                            <td class="text-end">
-                                                <button
+                                           
+
+                                            <td>
+                                                <div class="btn-list flex-nowrap">
+                                                  
+
+                                               
+                                                    <button 
+                                                    @click="open_sample_code(sample)"
+                                                        class="btn-sm btn btn-primary">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-test-pipe-2" width="44" 
+                                                        height="44" viewBox="0 0 24 24" stroke-width="1.5" stroke="#ffffff" fill="none" 
+                                                        stroke-linecap="round" stroke-linejoin="round">
+                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                        <path d="M15 3v15a3 3 0 0 1 -6 0v-15"></path><path d="M9 12h6"></path><path d="M8 3h8"></path>
+                                                        </svg>
+                                                            كود العينة
+                                                    </button>
+                                                   
+                                                <button  v-if="sample.has_report == 0 && (role == 1 || role == 5)" 
+                                                        @click="$router.push({ name: 'add_report_for_blood_sample', params: {
+                                                            height_blood_sample_uid : sample.blood_test_uid } })"
+                                                        class="btn-sm btn btn-primary">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                                            stroke-linecap="round" stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                        </svg>
+                                                        إضافة فحص
+                                                    </button>
+                                                    <button
                                                     @click="$router.push({ name: 'edit_height_client', params: { id: sample.client, 
                                                         blood_test_uid:sample.blood_test_uid } })"
                                                     class="btn d-sm-inline-block">
@@ -91,35 +121,7 @@
                                                         <path d="M16 5l3 3"></path>
                                                     </svg>
                                                 </button>
-                                            </td>
-
-                                            <td class="text-end">
-                                                <button  v-if="sample.has_report == 0 && (role == 1 || role == 5)" 
-                                                    @click="$router.push({ name: 'add_report_for_blood_sample', params: {
-                                                        height_blood_sample_uid : sample.blood_test_uid } })"
-                                                    class="btn-sm btn btn-primary">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                    </svg>
-                                                    إضافة فحص
-                                                </button>
-                                                &nbsp;
-                                                <button 
-                                                   @click="open_sample_code(sample)"
-                                                    class="btn-sm btn btn-primary">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-test-pipe-2" width="44" 
-                                                    height="44" viewBox="0 0 24 24" stroke-width="1.5" stroke="#ffffff" fill="none" 
-                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <path d="M15 3v15a3 3 0 0 1 -6 0v-15"></path><path d="M9 12h6"></path><path d="M8 3h8"></path>
-                                                    </svg>
-                                                        كود العينة
-                                                </button>
-
+                                                </div>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -212,3 +214,9 @@ export default {
 };
 
 </script>
+
+<style scoped>
+.flex-nowrap{
+    justify-content: flex-end;
+}
+</style>
