@@ -138,12 +138,12 @@
                                                     <label class="form-label"> طول العميل </label>
                                                     <div class="form-control-plaintext">
                                                         <template v-if="client.last_height">{{ client.last_height }} سم</template>
-                                                        <template v-else>N.A.</template>
+                                                        <template v-else>-</template>
                                                     </div>
                                                 </div>
                                                 <div class="col-8">
                                                     <label class="form-label">تاريخ آخر فحص</label>
-                                                    <div class="form-control-plaintext">{{ get_last_date_tests() }}
+                                                    <div class="form-control-plaintext">{{ get_last_date_tests() || "-" }}
                                                     </div>
                                                 </div>
                                             </div>
@@ -157,7 +157,7 @@
                                                 <br>
                                                 <div class="col-12">
                                                     <label class="form-label"> ملاحظات</label>
-                                                    <div class="form-control-plaintext">{{ client.notes }}</div>
+                                                    <div class="form-control-plaintext">{{ client.notes || "-" }}</div>
                                                 </div>
                                                
                                             </div>
@@ -183,17 +183,17 @@
                                                 <br>
                                                 <div class="col-4">
                                                     <label class="form-label">رقم الطلب</label>
-                                                    <div class="form-control-plaintext">{{ client.application_no }}
+                                                    <div class="form-control-plaintext">{{ client.application_no || "-"}}
                                                     </div>
                                                 </div>
                                                 <div class="col-4">
                                                     <label class="form-label">رقم الخطاب</label>
-                                                    <div class="form-control-plaintext">{{ client.letter_no }}
+                                                    <div class="form-control-plaintext">{{ client.letter_no || "-" }}
                                                     </div>
                                                 </div>
                                                 <div class="col-4">
                                                     <label class="form-label">تاريخ الخطاب</label>
-                                                    <div class="form-control-plaintext">{{ get_letter_date() }}
+                                                    <div class="form-control-plaintext">{{ get_letter_date() || "-" }}
                                                     </div>
                                                 </div>
                                             </div>
@@ -204,7 +204,7 @@
                                                 <br>
                                                 <div class="col-12">
                                                     <label class="form-label"> اسم المكتب</label>
-                                                    <div class="form-control-plaintext">{{ client.office_name }}
+                                                    <div class="form-control-plaintext">{{ client.office_name || "-" }}
                                                     </div>
                                                 </div>
                                                
@@ -632,10 +632,10 @@ export default {
         },
 
         get_last_date_tests() {
-            return this.reports[0]?.report_date || "لا يوجد";
+            return this.reports[0]?.report_date;
         },
         get_letter_date(){
-            return this.client.letter_date || "لا يوجد";
+            return this.client.letter_date ;
         },
         get_nationality(key) {
             return this.nationality_choices.find(o => o.value === key)?.display_name;
