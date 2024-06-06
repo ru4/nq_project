@@ -215,9 +215,3 @@ export default {
 };
 
 </script>
-
-<style scoped>
-.flex-nowrap{
-    justify-content: flex-end;
-}
-</style>

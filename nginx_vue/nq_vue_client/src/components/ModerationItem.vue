@@ -17,16 +17,14 @@
         <td class="text-right">
             {{ formate_datetime(moderation_object.updated) }}
         </td>
+      
         <td>
             <div class="btn-list flex-nowrap">
                 <button @click="dropdownToggle()" class="btn btn-light d-sm-inline-block" aria-expanded="false"
                     role="tab">
                     <span class="">عرض تفاصيل التعديل..</span>
                 </button>
-            </div>
-        </td>
-        <td>
-            <div class="btn-list flex-nowrap">
+
                 <a @click="approve(moderation_object.id)" class="btn btn-primary d-sm-inline-block">
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-check" width="24"
                         height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
