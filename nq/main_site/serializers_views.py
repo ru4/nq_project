@@ -188,7 +188,7 @@ class ClientViewSet(ModelViewSet):
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
-        if not self.passport_no_integrity_check(serializer.validated_data):
+        if not self.passport_no_integrity_check(serializer):
             raise serializers.ValidationError({
                 "passport_no": [
                     _("already exists!")
@@ -211,7 +211,7 @@ class ClientViewSet(ModelViewSet):
             })
 
     def perform_update(self, serializer):
-        if not self.passport_no_integrity_check(serializer.validated_data):
+        if not self.passport_no_integrity_check(serializer):
             raise serializers.ValidationError({
                 "passport_no": [
                     _("already exists!")
@@ -221,7 +221,7 @@ class ClientViewSet(ModelViewSet):
         try:
             with transaction.atomic():
                 prev_status = serializer.instance.moderated_object.status
-                instance = client = serializer.save(created_by=self.request.user)
+                instance = serializer.save(created_by=self.request.user)
                 is_office_initial = auto_approve_initial_office_details(instance, self.request.user, prev_status)
                 if is_office_initial:
                     action.send(self.request.user, verb=_('add initial office details to client'), target=instance)
@@ -236,10 +236,14 @@ class ClientViewSet(ModelViewSet):
                 ]
             })
 
-    def passport_no_integrity_check(self, data):
+    def passport_no_integrity_check(self, serializer):
         # Implement your custom integrity check logic here
         # Example: Ensure a certain field is unique
-        if Client.objects.filter(passport_no=data['passport_no']).exists():
+        data = serializer.validated_data
+        clients = Client.objects.filter(passport_no=data['passport_no'])
+        if serializer.instance:
+            clients = clients.exclude(id=serializer.instance.id)
+        if clients.exists():
             return False
         return True
 
