@@ -1,5 +1,7 @@
 <template>
-    <tr v-if="finish_mod">
+    <transition name="slide-fade">
+
+    <tr v-if="finish_mod" :class="item_class">
 
         <td class="text-right">
             {{ moderation_object.changed_object }}
@@ -50,6 +52,8 @@
             </div>
         </td>
     </tr>
+</transition>
+
     <tr v-if="finish_mod">
         <td colspan="6" class="p-0">
             <div class="card card-sm accordion-collapse collapse  " :class="{'show': isDropActive}" id="edit-view-1"
@@ -116,41 +120,51 @@ export default {
             isDropActive: false,
             post_method : this.axios.patch,
             url : '/api/moderation/',
-
+            item_class:null,
         }
     },
     methods:
     {
 
         async approve(id) {
-           
             if (confirm("الموافقة على التعديلات؟") != true) return false;
+            this.item_class = "bg-blue";
 
             await this.post_method(this.url+id+'/',{'approve':id}).then(() => {
                 //Perform Success Action
+
                 if (this.$store.getters.getHttpError) {
                     let error_obj = this.$store.getters.getHttpError
                     if (error_obj.response.data) this.form_errors = error_obj.response.data;
 
                 }
-                else this.finish_mod = false;
+                else {
+                    
+                    this.finish_mod = false;
+
+                }
 
             });
 
 
         },
         async reject(id) {
-           
+
             if (confirm("إلغاء التعديلات؟") != true) return false;
+            this.item_class = "bg-red";
 
             await this.post_method(this.url+id+'/',{'reject':id}).then(() => {
+
                //Perform Success Action
                if (this.$store.getters.getHttpError) {
                    let error_obj = this.$store.getters.getHttpError
                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
 
                }
-               else this.finish_mod = false;
+               else {
+                    this.finish_mod = false;
+
+                }
 
 
            });
@@ -166,3 +180,17 @@ export default {
 
 };
 </script>
+
+<style scoped>
+.slide-fade-enter-active, .slide-fade-leave-active {
+    transition: all 0.5s ease;
+}
+.slide-fade-enter, .slide-fade-leave-to /* .slide-fade-leave-active in <2.1.8 */ {
+    transform: translateY(0);
+    opacity: 1;
+}
+.slide-fade-leave-active {
+    transform: translateY(-100%);
+    opacity: 0;
+}
+</style>
