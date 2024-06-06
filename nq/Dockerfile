@@ -37,7 +37,7 @@ RUN apk add --update  libressl-dev libffi-dev git\
 FROM python:3.10.5-alpine3.16
 
 
-RUN apk add jpeg-dev zlib-dev gettext git mariadb-connector-c-dev
+RUN apk add jpeg-dev zlib-dev gettext git mariadb-connector-c-dev curl
     
 COPY --from=base /svc /svc
 
