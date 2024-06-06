@@ -1,19 +1,14 @@
 import json
 
-from actstream import action
 from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
 from django.core import serializers as djs
-from django.core.exceptions import ObjectDoesNotExist, MultipleObjectsReturned
-from django.db import transaction
-from django.db.models import Q
-from django.utils.translation import gettext_lazy as _
 from django_countries.serializers import CountryFieldMixin
 from moderation import moderation
 from rest_framework import serializers
 
 from .models import *
-from .utilis import get_user_totp_device, get_changes_between_models, auto_approve_initial_office_details
+from .utilis import get_user_totp_device, get_changes_between_models
 
 
 class ModeratedObjectSerializer(serializers.ModelSerializer):
@@ -95,49 +90,6 @@ class UserSerializer(serializers.ModelSerializer):
         device = get_user_totp_device(self, obj)
         return True if device else False
 
-    def create(self, validated_data):
-        password = validated_data.pop('password', None)
-        password2 = validated_data.pop('password2', None)
-
-        if password != password2:
-            raise serializers.ValidationError({
-                "password": [
-                    _("كلمة السر غير متطابقة")
-                ]
-            })
-
-        with transaction.atomic():
-            user = User.objects.create(**validated_data)
-            user.set_password(password)
-            user.save()
-            action.send(self.context['request'].user, verb=_('created user'), target=user)
-
-        return user
-
-    def update(self, instance, validated_data):
-
-        password = validated_data.pop('password', None)
-        password2 = validated_data.pop('password2', None)
-
-        if password != password2:
-            raise serializers.ValidationError({
-                "password": [
-                    _("كلمة السر غير متطابقة")
-                ]
-            })
-
-        for (key, value) in validated_data.items():
-            setattr(instance, key, value)
-
-        if password is not None:
-            instance.set_password(password)
-
-        with transaction.atomic():
-            instance.save()
-            action.send(self.context['request'].user, verb=_('updated user'), target=instance)
-
-        return instance
-
 
 class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     reports = serializers.StringRelatedField(many=True, read_only=True)
@@ -180,63 +132,6 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     def get_reports_issues_count(self, obj):
         return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
 
-    def create(self, validated_data):
-        try:
-            Client.objects.get(passport_no=validated_data['passport_no'])
-            raise serializers.ValidationError({
-                "passport_no": [
-                    _("already exists!")
-                ]
-            })
-
-        except ObjectDoesNotExist:
-            with transaction.atomic():
-                client = Client.objects.create(**validated_data)
-                action.send(self.context['request'].user, verb=_('created client'), target=client)
-                client.moderated_object.approve(by=self.context['request'].user, reason='Created!')
-            return client
-
-    def update(self, instance, validated_data):
-        try:
-            Client.objects.get(~Q(id=instance.id) & Q(passport_no=validated_data['passport_no']))
-            raise serializers.ValidationError({
-                "passport_no": [
-                    _("already exists!")
-                ]
-            })
-
-        except ObjectDoesNotExist:
-
-            with transaction.atomic():
-                prev_status = instance.moderated_object.status
-                instance = super().update(instance, validated_data)
-                is_office_initial = auto_approve_initial_office_details(instance, self.context['request'].user,
-                                                                        prev_status)
-                if is_office_initial:
-                    # reports = instance.reports.all()
-                    # for report in reports:
-                    #     report.client_data = ClientSerializer(instance).data
-                    #     report_prev_status = report.moderated_object.status
-                    #     report.save()
-                    #     if report_prev_status != MODERATION_STATUS_PENDING:
-                    #         report.moderated_object.approve(by=self.context['request'].user,
-                    #                                         reason='Added initial office details!')
-
-                    action.send(self.context['request'].user, verb=_('add initial office details to client'),
-                                target=instance)
-
-                else:
-                    action.send(self.context['request'].user, verb=_('updated client'), target=instance)
-
-                return instance
-
-        except MultipleObjectsReturned:
-            raise serializers.ValidationError({
-                "passport_no": [
-                    _("already exists with more than one clients!")
-                ]
-            })
-
 
 class ClientHeightSerializer(serializers.ModelSerializer):
     client_name = serializers.SerializerMethodField()
@@ -256,53 +151,6 @@ class ClientHeightSerializer(serializers.ModelSerializer):
 
     def get_created(self, obj):
         return obj.created.date()
-
-    def create(self, validated_data):
-        with transaction.atomic():
-            client = validated_data.get('client')
-
-            # # Generate QR code
-            # data_to_encode = client.client_uid
-            # qr_code_file = utilis.generate_qr_code(data_to_encode)
-            #
-            # # Save the QR code file to the model instance
-            # validated_data['qr_code'] = qr_code_file
-
-            # Send the action signal
-
-            # Call the super method to create the ClientHeight instance
-            instance = super().create(validated_data)
-            # action.send(self.context['request'].user, verb=_('took blood sample'), target=instance)
-
-            action.send(self.context['request'].user, verb=_('took blood sample'), action_object=instance,
-                        target=client)
-
-        return instance
-
-    def update(self, instance, validated_data):
-        with transaction.atomic():
-            action.send(self.context['request'].user, verb=_('updated height'), target=instance)
-            return super().update(instance=instance, validated_data=validated_data)
-
-
-# class DoctorSerializer(serializers.ModelSerializer):
-#     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
-#
-#     class Meta:
-#         model = Doctor
-#         fields = ['id', 'name', 'title', 'created_by', 'status', 'moderation_status']
-#
-#     def create(self, validated_data):
-#         with transaction.atomic():
-#             doctor = Doctor.objects.create(**validated_data)
-#             action.send(self.context['request'].user, verb=_('created doctor'), target=doctor)
-#             doctor.moderated_object.approve(by=self.context['request'].user, reason='Created!')
-#         return doctor
-#
-#     def update(self, instance, validated_data):
-#         with transaction.atomic():
-#             action.send(self.context['request'].user, verb=_('updated doctor'), target=instance)
-#             return super().update(instance=instance, validated_data=validated_data)
 
 
 class TestsIssueReportSerializer(serializers.ModelSerializer):
@@ -329,23 +177,6 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
 
     def get_created(self, obj):
         return obj.created.date()
-
-    def create(self, validated_data):
-        with transaction.atomic():
-            report_client_dict = {}
-            test = validated_data['report']
-            report_client_dict['client_data'] = ClientSerializer(test.report_client).data
-
-            report = TestsIssueReport.objects.create(**validated_data, **report_client_dict)
-            action.send(self.context['request'].user, verb=_('created report'), action_object=report,
-                        target=report.report.report_client)
-        return report
-
-    def update(self, instance, validated_data):
-        with transaction.atomic():
-            action.send(self.context['request'].user, verb=_('updated report'), action_object=instance,
-                        target=instance.report.report_client)
-            return super().update(instance=instance, validated_data=validated_data)
 
     def to_representation(self, instance):
         # First, get the default representation of the instance
@@ -400,12 +231,6 @@ class ReportSerializer(serializers.ModelSerializer):
     def get_sample_data(self, obj):
         return ClientHeightSerializer(obj.height_blood_client).data
 
-    # def get_height_blood_sample_uid(self, obj):
-    #     try:
-    #         return obj.height_blood_client.blood_test_uid
-    #     except:
-    #         return "N.A."
-
     def to_representation(self, instance):
         # Get the original representation
         representation = super().to_representation(instance)
@@ -416,26 +241,3 @@ class ReportSerializer(serializers.ModelSerializer):
         representation['height_blood_sample_uid'] = representation['sample_data']['blood_test_uid']
 
         return representation
-
-    def create(self, validated_data):
-        with transaction.atomic():
-            test = Report.objects.create(**validated_data)
-
-            action.send(self.context['request'].user, verb=_('created test'), action_object=test,
-                        target=test.report_client)
-            test.moderated_object.approve(by=self.context['request'].user, reason='Created!')
-
-        return test
-
-    def update(self, instance, validated_data):
-        with transaction.atomic():
-            action.send(self.context['request'].user, verb=_('updated test'), action_object=instance,
-                        target=instance.report_client)
-            return super().update(instance=instance, validated_data=validated_data)
-
-    # def to_representation(self, instance):
-    #     data = super().to_representation(instance)
-    #     for field in instance._meta.get_fields():
-    #         if hasattr(field, 'default') and isinstance(field.default, (int, str, float, bool, type(None))):
-    #             data[f"{field.name}_default"] = field.default
-    #     return data

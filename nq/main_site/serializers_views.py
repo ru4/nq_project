@@ -1,10 +1,11 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 
+from actstream import action
 from django.contrib.auth.models import update_last_login
+from django.db import transaction, IntegrityError
 from django.db.models import Exists, OuterRef, Count
 from django.db.models.fields import NOT_PROVIDED
 from django.db.models.functions import TruncDate
-from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_countries import countries
 from django_filters.rest_framework import DjangoFilterBackend
@@ -26,7 +27,7 @@ from rest_framework.viewsets import ModelViewSet
 
 from . import permissions as app_permissions, utilis
 from .serializers import *
-from .utilis import get_user_totp_device
+from .utilis import get_user_totp_device, auto_approve_initial_office_details
 
 
 class TOTPCreateView(views.APIView):
@@ -187,10 +188,60 @@ class ClientViewSet(ModelViewSet):
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
+        if not self.passport_no_integrity_check(serializer.validated_data):
+            raise serializers.ValidationError({
+                "passport_no": [
+                    _("already exists!")
+                ]
+            })
+
+        try:
+            with transaction.atomic():
+                client = serializer.save(created_by=self.request.user)
+                action.send(self.request.user, verb=_('created client'), target=client)
+                client.moderated_object.approve(by=self.request.user, reason='Created!')
+                return client
+
+        except IntegrityError as e:
+            error_message = str(e)
+            raise serializers.ValidationError({
+                "passport_no": [
+                    error_message
+                ]
+            })
 
     def perform_update(self, serializer):
-        serializer.save(modified_by=self.request.user)
+        if not self.passport_no_integrity_check(serializer.validated_data):
+            raise serializers.ValidationError({
+                "passport_no": [
+                    _("already exists!")
+                ]
+            })
+
+        try:
+            with transaction.atomic():
+                prev_status = serializer.instance.moderated_object.status
+                instance = client = serializer.save(created_by=self.request.user)
+                is_office_initial = auto_approve_initial_office_details(instance, self.request.user, prev_status)
+                if is_office_initial:
+                    action.send(self.request.user, verb=_('add initial office details to client'), target=instance)
+                else:
+                    action.send(self.request.user, verb=_('updated client'), target=instance)
+                return instance
+        except IntegrityError as e:
+            error_message = str(e)
+            raise serializers.ValidationError({
+                "passport_no": [
+                    error_message
+                ]
+            })
+
+    def passport_no_integrity_check(self, data):
+        # Implement your custom integrity check logic here
+        # Example: Ensure a certain field is unique
+        if Client.objects.filter(passport_no=data['passport_no']).exists():
+            return False
+        return True
 
 
 class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
@@ -212,37 +263,22 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
 
     def perform_create(self, serializer):
         client = serializer.validated_data['client']
-        today = timezone.now().date()
+        today = date.today()
+        # today = timezone.now().date()
         if ClientHeight.objects.filter(client=client, created__date=today).exists():
             raise ValidationError({"detail": "تم اخذ عينة للعميل بالفعل!"})
 
-        serializer.save(created_by=self.request.user)
+        with transaction.atomic():
+            instance = serializer.save(created_by=self.request.user)
+            action.send(self.request.user, verb=_('took blood sample'), action_object=instance, target=instance.client)
+            return instance
 
     def perform_update(self, serializer):
-        serializer.save(modified_by=self.request.user)
+        with transaction.atomic():
+            instance = serializer.save(modified_by=self.request.user)
+            action.send(self.request.user, verb=_('updated height'), target=instance)
+            return instance
 
-
-# class DoctorViewSet(ModelViewSet):
-#     queryset = Doctor.objects.all()
-#     serializer_class = DoctorSerializer
-#     filter_backends = [CustomSearchFilter]
-#     search_fields = ['name']
-#
-#     def get_permissions(self):
-#         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-#
-#     def get_permissions(self):
-#         if self.action == 'create' or self.action == 'update':
-#             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-#                     app_permissions.IsRECEPTIONIST()]
-#
-#         else:
-#             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-#
-#
-#     def perform_create(self, serializer):
-#         serializer.save(created_by=self.request.user)
-#
 
 class DoctorViewSetForFormList(ModelViewSet):
     queryset = User.objects.filter(role=5)
@@ -269,38 +305,45 @@ class ReportViewSet(ModelViewSet):
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
+        with transaction.atomic():
+            is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
 
-        is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
+            # to check if there is already a report with the same blood sample:
+            height_blood_sample_uid = serializer.initial_data.get('height_blood_sample_uid')
 
-        # to check if there is already a report with the same blood sample:
-        height_blood_sample_uid = serializer.initial_data.get('height_blood_sample_uid')
+            if Report.objects.filter(height_blood_client__blood_test_uid=height_blood_sample_uid).exists():
+                raise ValidationError({"detail": "يوجد بالفعل فحص لنفس هذه العينة!"})
 
-        if Report.objects.filter(height_blood_client__blood_test_uid=height_blood_sample_uid).exists():
-            raise ValidationError({"detail": "يوجد بالفعل فحص لنفس هذه العينة!"})
+            # if user.groups.filter(name='doctor').exists():
+            serializer.validated_data['report_doctor2'] = self.request.user
 
-        user = self.request.user
-        # if user.groups.filter(name='doctor').exists():
-        serializer.validated_data['report_doctor2'] = user
+            # report_client_dict = {}
 
-        # report_client_dict = {}
+            report_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid).client
+            height_blood_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid)
 
-        report_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid).client
-        height_blood_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid)
+            serializer.validated_data['report_client'] = report_client
+            serializer.validated_data['height_blood_client'] = height_blood_client
 
-        serializer.validated_data['report_client'] = report_client
-        serializer.validated_data['height_blood_client'] = height_blood_client
+            if not is_admin:
+                serializer.validated_data['report_date'] = height_blood_client.created.date()
 
-        if not is_admin:
-            serializer.validated_data['report_date'] = height_blood_client.created.date()
-
-        serializer.save(created_by=self.request.user)
+            test = serializer.save(created_by=self.request.user)
+            action.send(self.request.user, verb=_('created test'), action_object=test,
+                        target=test.report_client)
+            test.moderated_object.approve(by=self.request.user, reason='Created!')
+            return test
 
     def perform_update(self, serializer):
-        is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
-        if not is_admin:
-            serializer.validated_data.pop('report_date', None)
+        with transaction.atomic():
+            is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
+            if not is_admin:
+                serializer.validated_data.pop('report_date', None)
 
-        serializer.save(modified_by=self.request.user)
+            instance = serializer.save(modified_by=self.request.user)
+            action.send(self.request.user, verb=_('updated test'), action_object=instance,
+                        target=instance.report_client)
+            return instance
 
 
 class TestsIssueReportViewSet(ModelViewSet):
@@ -384,10 +427,20 @@ class TestsIssueReportViewSet(ModelViewSet):
         if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
             raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
 
-        serializer.save(created_by=self.request.user)
+        with transaction.atomic():
+            report_client_data = ClientSerializer(client).data
+
+            report = serializer.save(created_by=self.request.user, client_data=report_client_data)
+            action.send(self.request.user, verb=_('created report'), action_object=report,
+                        target=report.report.report_client)
+            return report
 
     def perform_update(self, serializer):
-        serializer.save(modified_by=self.request.user)
+        with transaction.atomic():
+            instance = serializer.save(modified_by=self.request.user)
+            action.send(self.request.user, verb=_('updated report'), action_object=instance,
+                        target=instance.report.report_client)
+            return instance
 
 
 class ClientActionViewSet(ModelViewSet):
@@ -450,6 +503,44 @@ class UserViewSet(ModelViewSet):
     serializer_class = UserSerializer
     filter_backends = [CustomSearchFilter]
     search_fields = ['=username']
+
+    def perform_create(self, serializer):
+        password = serializer.validated_data.pop('password', None)
+        password2 = serializer.validated_data.pop('password2', None)
+
+        if password != password2:
+            raise serializers.ValidationError({
+                "password": [
+                    _("كلمة السر غير متطابقة")
+                ]
+            })
+
+        with transaction.atomic():
+            user = serializer.save()
+            user.set_password(password)
+            user.save()
+            action.send(self.request.user, verb=_('created user'), target=user)
+
+    def perform_update(self, serializer):
+        password = serializer.validated_data.pop('password', None)
+        password2 = serializer.validated_data.pop('password2', None)
+
+        if password != password2:
+            raise serializers.ValidationError({
+                "password": [
+                    _("كلمة السر غير متطابقة")
+                ]
+            })
+
+        for (key, value) in serializer.validated_data.items():
+            setattr(serializer.instance, key, value)
+
+        if password is not None:
+            serializer.instance.set_password(password)
+
+        with transaction.atomic():
+            serializer.save()
+            action.send(self.request.user, verb=_('updated user'), target=serializer.instance)
 
     def partial_update(self, request, *args, **kwargs):
         reset2fa = request.data.get("reset2fa")
