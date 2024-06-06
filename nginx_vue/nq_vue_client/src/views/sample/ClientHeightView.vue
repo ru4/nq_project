@@ -57,9 +57,9 @@
                                                     <div class="col-12 mb-3">
                                                         <label class="form-label">طول العميل</label>
                                                         <div class="input-group mb-2">
-                                                            <input class="form-control"
+                                                            <input class="form-control text-right"
                                                                 :class="form_errors.height ? 'is-invalid' : ''"
-                                                                v-model="form.height" />
+                                                                v-model="form.height" type="number" />
                                                             <span class="input-group-text">
                                                                 سنتيمتر
                                                             </span>
@@ -83,7 +83,7 @@
                                 <div class="card-footer text-end">
                                     <div class="d-flex order-reversed">
                                         <a href="#" onclick="history.back()" class="btn">إلغاء</a>
-                                        <button type="submit" class="btn btn-primary ms-auto">حفظ </button>
+                                        <button :disabled="!isFormChanged" type="submit" class="btn btn-primary ms-auto">حفظ </button>
                                     </div>
                                 </div>
                             </form>
@@ -127,10 +127,19 @@ export default {
             },
 
             msg: '',
-            form_errors: []
+            form_errors: [],
+            initialForm: null,
+
         }
     },
+    computed: {
+        isFormChanged() {
+        console.log(this.form);
+        console.log(this.initialForm);
 
+        return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
+        }
+    },
     methods: {
 
         async submitForm() {
@@ -177,7 +186,9 @@ export default {
     async created() {
         this.form.blood_test_uid = this.$route.params.blood_test_uid;
         this.form.client = this.$route.params.id;
-        this.getData();
+        await this.getData();
+        this.initialForm = JSON.parse(JSON.stringify(this.form));
+
 
 
     },

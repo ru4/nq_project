@@ -25,6 +25,9 @@ export default {
 </script>
 
 <style>
+[type="number"] {
+    direction: rtl;
+}
 .flex-nowrap{
     justify-content: flex-end;
 }
