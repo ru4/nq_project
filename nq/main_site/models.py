@@ -79,8 +79,8 @@ class User(AbstractUser):
     DOCTOR = 5
 
     ROLE_CHOICES = (
-        (ADMIN, _('Admin')),
-        (STAFF, _('Staff')),
+        (ADMIN, _('ADMIN')),
+        (STAFF, _('STAFF')),
         (RECEPTIONIST, _('RECEPTIONIST')),
         (LAP, _('LAP')),
         (DOCTOR, _('DOCTOR')),
