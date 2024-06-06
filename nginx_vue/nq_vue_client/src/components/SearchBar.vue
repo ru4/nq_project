@@ -1,6 +1,11 @@
 <template>
 <div class="card-body border-bottom py-3">
     <div class="d-flex">
+        <small v-if="legends">
+                            <span class="badge bg-green me-2">جاهز</span>
+                            <!-- Add more badges as needed -->
+                            <span class="badge bg-warning me-2">تحت التعديل</span>
+        </small>
 
         <div class="ms-auto text-muted">
              <form v-on:submit.prevent="searchForm">
@@ -12,13 +17,14 @@
                 </button>
              </form>
         </div>
+        
     </div>
 </div>
 </template>
 <script>
 
 export default {
-  props: ['dataUrl'],
+  props: ['dataUrl', 'legends'],
     
     data() {
         return {

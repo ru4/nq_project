@@ -37,7 +37,7 @@
 
                     <div class="col-12">
                         <div class="card">
-                            <SearchBar :dataUrl=dataUrl />
+                            <SearchBar :dataUrl=dataUrl :legends=true />
                             <!-- search -->
                             <div v-if="clients.length" class="table-responsive">
                                 <table
@@ -65,12 +65,22 @@
                                         <tr v-for="client in clients" :key="client.id">
                                             <td
                                                 @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
-                                                <span class="text-muted">{{ client.id }}</span>
+                                                <span class="text-muted">
+                                                    <small>
+                                                        <span v-if="client.moderation_status==2" class="badge rounded-pill bg-warning">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><line x1="9" y1="12" x2="15" y2="12" /></svg>
+                                                        </span>
+                                                        <span v-else class="badge rounded-pill bg-green">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2l4 -4" /></svg>
+                                                        </span>
+                                                    </small>
+                                                </span>
                                             </td>
                                             <td
                                                 @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
                                                 <span class="avatar avatar-sm mx-2">  
                                                     <img :src="client.photo" />
+
                                                 </span>
                                                 {{ client.name }}
                                             </td>
