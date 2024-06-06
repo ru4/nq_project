@@ -66,7 +66,25 @@
                                                        <hr/>
                                                     </div>
                                                     
-                                                    <div class="col-12 col-lg-6 mb-3">
+                                                    
+
+                                                    <div class="col-4 mb-3">
+                                                        <label class="form-label">الاسم الأول</label>
+                                                        <input class="form-control"
+                                                            :class="form_errors.first_name ? 'is-invalid' : ''"
+                                                            v-model="form.first_name" />
+                                                        <div class="invalid-feedback">{{ form_errors.first_name?.[0] }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4 mb-3">
+                                                        <label class="form-label">الاسم الأخير</label>
+                                                        <input class="form-control"
+                                                            :class="form_errors.last_name ? 'is-invalid' : ''"
+                                                            v-model="form.last_name" />
+                                                        <div class="invalid-feedback">{{ form_errors.last_name?.[0] }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4 col-lg-4 mb-3">
                                                         <label class="form-label"> الدور</label>
                                                         <select class="form-control"
                                                             :class="form_errors.role ? 'is-invalid' : ''"
@@ -81,22 +99,6 @@
                                                         }}</div>
                                                     </div>
 
-                                                    <div class="col-6 mb-3">
-                                                        <label class="form-label">الاسم الأول</label>
-                                                        <input class="form-control"
-                                                            :class="form_errors.first_name ? 'is-invalid' : ''"
-                                                            v-model="form.first_name" />
-                                                        <div class="invalid-feedback">{{ form_errors.first_name?.[0] }}
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-6 mb-3">
-                                                        <label class="form-label">الاسم الأخير</label>
-                                                        <input class="form-control"
-                                                            :class="form_errors.last_name ? 'is-invalid' : ''"
-                                                            v-model="form.last_name" />
-                                                        <div class="invalid-feedback">{{ form_errors.last_name?.[0] }}
-                                                        </div>
-                                                    </div>
                                                     <div class="col-12 mb-3">
                                                         <label class="form-label">رقم الهاتف</label>
                                                         <input class="form-control"
@@ -132,7 +134,7 @@
                                 <div class="card-footer text-end">
                                     <div class="d-flex order-reversed">
                                         <a href="#" onclick="history.back()" class="btn">إلغاء</a>
-                                        <button type="submit" class="btn btn-primary ms-auto">حفظ</button>
+                                        <button :disabled="!isFormChanged" type="submit" class="btn btn-primary ms-auto">حفظ</button>
                                     </div>
                                 </div>
                             </form>
@@ -156,6 +158,11 @@ export default {
         FooterBar,
         SideBar
     },
+    computed: {
+        isFormChanged() {
+        return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
+        }
+    },
     data() {
         return {
             form: {
@@ -174,7 +181,9 @@ export default {
             },
 
             msg: '',
-            form_errors: []
+            form_errors: [],
+            initialForm: null,
+
         }
     },
 
@@ -216,7 +225,9 @@ export default {
     },
     async created() {
         this.form.id = this.$route.params.id;
-        this.getData();
+        await this.getData();
+        this.initialForm = JSON.parse(JSON.stringify(this.form));
+
 
 
     },
