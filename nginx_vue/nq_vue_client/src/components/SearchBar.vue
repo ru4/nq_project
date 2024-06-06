@@ -4,7 +4,7 @@
         <small v-if="legends">
                             <span class="badge bg-green me-2">جاهز</span>
                             <!-- Add more badges as needed -->
-                            <span class="badge bg-warning me-2">تحت التعديل</span>
+                            <span class="badge bg-warning me-2">تحت الموافقة</span>
         </small>
 
         <div class="ms-auto text-muted">
