@@ -22,12 +22,12 @@ services:
       - nq_net
     depends_on:
       - db
-    healthcheck:
-      test: [ "CMD-SHELL", "curl -f http://web:8000/admin/ || exit 1" ]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 30s
+  #    healthcheck:
+  #      test: [ "CMD-SHELL", "curl -f http://web:8000/admin/ || exit 1" ]
+  #      interval: 10s
+  #      timeout: 5s
+  #      retries: 3
+  #      start_period: 30s
 
   nginx:
     build: ./nginx_vue
