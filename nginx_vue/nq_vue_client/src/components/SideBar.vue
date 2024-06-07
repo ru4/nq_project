@@ -6,8 +6,11 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <h1 class="navbar-brand navbar-brand-autodark">
-                <img src="@/assets/logo.png" height="80" alt="Tabler" class="navbar-brand navbar-brand-autodark">
+               <a href="/">
+                    <img src="@/assets/logo.png" height="80" alt="مستشفى صابر | الشهادات الطبية" class="navbar-brand navbar-brand-autodark">
+                </a>
             </h1>
+
             <div class="navbar-nav flex-row d-lg-none">
                 <div class="nav-item d-none d-md-flex me-3">
 
