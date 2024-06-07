@@ -1,5 +1,5 @@
 <template>
-<body v-if="pin" class="A4">
+<body class="A4" v-if="pin">
         <div v-if="!issue.status" class="noprint" style="position: fixed; top:0; left: 0; background-color: yellow; width: 100%; height: 50px; z-index: 9999; text-align: center; font-size: xx-large">تنبيه: هذا التقرير ملغي</div>
 		<!-- "padding-**mm" is optional: you can set 10, 15, 20 or 25 -->
 		<section class="sheet padding-10mm">
@@ -7,6 +7,7 @@
 				<h2 style="font-size: 20pt; margin: 0; text-align: center">تقرير طبي</h2>
 				<hr />
 				<table style="width: 100%;">
+					<tbody>
 					<tr>
 						<td colspan="2" class="text-bold nowrap font-14">
 							<span class="font-15">الاسم: {{ issue.client_data?.name }}</span>
@@ -15,11 +16,17 @@
 							<br/>
 							<span class="font-13">تاريخ الفحص: {{ issue.report_data.report_date }}</span>
 						</td>
+
 						
 						
-						<td style="padding: 0" class="left-text" rowspan="4">
-												
+						<td style="padding: 0px; direction: ltr;" rowspan="4">
+							<img v-if="allow_photo" :src="issue.client_data?.photo" alt="client photo" style="display: block;height: 100%;margin: 0 auto;"/>
+							<span style="display: inline-block;background: #eee;display: inline-block;width: 120px;height: 159px;border: 3px solid #000; overflow: hidden;">
+							</span>					
 							<table style="font-size: 12px;margin-left:5px;border:3pt solid #000;  font-family: 'Arial';display: inline-block; height: 159px;">
+								<tbody>
+
+								
 								<tr>
 									<td style="padding: 0">
 										<p style="margin: 0" class="nowrap dir-ltr text-bold">
@@ -44,11 +51,9 @@
 
 									</td>
 								</tr>
+								</tbody>
 							</table>
-							<span style="display: inline-block;background: #eee;display: inline-block;width: 120px;height: 159px;border: 3px solid #000; overflow: hidden;">
-							<img v-if="allow_photo" :src="issue.client_data?.photo" alt="client photo" style="display: block;height: 100%;margin: 0 auto;"/>
 
-							</span>
 
 						</td>
 						
@@ -56,26 +61,30 @@
 					<tr>
 						<td class="text-bold font-14 nowrap">الجنسية: {{ choices.nationality[issue.client_data?.nationality] }}</td>
 						<td class="text-bold font-14 nowrap">رقم الجواز: {{ issue.client_data?.passport_no }}</td>
+
 					</tr>
+				
 					<tr>
 						<td class="text-bold font-14 nowrap">الحالة الاجتماعية: {{ choices.marital_status[issue.client_data?.marital_status] }}</td>
 						<td class="text-bold font-14 nowrap">مكان إصدار الجواز: {{ issue.client_data?.place_of_issue }}</td>
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">المهنة: {{ issue.client_data?.occupation }}</td>
-
 						<td class="text-bold font-14 nowrap">تاريخ إصدار الجواز: {{ issue.client_data?.date_of_issue }}</td>
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">رقم الطلب: {{ issue.client_data?.application_no }}</td>
-						<td class="text-bold font-14 nowrap"> اسم المكتب: {{ issue.client_data?.office_name }}</td>
+						<td  colspan="2" class="text-bold font-14 nowrap"> اسم المكتب: {{ issue.client_data?.office_name }}</td>
 					</tr>
 					<tr>
 						<td class="text-bold font-14 nowrap">رقم الخطاب: {{ issue.client_data?.letter_no }}</td>
-						<td class="text-bold font-14 nowrap">تاريخ الخطاب: {{ issue.client_data?.letter_date }}</td>
+						<td  colspan="2" class="text-bold font-14 nowrap">تاريخ الخطاب: {{ issue.client_data?.letter_date }}</td>
 
 					</tr>
+					</tbody>
 				</table>
+
+				
 				<hr />
 				<table class="font-13" style="width: 100%">
 					<tr>
@@ -414,8 +423,7 @@
 	</body>
 </template>
 
-<style v-if="$route.name === 'report_issue'" >
-
+<style scoped>
 
 body { margin: 0 }
 .sheet {
