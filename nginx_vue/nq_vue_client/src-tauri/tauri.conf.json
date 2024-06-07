@@ -3,12 +3,12 @@
   "build": {
     "beforeBuildCommand": "npm run build",
     "beforeDevCommand": "npm run serve",
-    "devPath": "http://localhost:8080",
+    "devPath": "http://localhost:8081",
     "distDir": "../dist"
   },
   "package": {
     "productName": "saberlabs reports",
-    "version": "1.3.0"
+    "version": "1.5.0"
   },
   "tauri": {
     "allowlist": {

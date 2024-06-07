@@ -13,3 +13,7 @@ export function formate_datetime(date) {
     if(check) return moment(date).format('YYYY-MM-DD, H:mm:ss');
     return date;
   }
+
+  export function isTauri() {
+    return typeof window !== 'undefined' && window.__TAURI__ !== undefined;
+  }
