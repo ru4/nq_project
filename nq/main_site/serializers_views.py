@@ -395,22 +395,14 @@ class TestsIssueReportViewSet(ModelViewSet):
         # do your customization here
         pin = self.request.GET.get("pin")
         issue_uid = self.kwargs.get('issue_uid')
-        auth = self.request.GET.get('auth', '')
 
         try:
             issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
         except Exception as e:
             raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
 
-        if auth:
-            return Response({"detail": _("تم المصادقة!")})
-
-        # user = self.request.user
         action.send(self.request.user, verb=_('viewed report'), action_object=issue,
                     target=issue.report.report_client)
-
-        # else:
-        #     raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})
 
         serializer = self.get_serializer(issue)
         return Response(serializer.data)
