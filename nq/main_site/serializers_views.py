@@ -380,14 +380,13 @@ class TestsIssueReportViewSet(ModelViewSet):
         except Exception as e:
             raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
 
-        if issue:
-            if auth:
-                return Response({"detail": _("تم المصادقة!")})
+        if auth:
+            return Response({"detail": _("تم المصادقة!")})
 
-            # user = self.request.user
-            ip = self.get_client_ip()
-            action.send(issue, verb=_('report was viewed from %s' % ip),
-                        target=issue.report.report_client)
+        # user = self.request.user
+        ip = self.get_client_ip()
+        action.send(issue, verb=_('report was viewed from %s' % ip),
+                    target=issue.report.report_client)
 
         serializer = self.get_serializer(issue)
         return Response(serializer.data)
@@ -396,7 +395,6 @@ class TestsIssueReportViewSet(ModelViewSet):
         # do your customization here
         pin = self.request.GET.get("pin")
         issue_uid = self.kwargs.get('issue_uid')
-        issue = ''
         auth = self.request.GET.get('auth', '')
 
         try:
@@ -404,16 +402,15 @@ class TestsIssueReportViewSet(ModelViewSet):
         except Exception as e:
             raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
 
-        if issue:
-            if auth:
-                return Response({"detail": _("تم المصادقة!")})
+        if auth:
+            return Response({"detail": _("تم المصادقة!")})
 
-            # user = self.request.user
-            action.send(self.request.user, verb=_('viewed report'), action_object=issue,
-                        target=issue.report.report_client)
+        # user = self.request.user
+        action.send(self.request.user, verb=_('viewed report'), action_object=issue,
+                    target=issue.report.report_client)
 
-        else:
-            raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})
+        # else:
+        #     raise ValidationError({"detail": _("الكود او رمز التحقق خاطئ!")})
 
         serializer = self.get_serializer(issue)
         return Response(serializer.data)
@@ -463,12 +460,6 @@ class ClientActionViewSet(ModelViewSet):
             return queryset
         else:
             raise ValidationError({"detail": _("حدث خطأ في عرض سجلات العميل")})
-
-    # def list(self, request, *args, **kwargs):
-    #     queryset = self.filter_queryset(self.get_queryset())
-    #
-    #     serializer = self.get_serializer(queryset, many=True)
-    #     return Response(serializer.data)
 
     def get_permissions(self):
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
