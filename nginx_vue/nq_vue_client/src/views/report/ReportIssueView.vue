@@ -20,9 +20,9 @@
 						
 						
 						<td style="padding: 0px; direction: ltr;" rowspan="4">
-							<img v-if="allow_photo" :src="issue.client_data?.photo" alt="client photo" style="display: block;height: 100%;margin: 0 auto;"/>
 							<span style="display: inline-block;background: #eee;display: inline-block;width: 120px;height: 159px;border: 3px solid #000; overflow: hidden;">
-							</span>					
+							<img v-if="allow_photo" :src="issue.client_data?.photo" alt="client photo" style="display: block;height: 100%;margin: 0 auto;"/>
+							</span>				
 							<table style="font-size: 12px;margin-left:5px;border:3pt solid #000;  font-family: 'Arial';display: inline-block; height: 159px;">
 								<tbody>
 
