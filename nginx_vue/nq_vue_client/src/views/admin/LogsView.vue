@@ -162,8 +162,8 @@ export default {
             users:[],
             actor:'',
             log_type:'',
-            date_from:'',
-            date_to:'',
+            date_from:formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000)),
+            date_to:formate_datetime(new Date()),
             dataUrl: '/api/activity/',
             pagination_data: {},
             urlArgs: '',
@@ -213,8 +213,9 @@ export default {
 
         this.actor=this.$route.query.actor || '';
         this.log_type=this.$route.query.search || '';
-        this.date_from=this.$route.query.fromDate || '';
-        this.date_to=this.$route.query.toDate || '';
+
+        if(this.$route.query.fromDate) this.date_from=this.$route.query.fromDate ;
+        if(this.$route.query.toDate) this.date_to=this.$route.query.toDate ;
 
 
     },
