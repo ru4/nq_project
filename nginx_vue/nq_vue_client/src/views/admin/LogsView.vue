@@ -175,9 +175,10 @@ export default {
         async onfilterClick()
         {
 
-            let url = `?actor=${this.actor}&search=${this.log_type}&fromDate=${this.date_from}&toDate=${this.date_to}`;
-            // await this.getData(url);
-            this.$router.push(url, { silent: true })
+            let urlArgs = `?actor=${this.actor}&search=${this.log_type}&fromDate=${this.date_from}&toDate=${this.date_to}`;
+            const updatedUrl = this.fixTimeZone(urlArgs);
+
+            this.$router.push(updatedUrl, { silent: true })
 
         },
         fixTimeZone(original_url){
@@ -202,14 +203,13 @@ export default {
             return updatedUrl;
         },
         async getData(urlArgs) {
-            const updatedUrl = this.fixTimeZone(urlArgs);
-            const response = await this.axios.get(this.dataUrl + updatedUrl);
+            const response = await this.axios.get(this.dataUrl + urlArgs);
             // set the data returned as tasks
             if (response) {
                 this.logs = response.data.results;
                 this.pagination_data = response.data;
-                const urlParams = new URL(response.request.responseURL);
-                this.urlArgs = urlParams.search
+                // const urlParams = new URL(response.request.responseURL);
+                // this.urlArgs = urlParams.search
 
             }
             if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
