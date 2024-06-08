@@ -32,7 +32,8 @@
             </div>
             
             <div v-if="qr" class="mb-3">
-              <img :src="qr" alt="otp qr" />
+              <vue-qrcode :value="qr" :height="200"></vue-qrcode>
+
             </div>
 
             <div class="form-footer">
@@ -51,7 +52,10 @@
   </template>
   <script>
   import AuthService from '@/services/AuthService.js';
-  export default {
+  import VueQrcode from 'vue-qrcode';
+
+export default {
+	components: { VueQrcode },
     data() {
       return {
         username: '',

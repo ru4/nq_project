@@ -1,36 +1,11 @@
 import re
 
-import qrcode
-from django.conf import settings
 from django.db.models import fields, ImageField
 from django.db.models.fields.related import ForeignObject
 from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from moderation import moderation
 from moderation.constants import MODERATION_STATUS_PENDING
-
-
-def generate_qr_code(data, img_relative_path):
-    # Create QR code instance
-    qr = qrcode.QRCode(
-        version=1,
-        error_correction=qrcode.constants.ERROR_CORRECT_L,
-        box_size=10,
-        border=4,
-    )
-
-    # Add data to QR code
-    qr.add_data(data)
-    qr.make(fit=True)
-
-    # Create an image from the QR code
-    img = qr.make_image(fill_color="black", back_color="white")
-
-    img.save(settings.MEDIA_ROOT + img_relative_path)
-
-    # Save image to BytesIO
-
-    return img_relative_path
 
 
 def get_change(model1, model2, field, resolve_foreignkeys=False):

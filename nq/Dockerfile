@@ -62,10 +62,10 @@ RUN mkdir $HOME/log
 
 #RUN #mkdir $APP_HOME
 RUN mkdir $HOME/media
-RUN mkdir $HOME/media/reports_qr
-RUN mkdir $HOME/media/qr_codes
+#RUN mkdir $HOME/media/reports_qr
+#RUN mkdir $HOME/media/qr_codes
 RUN mkdir $HOME/media/clients
-RUN mkdir $HOME/media/qr_devices_codes
+#RUN mkdir $HOME/media/qr_devices_codes
 
 
 RUN mkdir $HOME/static

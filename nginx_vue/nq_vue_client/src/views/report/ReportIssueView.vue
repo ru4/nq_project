@@ -45,8 +45,9 @@
 								</tr>
 								<tr>
 									<td style="padding: 0; text-align: center">
-										<img alt="qr code" :src="issue.qr_code" style="max-width: 2.5cm; max-height: 2.5cm;" />
+										<!-- <img alt="qr code" :src="issue.qr_code" style="max-width: 2.5cm; max-height: 2.5cm;" /> -->
 										<!-- <img src="/static/qr-code.svg" style="max-width: 2.5cm; max-height: 2.5cm;" /> -->
+										<vue-qrcode :value="issue.qr_code" :height="94.48"></vue-qrcode>
 
 
 									</td>
@@ -524,8 +525,10 @@ td {
 }
 </style>
 <script>
+import VueQrcode from 'vue-qrcode';
 
 export default {
+	components: { VueQrcode },
 
     data() {
         return {

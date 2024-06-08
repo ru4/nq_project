@@ -25,7 +25,7 @@ from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
-from . import permissions as app_permissions, utilis
+from . import permissions as app_permissions
 from .serializers import *
 from .utilis import get_user_totp_device, auto_approve_initial_office_details
 
@@ -43,11 +43,7 @@ class TOTPCreateView(views.APIView):
             device = user.totpdevice_set.create(confirmed=False)
         url = device.config_url
 
-        img_name = 'qr' + '0' + '-' + str(time.time()) + '.png'
-        img_relative_path = 'qr_devices_codes/' + img_name
-        url = utilis.generate_qr_code(url, img_relative_path)
-        media_url = settings.MEDIA_URL + url
-        return Response(media_url, status=status.HTTP_201_CREATED)
+        return Response(url, status=status.HTTP_201_CREATED)
 
 
 class TOTPVerifyView(APIView):

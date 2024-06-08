@@ -141,7 +141,7 @@ class ClientHeightSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ClientHeight
-        fields = ['id', 'height', 'client', 'client_name', 'created_by', 'created', 'qr_code', 'blood_test_uid',
+        fields = ['id', 'height', 'client', 'client_name', 'created_by', 'created', 'blood_test_uid',
                   'has_report', ]
 
     def get_client_name(self, obj):
@@ -160,6 +160,7 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
     report_data = serializers.SerializerMethodField(read_only=True)
     created = serializers.SerializerMethodField(read_only=True)
     doctor = serializers.SerializerMethodField(read_only=True)
+    qr_code = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = TestsIssueReport
@@ -169,6 +170,10 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
     def get_report_data(self, obj):
         data = djs.serialize('json', [obj.report], ensure_ascii=False)
         return json.loads(data)[0]['fields']
+
+    def get_qr_code(self, obj):
+        data = "%s%s" % (settings.SITR_URL, str(obj.issue_uid))
+        return data
 
     def get_doctor(self, obj):
         # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)

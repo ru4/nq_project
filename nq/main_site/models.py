@@ -1,7 +1,5 @@
-import time
 from random import randint
 
-import qrcode
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.contrib.contenttypes.models import ContentType
@@ -173,7 +171,7 @@ class ClientHeight(models.Model):
 
     blood_test_uid = models.CharField(max_length=500, blank=True, null=True)
 
-    qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
+    # qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
 
     has_report = models.BooleanField(default=False, )
 
@@ -186,19 +184,6 @@ class ClientHeight(models.Model):
             # to insure no dublicate report id
             if ClientHeight.objects.filter(blood_test_uid=self.blood_test_uid).exists():
                 return self.save()
-
-        if not self.qr_code:
-            data = self.blood_test_uid
-            img = qrcode.make(data)
-            img_name = 'qr' + str(self.blood_test_uid) + '-' + str(time.time()) + '.png'
-            img_relative_path = 'qr_codes/' + img_name
-            try:
-                img.save(settings.MEDIA_ROOT + img_relative_path)
-            except:
-                pass
-            self.qr_code = img_relative_path
-            return self.save()
-        super().save()
 
     def __str__(self):
         return "%s" % (self.blood_test_uid)
@@ -396,7 +381,7 @@ class TestsIssueReport(models.Model):
     issue_uid = models.CharField(max_length=500, blank=True, null=True)
     random_pin = models.IntegerField(blank=True, null=True, db_index=True)
 
-    qr_code = models.ImageField(upload_to='reports_qr/', blank=True, null=True)
+    # qr_code = models.CharField(max_length=200, blank=True, null=True)
 
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     modified = models.DateTimeField(auto_now=True)
@@ -431,23 +416,6 @@ class TestsIssueReport(models.Model):
         if not self.pk:
             TestsIssueReport.objects.filter(report=self.report).update(status=0)
         super().save()
-
-
-##signals
-@receiver(models.signals.post_save, sender=TestsIssueReport)
-def save_report(sender, instance, using, **kwargs):
-    if not instance.qr_code:
-        data = "%s%s" % (settings.SITR_URL, str(instance.issue_uid))
-        img = qrcode.make(data)
-        img_name = 'qr' + str(instance.issue_uid) + '-' + str(time.time()) + '.png'
-        img_relative_path = 'reports_qr/' + img_name
-        try:
-            img.save(settings.MEDIA_ROOT + img_relative_path)
-        except:
-            pass
-        instance.qr_code = img_relative_path
-        instance.save()
-    pass
 
 
 @receiver(models.signals.post_save, sender=Report)
