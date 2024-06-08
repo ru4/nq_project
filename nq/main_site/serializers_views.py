@@ -217,7 +217,7 @@ class ClientViewSet(ModelViewSet):
         try:
             with transaction.atomic():
                 prev_status = serializer.instance.moderated_object.status
-                instance = serializer.save(created_by=self.request.user)
+                instance = serializer.save(modified_by=self.request.user)
                 is_office_initial = auto_approve_initial_office_details(instance, self.request.user, prev_status)
                 if is_office_initial:
                     action.send(self.request.user, verb=_('add initial office details to client'), target=instance)
