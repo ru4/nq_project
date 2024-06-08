@@ -180,9 +180,30 @@ export default {
             this.$router.push(url, { silent: true })
 
         },
-        async getData(url) {
+        fixTimeZone(original_url){
+            
+            
+            const params = new URLSearchParams(original_url);
 
-            const response = await this.axios.get(url);
+            const fromDate = params.get('fromDate','');
+            const toDate = params.get('toDate','');
+
+            const isofromDate = fromDate?new Date(fromDate).toISOString():"";
+            const isotoDate = toDate? new Date(toDate).toISOString():"";
+
+            // Edit the fromDate parameter
+            if (isofromDate) params.set('fromDate', isofromDate);
+            if(isotoDate) params.set('toDate', isotoDate);
+
+
+            // Reconstruct the URL with the updated query string
+            const updatedUrl = `?${params.toString()}`;
+
+            return updatedUrl;
+        },
+        async getData(urlArgs) {
+            const updatedUrl = this.fixTimeZone(urlArgs);
+            const response = await this.axios.get(this.dataUrl + updatedUrl);
             // set the data returned as tasks
             if (response) {
                 this.logs = response.data.results;
@@ -208,14 +229,15 @@ export default {
     },
     async created() {
         this.urlArgs = window.location.search;
-        this.getData(this.dataUrl + this.urlArgs);
+        this.getData(this.urlArgs);
         await this.getUsers();
 
         this.actor=this.$route.query.actor || '';
         this.log_type=this.$route.query.search || '';
-
-        if(this.$route.query.fromDate) this.date_from=this.$route.query.fromDate ;
-        if(this.$route.query.toDate) this.date_to=this.$route.query.toDate ;
+       
+        if(this.$route.query.fromDate) this.date_from=formate_datetime(this.$route.query.fromDate) ;
+        if(this.$route.query.toDate) this.date_to=formate_datetime(this.$route.query.toDate) ;
+        // alert(this.date_from);
 
 
     },
