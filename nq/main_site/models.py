@@ -184,6 +184,7 @@ class ClientHeight(models.Model):
             # to insure no dublicate report id
             if ClientHeight.objects.filter(blood_test_uid=self.blood_test_uid).exists():
                 return self.save()
+        super().save()
 
     def __str__(self):
         return "%s" % (self.blood_test_uid)
