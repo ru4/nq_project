@@ -401,7 +401,9 @@ class TestsIssueReportViewSet(ModelViewSet):
                     target=issue.report.report_client)
 
         serializer = self.get_serializer(issue)
-        return Response(serializer.data)
+        data = serializer.data
+        del data['client_data']['photo']
+        return Response(data)
 
     def get_permissions(self):
         if self.action == 'report_out':
