@@ -559,16 +559,19 @@ class ModeratedObjectViewSet(ModelViewSet):
         approve = request.data.get("approve")
         reject = request.data.get("reject")
         instance = self.get_object()
+        is_report_client = hasattr(instance.content_object, 'report_client')
         obj_type = str(instance.content_type).split("|")[-1].strip()
         if approve:
             with transaction.atomic():
                 instance.approve(by=self.request.user)
-                action.send(request.user, verb=_('approved %s' % obj_type), target=instance.content_object)
+                target = instance.content_object.report_client if is_report_client else instance.content_object
+                action.send(request.user, verb=_('approved %s' % obj_type), target=target)
 
         if reject:
             with transaction.atomic():
                 instance.reject(by=self.request.user)
-                action.send(request.user, verb=_('reject %s' % obj_type), target=instance.content_object)
+                target = instance.content_object.report_client if is_report_client else instance.content_object
+                action.send(request.user, verb=_('reject %s' % obj_type), target=target)
 
         return Response({"detail": _("تم")})
 
