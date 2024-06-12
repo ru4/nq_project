@@ -20,7 +20,7 @@
                     <div class="form-footer"><button type="submit" class="btn btn-primary w-100">معاينة</button></div>
                 </div>
             </form>
-            <div v-else class="card">
+            <div v-else class="card card-md">
               <div class="card-body">
                 <div class="row">
                   <div class="col-12 text-center">

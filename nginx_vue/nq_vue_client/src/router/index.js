@@ -10,7 +10,6 @@ import ClientExaminationLabelView from '@/views/client/ClientExaminationLabelVie
 import ClientHeightView from '@/views/sample/ClientHeightView.vue';
 
 
-import DoctorView from '@/views/doctor/DoctorView.vue';
 import DoctorAddView from '@/views/doctor/DoctorAddView.vue';
 
 import SampleView from '@/views/sample/SampleView.vue';
@@ -199,22 +198,13 @@ const routes = [
 
     }
   }, 
-  {
-    path: '/report/issue/:issue_uid',
-    name: 'report_issue_with_pin_outer',
-    component: ReportIssueView,
-    meta: {
-      title: 'مستشفى صابر | تقرير ',
 
-    }
-
-  },  
   {
     path: '/report/issue/:issue_uid/:pin/',
     name: 'report_issue_with_pin',
     component: ReportIssueView,
     meta: {
-
+      requiresAuth: true,
       title: 'مستشفى صابر | تقرير ',
 
     }
@@ -263,26 +253,7 @@ const routes = [
   },
   
 
-  {
-    path: '/doctor/:id/',
-    name: 'edit_doctor',
-    component: DoctorAddView,
-    meta: {
-      requiresAuth: true,
-      title: 'مستشفى صابر | تعديل طبيب ',
 
-    }
-  },
-  {
-    path: '/doctor/',
-    name: 'doctor',
-    component: DoctorView,
-    meta: {
-      requiresAuth: true,
-      title: 'مستشفى صابر | الاطباء ',
-
-    }
-  },
   {
     path: '/doctor/add/',
     name: 'add_doctor',
@@ -316,31 +287,36 @@ const router = createRouter({
 
 // This callback runs before every route change, including on page load.
 router.beforeEach((to, from, next) => {
-  if (to.matched.some((record) => record.meta.requiresAuth) && !store.getters.isLoggedIn) next({ name: 'login' })
-  // This goes through the matched routes from last to first, finding the closest route with a title.
-  // e.g., if we have `/some/deep/nested/route` and `/some`, `/deep`, and `/nested` have titles,
-  // `/nested`'s will be chosen.
+  // Check for authentication
+  if (to.matched.some((record) => record.meta.requiresAuth) && !store.getters.isLoggedIn) {
+    next({ name: 'login' });
+    return;
+  }
+
+  // Find the nearest route with a title
   const nearestWithTitle = to.matched.slice().reverse().find(r => r.meta && r.meta.title);
 
-  // Find the nearest route element with meta tags.
+  // Find the nearest route with meta tags
   const nearestWithMeta = to.matched.slice().reverse().find(r => r.meta && r.meta.metaTags);
-
   const previousNearestWithMeta = from.matched.slice().reverse().find(r => r.meta && r.meta.metaTags);
 
-  // If a route with a title was found, set the document (page) title to that value.
-  if(nearestWithTitle) {
+  // Set the document (page) title
+  if (nearestWithTitle) {
     document.title = nearestWithTitle.meta.title;
-  } else if(previousNearestWithMeta) {
+  } else if (previousNearestWithMeta) {
     document.title = previousNearestWithMeta.meta.title;
   }
 
-  // Remove any stale meta tags from the document using the key attribute we set below.
+  // Remove any stale meta tags
   Array.from(document.querySelectorAll('[data-vue-router-controlled]')).map(el => el.parentNode.removeChild(el));
 
-  // Skip rendering meta tags if there are none.
-  if(!nearestWithMeta) return next();
+  // Skip rendering meta tags if there are none
+  if (!nearestWithMeta) {
+    next();
+    return;
+  }
 
-  // Turn the meta tag definitions into actual elements in the head.
+  // Add new meta tags to the document head
   nearestWithMeta.meta.metaTags.map(tagDef => {
     const tag = document.createElement('meta');
 
@@ -348,16 +324,15 @@ router.beforeEach((to, from, next) => {
       tag.setAttribute(key, tagDef[key]);
     });
 
-    // We use this to track which meta tags we create so we don't interfere with other ones.
+    // Track which meta tags we create so we don't interfere with others
     tag.setAttribute('data-vue-router-controlled', '');
 
     return tag;
-  })
-  // Add the meta tags to the document head.
-  .forEach(tag => document.head.appendChild(tag));
+  }).forEach(tag => document.head.appendChild(tag));
 
   next();
 });
+
 
 // ...
 export default router
