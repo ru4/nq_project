@@ -368,7 +368,6 @@ class TestsIssueReportViewSet(ModelViewSet):
     def report_out(self, request, *args, **kwargs):
 
         pin = request.data.get('pin')
-        auth = request.data.get('auth')
         issue_uid = self.kwargs.get('issue_uid')
         # Do something with pin and auth
         try:
@@ -376,16 +375,12 @@ class TestsIssueReportViewSet(ModelViewSet):
         except Exception as e:
             raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
 
-        if auth:
-            # return Response({"detail": _("تم المصادقة!")})
+        ip = self.get_client_ip()
+        action.send(issue, verb=_('report was viewed from %s' % ip),
+                    target=issue.report.report_client)
 
-            # user = self.request.user
-            ip = self.get_client_ip()
-            action.send(issue, verb=_('report was viewed from %s' % ip),
-                        target=issue.report.report_client)
-
-            serializer = IssueOutSerializer(issue)
-            return Response(serializer.data)
+        serializer = IssueOutSerializer(issue)
+        return Response(serializer.data)
 
     def retrieve(self, request, *args, **kwargs):
         # do your customization here
