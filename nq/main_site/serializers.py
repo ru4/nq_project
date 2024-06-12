@@ -197,6 +197,47 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
         return representation
 
 
+class IssueOutSerializer(serializers.ModelSerializer):
+    client_name = serializers.SerializerMethodField(read_only=True)
+    client_photo = serializers.SerializerMethodField(read_only=True)
+    client_mobile = serializers.SerializerMethodField(read_only=True)
+    report_date = serializers.SerializerMethodField(read_only=True)
+    office_name = serializers.SerializerMethodField(read_only=True)
+    application_no_out = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = TestsIssueReport
+        fields = ['client_name', 'client_photo', 'client_mobile', 'report_date', 'office_name', 'application_no_out']
+
+    def get_client_name(self, obj):
+        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
+        return obj.client_data['name']
+
+    def get_client_photo(self, obj):
+        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
+        return obj.client_data['photo']
+
+    def get_client_mobile(self, obj):
+        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
+        return obj.client_data['mobile']
+
+    def get_report_date(self, obj):
+        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
+        return obj.report.report_date
+
+    def get_office_name(self, obj):
+        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
+        return obj.client_data['office_name']
+
+    def get_application_no_out(self, obj):
+        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
+        return self.mask_number(obj.client_data['application_no'])
+
+    def mask_number(self, num):
+        num_str = str(num)
+        return "X" * (len(num_str) - 4) + num_str[-4:]
+
+
 class IssueListSerializer(serializers.ModelSerializer):
     created = serializers.SerializerMethodField(read_only=True)
 

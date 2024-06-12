@@ -565,22 +565,22 @@ export default {
 			return  val.match(/.{1,3}/g).join('-');   
 		},
         async getData() {
-			let response ={};
-			if(!this.pin)
-			{
-				this.pin = this.$store.getters.getReportPin;
-				response = await this.axios.post(`/api/report-issue/${this.issue_uid}/report_out/`, { pin: this.pin });
+			// if(!this.pin)
+			// {
+			// 	this.pin = this.$store.getters.getReportPin;
+			// 	response = await this.axios.post(`/api/report-issue/${this.issue_uid}/report_out/`, { pin: this.pin });
 				
-				if(response){
-					this.allow_photo = true;
-				}
-				else{
-					this.$router.replace(`/reports/${this.issue_uid}`);
+			// 	if(response){
+			// 		this.allow_photo = true;
+			// 	}
+			// 	else{
+			// 		this.$router.replace(`/reports/${this.issue_uid}`);
 
-				}
+			// 	}
 
-			}
-            else {response = await this.axios.get(`/api/report-issue/${this.issue_uid}/?pin=${this.pin}`);}
+			// }
+            // else {
+			const response = await this.axios.get(`/api/report-issue/${this.issue_uid}/?pin=${this.pin}`);
 
             const options_response = await this.axios.get('/api/choices/');
 

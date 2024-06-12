@@ -4,7 +4,7 @@
         <div class="container-tight py-4">
             <div class="text-center mb-4"><img src="@/assets/logo.png" height="80" alt="" class="navbar-brand-autodark">
             </div>
-            <form v-on:submit.prevent="submitForm" class="card card-md" autocomplete="off">
+            <form v-if="!is_authintcated" v-on:submit.prevent="submitForm" class="card card-md" autocomplete="off">
                 <div class="card-body">
                     <h2 class="card-title text-center mb-4">معاينة تقرير طبي</h2>
                     <div class="mb-3"><label class="form-label">ID</label>
@@ -20,6 +20,33 @@
                     <div class="form-footer"><button type="submit" class="btn btn-primary w-100">معاينة</button></div>
                 </div>
             </form>
+            <div v-else class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-12 text-center">
+                    <img class="avatar avatar-xl" style="height: auto;" :src="issue.client_photo">
+                  </div>
+                  <div class="col-12 mt-4">
+                    <h4 class="card-title m-0 mb-3">
+                      الاسم: {{ issue.client_name }}
+                    </h4>
+                    <h4 class="card-title m-0">
+                      رقم الجوال: {{ issue.client_mobile}}
+                    </h4>
+                    <h4 class="card-title m-0">
+                      تاريخ الفحص: {{ issue.report_date }}
+                    </h4>
+                    <h4 class="card-title m-0">
+                      اسم المكتب: {{ issue.office_name }}
+                    </h4>
+                    <h4 class="card-title m-0">
+                      رقم الطلب: {{ issue.application_no_out }}
+                    </h4>
+        
+                  </div>
+                </div>
+              </div>
+            </div>
         </div>
     </div>
 </template>
@@ -58,6 +85,12 @@ export default {
         }
 
     },
+    computed:{
+        is_authintcated(){
+            return this.$store.getters.getReportPin !='';
+        }
+
+    },
     methods:
     {
         async submitForm() {
@@ -65,7 +98,7 @@ export default {
 
             const authReportPin = this.form.pin;
             await this.axios.post(`/api/report-issue/${this.form.issue_uid || 0}/report_out/`,{ pin: authReportPin, auth: 1 })
-                    .then(() => {                   
+                    .then((response) => {                   
                     if (this.$store.getters.getHttpError) {
 
                         let error_obj = this.$store.getters.getHttpError
@@ -75,11 +108,8 @@ export default {
 
                     else {
                             this.$store.dispatch('authReportPin', authReportPin);
-
-                            this.$router.push({ 
-                                name: 'report_issue_with_pin_outer',
-                                params: { issue_uid: this.form.issue_uid } // Passing response data as a prop
-                            })
+                            this.issue = response.data
+                           
                         }                
                     }); 
         },
@@ -88,6 +118,7 @@ export default {
 
     async created() {
         this.form.issue_uid = this.$route.params.uid;
+        this.$store.dispatch('authReportPin', '');
 
     },
 }

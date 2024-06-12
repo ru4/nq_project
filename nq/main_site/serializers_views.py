@@ -377,15 +377,15 @@ class TestsIssueReportViewSet(ModelViewSet):
             raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
 
         if auth:
-            return Response({"detail": _("تم المصادقة!")})
+            # return Response({"detail": _("تم المصادقة!")})
 
-        # user = self.request.user
-        ip = self.get_client_ip()
-        action.send(issue, verb=_('report was viewed from %s' % ip),
-                    target=issue.report.report_client)
+            # user = self.request.user
+            ip = self.get_client_ip()
+            action.send(issue, verb=_('report was viewed from %s' % ip),
+                        target=issue.report.report_client)
 
-        serializer = self.get_serializer(issue)
-        return Response(serializer.data)
+            serializer = IssueOutSerializer(issue)
+            return Response(serializer.data)
 
     def retrieve(self, request, *args, **kwargs):
         # do your customization here
