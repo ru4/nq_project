@@ -247,7 +247,7 @@ const routes = [
     component: SampleView,
     meta: {
       requiresAuth: true,
-      title: 'مستشفى صابر | الفحوصات ',
+      title: 'مستشفى صابر | العينات ',
   
     }
   },
