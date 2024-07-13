@@ -1,7 +1,7 @@
 <template>
 <div class="row align-items-center">
     <div class="col-auto">
-        <span class="badge" :class="internalnote.status === 1 ? 'bg-blue' : 'bg-red'"></span>
+        <span class="badge" :class="internalnote.status === 1 ? 'bg-red' : 'bg-blue'"></span>
     </div>                            
     
     <div class="col">
