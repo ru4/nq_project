@@ -517,7 +517,8 @@ class InternalNoteViewSet(ModelViewSet):
     paginator = None  # -- add this
 
     def get_permissions(self):
-        return [permissions.AllowAny()]
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), ]
+        # return [permissions.AllowAny()]
 
     def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
