@@ -76,7 +76,7 @@ export default {
 </script>
 
 <style scoped>
-.dropdown-item {
+.dropdown-item, .dropdown-menu {
     min-width: auto;
 }
 </style>
