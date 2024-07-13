@@ -419,6 +419,24 @@ class TestsIssueReport(models.Model):
         super().save()
 
 
+class InternalNote(models.Model):
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+    modified = models.DateTimeField(auto_now=True)
+
+    created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
+                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True)
+
+    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
+                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
+
+    status = models.SmallIntegerField(choices=status_CHOICES,
+                                      default=1, null=True, blank=True, db_index=True)
+
+    note = models.TextField(verbose_name="الملاحظة")
+
+    client = models.ForeignKey(Client, related_name='internal_notes', on_delete=models.CASCADE, db_index=True, )
+
+
 @receiver(models.signals.post_save, sender=Report)
 def save_report_blood_test(sender, instance, using, **kwargs):
     instance.height_blood_client.has_report = True

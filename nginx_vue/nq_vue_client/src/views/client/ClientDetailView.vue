@@ -460,15 +460,17 @@
                                                 </div>
 
                                             </div>
-
-
                                         </div>
+                                        
 
 
                                     </div>
 
                                 </div>
                             </div>
+                            <br>
+                            <InternalNote :clientId=client.id></InternalNote>
+
 
                             <br>
                             <div  v-if="role == 1" class="col-12">
@@ -557,6 +559,8 @@
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import DropDown from '@/components/DropDown.vue';
+import InternalNote from '@/components/InternalNote.vue';
+
 import InfiniteScroll from '@/components/InfiniteScroll.vue';
 import  { formate_datetime } from '@/script.js'
 
@@ -565,7 +569,8 @@ export default {
         FooterBar,
         SideBar,
         DropDown,
-        InfiniteScroll
+        InfiniteScroll,
+        InternalNote
     },
     setup(){
       return { formate_datetime }

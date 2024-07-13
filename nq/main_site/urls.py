@@ -18,6 +18,8 @@ router.register(r'moderation', ModeratedObjectViewSet, basename='moderation')
 router.register(r'client-without-bloodtest', ClientsWithoutClientHeightViewSet, basename='client-without-bloodtest')
 router.register(r'client-without-testreport', ClientsWithoutTestReport, basename='client-without-testreport')
 
+router.register(r'internal-note', InternalNoteViewSet, basename='internal-note')
+
 urlpatterns = [
 
     path('report-default-values/', ReportDefaultValues.as_view()),

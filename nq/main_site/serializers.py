@@ -287,3 +287,11 @@ class ReportSerializer(serializers.ModelSerializer):
         representation['height_blood_sample_uid'] = representation['sample_data']['blood_test_uid']
 
         return representation
+
+
+class InternalNoteSerializer(serializers.ModelSerializer):
+    created_by = serializers.CharField(read_only=True, source="by.username")
+
+    class Meta:
+        model = InternalNote
+        fields = ('id', 'created', 'status', 'note', 'created_by', 'client')

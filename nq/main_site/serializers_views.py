@@ -406,12 +406,43 @@ class TestsIssueReportViewSet(ModelViewSet):
 
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
+    def check_all_client_details(self, client):
+        if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
+            return False
+        return True
+
+    def check_client_reviews_approved(self, client):
+        if client.moderated_object.status == MODERATION_STATUS_PENDING:
+            return False
+        return True
+
+    def check_report_reviews_approved(self, report):
+        if report.moderated_object.status == MODERATION_STATUS_PENDING:
+            return False
+        return True
+
+    def check_the_clients_internal_note_is_passed(self, client):
+        internal_notes_status_1 = InternalNote.objects.filter(client=client, status=1)
+        if internal_notes_status_1:
+            return False
+        return True
+
     def perform_create(self, serializer):
         # Check if the associated client has all required fields non-empty
         report = serializer.validated_data['report']
         client = report.report_client
-        if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
+
+        if not self.check_all_client_details(client):
             raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
+
+        if not self.check_client_reviews_approved(client):
+            raise ValidationError({"detail": "يجب مراجعة التعديلات على العميل اولا!"})
+
+        if not self.check_report_reviews_approved(report):
+            raise ValidationError({"detail": "يجب مراجعة التعديلات على الفحص اولا!"})
+
+        if not self.check_the_clients_internal_note_is_passed(client):
+            raise ValidationError({"detail": "يجب انهاء جميع الملاحظات على العميل اولا!"})
 
         with transaction.atomic():
             report_client_data = ClientSerializer(client).data
@@ -476,6 +507,33 @@ class ActionViewSet(ModelViewSet):
 
     def get_permissions(self):
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+
+
+class InternalNoteViewSet(ModelViewSet):
+    queryset = InternalNote.objects.all()
+    serializer_class = InternalNoteSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['client', 'status']
+    paginator = None  # -- add this
+
+    def get_permissions(self):
+        return [permissions.AllowAny()]
+
+    @rest_action(detail=True, methods=['post'])
+    def change_status(self, request, pk=None):
+        instance = self.get_object()
+        new_status = request.data.get('status')
+
+        if not new_status:
+            return Response({'error': 'Status is required'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # You might want to add validation for allowed status values here
+        instance.status = new_status
+        instance.save()
+        action.send(request.user, verb='completed task: [%s]' % instance.note, target=instance.client)
+
+        serializer = self.get_serializer(note)
+        return Response(serializer.data)
 
 
 class UserViewSet(ModelViewSet):
