@@ -519,21 +519,23 @@ class InternalNoteViewSet(ModelViewSet):
     def get_permissions(self):
         return [permissions.AllowAny()]
 
-    @rest_action(detail=True, methods=['post'])
-    def change_status(self, request, pk=None):
+    def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
         new_status = request.data.get('status')
 
-        if not new_status:
-            return Response({'error': 'Status is required'}, status=status.HTTP_400_BAD_REQUEST)
+        if new_status == 1:
+            action.send(request.user, verb='reactivate task: [%s]' % instance.note, target=instance.client)
+        else:
+            action.send(request.user, verb='completed task: [%s]' % instance.note, target=instance.client)
 
-        # You might want to add validation for allowed status values here
-        instance.status = new_status
-        instance.save()
-        action.send(request.user, verb='completed task: [%s]' % instance.note, target=instance.client)
+        return super().partial_update(request, *args, **kwargs)
 
-        serializer = self.get_serializer(note)
-        return Response(serializer.data)
+    def perform_create(self, serializer):
+        instance = serializer.save(created_by=self.request.user)
+
+        action.send(self.request.user, verb='created task: [%s]' % instance.note, target=instance.client)
+
+        return super().perform_create(serializer)
 
 
 class UserViewSet(ModelViewSet):
