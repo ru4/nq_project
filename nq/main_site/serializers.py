@@ -136,7 +136,7 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 class ClientListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Client
-        fields = ['id', 'name', 'passport_no', 'created', ]
+        fields = ['id', 'name', 'passport_no', 'created', 'photo']
 
 
 class ClientHeightSerializer(serializers.ModelSerializer):
