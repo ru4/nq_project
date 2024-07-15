@@ -300,6 +300,11 @@ class ReportViewSet(ModelViewSet):
     search_fields = ['=report_uid', '=height_blood_client__blood_test_uid']
     lookup_field = "report_uid"
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        queryset = queryset.prefetch_related('reports_issues').all()
+        return queryset
+
     def get_permissions(self):
         if self.action == 'create' or self.action == 'update':
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
