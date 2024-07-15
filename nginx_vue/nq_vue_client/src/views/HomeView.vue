@@ -332,8 +332,12 @@
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import InfiniteScroll from '@/components/InfiniteScroll.vue';
+import  { get_date } from '@/script.js'
 
 export default {
+  setup(){
+      return { get_date }
+    },
   components: {
     FooterBar,
     SideBar,
@@ -367,15 +371,7 @@ export default {
   },
   methods: {
 
-    get_date(date)
-    {
-      const formattedDate = new Intl.DateTimeFormat('en-US', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      }).format(new Date(date));
-      return formattedDate;
-    },
+
     fetchChartData() {
       this.axios.get('/api/count-per-day/')  // Replace 'your-backend-url-for-data' with the actual URL
         .then(response => {

@@ -133,6 +133,12 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
         return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
 
 
+class ClientListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Client
+        fields = ['id', 'name', 'passport_no', 'created', ]
+
+
 class ClientHeightSerializer(serializers.ModelSerializer):
     client_name = serializers.SerializerMethodField()
     created = serializers.SerializerMethodField()

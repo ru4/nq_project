@@ -54,10 +54,9 @@
                                                     <polyline points="6 15 12 9 18 15" />
                                                 </svg>
                                             </th>
-                                            <th class="text-center">رقم الجواز</th>
-                                            <th class="text-center">الفحوصات</th>
-                                            <th class="text-center">تاريخ آخر فحص</th>
-                                            <th class="text-center">التقارير الصادرة</th>
+                                            <th>رقم الجواز</th>
+                                           
+                                            <th>تاريخ الانشاء</th>
                                             <th class="w-1"></th>
                                         </tr>
                                     </thead>
@@ -84,16 +83,12 @@
                                                 </span>
                                                 {{ client.name }}
                                             </td>
-                                            <td class="text-center">
+                                            <td >
                                                 {{ client.passport_no }}
                                             </td>
-                                            <td class="text-center">
-                                               {{ client.reports_count }}
-                                            </td>
-                                            <td class="text-center">{{ client.last_report_date }}</td>
-                                            <td class="text-center">
-                                                {{ client.reports_issues_count }}
-                                            </td>
+                                          
+                                            <td>{{ get_date(client.created) }}</td>
+                                          
                                             <td>
                                                 <div class="btn-list flex-nowrap">
 
@@ -161,8 +156,12 @@ import SideBar from "@/components/SideBar.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
+import  { get_date } from '@/script.js'
 
 export default {
+    setup(){
+      return { get_date }
+    },
     components: {
         SideBar,
         PaginationBar,

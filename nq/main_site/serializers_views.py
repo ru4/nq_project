@@ -165,6 +165,10 @@ class ClientViewSet(ModelViewSet):
     filter_backends = [CustomSearchFilter]
     search_fields = ['name', 'normalized_name', '=passport_no']
 
+    def list(self, request, *args, **kwargs):
+        self.serializer_class = ClientListSerializer
+        return super().list(request, *args, **kwargs)
+
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
 
@@ -732,7 +736,7 @@ class ClientReportCountPerDay(APIView):
 
 
 class ClientsWithoutClientHeightViewSet(ModelViewSet):
-    serializer_class = ClientSerializer
+    serializer_class = ClientListSerializer
 
     def get_queryset(self):
         return Client.objects.annotate(
@@ -741,7 +745,7 @@ class ClientsWithoutClientHeightViewSet(ModelViewSet):
 
 
 class ClientsWithoutTestReport(ModelViewSet):
-    serializer_class = ClientSerializer
+    serializer_class = ClientListSerializer
 
     def get_queryset(self):
         return Client.objects.annotate(
