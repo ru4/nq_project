@@ -109,7 +109,7 @@ export default {
         return {
             // tasks
             clients: [],
-            dataUrl: '/api/client/?blocked=true',
+            dataUrl: '/api/client/blocked_clients/',
             searchUrl: '/admin/block-list/',
             pagination_data: {},
             urlArgs: '',

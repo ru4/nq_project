@@ -248,17 +248,25 @@ class ClientViewSet(ModelViewSet):
 
         return Response({"detail": _("تم الغاء حظر العميل!")})
 
+    @rest_action(detail=False, methods=['get'])
+    def blocked_clients(self, request):
+        queryset = Client.objects.filter(status=0).order_by('-modified')
+        queryset = self.filter_queryset(queryset)
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+            # serializer = self.get_serializer(page, many=True)
+            serializer = ClientListSerializer(page, many=True)
+
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
     def get_queryset(self):
         queryset = super().get_queryset()
 
-        # Check if 'blocked' query parameter is provided
-        blocked = self.request.query_params.get('blocked', None)
-
-        if blocked is not None:
-            # Filter based on the 'blocked' parameter
-            queryset = queryset.filter(status=0)
-        else:
-            queryset = queryset.filter(status=1)
+        queryset = queryset.filter(status=1)
         return queryset
 
     def perform_update(self, serializer):
