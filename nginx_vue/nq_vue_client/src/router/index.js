@@ -26,6 +26,7 @@ import UserView from '@/views/admin/UserView.vue';
 import LoginOTPView from '@/views/LoginOTPView.vue';
 import PageNotFound from '@/views/PageNotFound.vue';
 import store from '@/store';
+import ClientBlockView from '@/views/admin/ClientBlockView.vue';
 
 const routes = [
   {
@@ -75,6 +76,16 @@ const routes = [
     meta: {
       requiresAuth: true,
       title: 'مستشفى صابر | عمليات التعديل ',
+
+    }
+  },
+  {
+    path: '/admin/block-list/',
+    name: 'block_list',
+    component: ClientBlockView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر |  قائمة الحظر ',
 
     }
   },

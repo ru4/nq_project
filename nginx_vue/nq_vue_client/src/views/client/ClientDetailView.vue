@@ -25,7 +25,7 @@
                             <div class="card">
                                 <div class="card-header">
                                     <h4 class="card-title">نظرة عامة حول العميل</h4>
-                                    <div class="card-actions">
+                                    <div class="btn-list flex-nowrap card-actions">
                                         <button v-if="role == 1 || role == 3"
                                             @click="$router.push({ name: 'edit_client', params: { id: client.id } })"
                                             class="btn d-sm-inline-block">
@@ -44,6 +44,14 @@
                                                 <path d="M16 5l3 3"></path>
                                             </svg>
                                         </button>
+                                        <template v-if="client.status == 1">
+                                            <button v-if="role == 1 || role == 5"
+                                                @click="block_client(client.id)"
+                                                class="btn d-sm-inline-block">
+                                                <span class="mx-1">حظر</span>
+                                                
+                                            </button>
+                                        </template>
                                     </div>
                                 </div>
                                 <div class="card-body">
@@ -630,6 +638,24 @@ export default {
             if (height_blood_samples_response) this.height_blood_samples = height_blood_samples_response.data.results;
 
   
+
+        },
+        async block_client(id){
+            const url = `/api/client/${id}/block/`;
+            await this.axios.post(url, {
+                status: 0,
+                 }).then(() => {
+                //Perform Success Action
+                if (this.$store.getters.getHttpError) {
+                    let error_obj = this.$store.getters.getHttpError
+                    this.msg = error_obj.message;
+                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
+
+                }
+                else this.$router.replace({ name: 'block_list', })
+
+
+            });
 
         },
 

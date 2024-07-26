@@ -195,6 +195,13 @@ class ClientViewSet(ModelViewSet):
                 ]
             })
 
+        if not self.isblock(serializer):
+            raise serializers.ValidationError({
+                "name": [
+                    _("العميل محظور")
+                ]
+            })
+
         try:
             with transaction.atomic():
                 client = serializer.save(created_by=self.request.user)
@@ -209,6 +216,42 @@ class ClientViewSet(ModelViewSet):
                     error_message
                 ]
             })
+
+    @rest_action(detail=True, methods=['post'])
+    def block(self, request, *args, **kwargs):
+        status = request.data.get('status')
+        instance = self.get_object()
+        instance.status = status
+        instance.save()
+        instance.moderated_object.approve(by=self.request.user, reason='client blocked!')
+        action.send(self.request.user, verb=_('blocked client'), target=instance)
+
+        return Response({"detail": _("تم حظر العميل!")})
+
+    @rest_action(detail=True, methods=['post'])
+    def unblock(self, request, *args, **kwargs):
+        status = request.data.get('status')
+        pk = kwargs.get('pk')
+        instance = Client.objects.get(pk=pk)
+        instance.status = status
+        instance.save()
+        instance.moderated_object.approve(by=self.request.user, reason='client unblocked!')
+        action.send(self.request.user, verb=_('unblocked client'), target=instance)
+
+        return Response({"detail": _("تم الغاء حظر العميل!")})
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        # Check if 'blocked' query parameter is provided
+        blocked = self.request.query_params.get('blocked', None)
+
+        if blocked is not None:
+            # Filter based on the 'blocked' parameter
+            queryset = queryset.filter(status=0)
+        else:
+            queryset = queryset.filter(status=1)
+        return queryset
 
     def perform_update(self, serializer):
         if not self.passport_no_integrity_check(serializer):
@@ -240,11 +283,21 @@ class ClientViewSet(ModelViewSet):
         # Implement your custom integrity check logic here
         # Example: Ensure a certain field is unique
         data = serializer.validated_data
-        clients = Client.objects.filter(passport_no=data['passport_no'])
-        if serializer.instance:
-            clients = clients.exclude(id=serializer.instance.id)
-        if clients.exists():
-            return False
+        if data.get('passport_no'):
+            clients = Client.objects.filter(passport_no=data['passport_no'])
+            if serializer.instance:
+                clients = clients.exclude(id=serializer.instance.id)
+            if clients.exists():
+                return False
+        return True
+
+    def isblock(self, serializer):
+        data = serializer.validated_data
+        if data.get('name'):
+            clients = Client.objects.filter(name=data['name'], status=0)
+            if clients.exists():
+                return False
+
         return True
 
 

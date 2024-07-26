@@ -134,9 +134,11 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 
 
 class ClientListSerializer(serializers.ModelSerializer):
+    moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
+
     class Meta:
         model = Client
-        fields = ['id', 'name', 'passport_no', 'created', 'photo']
+        fields = ['id', 'name', 'passport_no', 'created', 'photo', 'moderation_status', 'modified']
 
 
 class ClientHeightSerializer(serializers.ModelSerializer):
