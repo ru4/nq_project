@@ -136,21 +136,23 @@ export default {
         },
 
         async unblock_client(id){
-        const url = `/api/client/${id}/unblock/`;
-            
-        await this.axios.post(url, {
-                status: 1,
-                 }).then(() => {
-                //Perform Success Action
-                if (this.$store.getters.getHttpError) {
-                    let error_obj = this.$store.getters.getHttpError
-                    this.msg = error_obj.message;
-                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
+            if (confirm("الغاء حظر العميل؟") != true) return false;
 
-                }
-                this.clients = this.clients.filter(client => client.id !== id)
+            const url = `/api/client/${id}/unblock/`;
+                
+            await this.axios.post(url, {
+                    status: 1,
+                    }).then(() => {
+                    //Perform Success Action
+                    if (this.$store.getters.getHttpError) {
+                        let error_obj = this.$store.getters.getHttpError
+                        this.msg = error_obj.message;
+                        if (error_obj.response.data) this.form_errors = error_obj.response.data;
 
-            });
+                    }
+                    this.clients = this.clients.filter(client => client.id !== id)
+
+                });
     },
 
     },

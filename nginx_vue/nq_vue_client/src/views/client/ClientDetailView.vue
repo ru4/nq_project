@@ -641,6 +641,7 @@ export default {
 
         },
         async block_client(id){
+            if (confirm("حظر العميل؟") != true) return false;
             const url = `/api/client/${id}/block/`;
             await this.axios.post(url, {
                 status: 0,
