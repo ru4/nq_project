@@ -103,7 +103,7 @@
                                                - {{ log.timesince }}
                                             </td>
                                             <td class="text-right">
-                                                <a href="#" @click="$router.push(log.target_url)">
+                                                <a href="#" @click.prevent="$router.push(log.target_url)">
                                                 {{ log.target }}
                                                 </a>
                                             </td>

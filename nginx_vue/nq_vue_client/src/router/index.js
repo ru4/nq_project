@@ -287,6 +287,11 @@ const routes = [
 
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
+  
+  scrollBehavior() {
+    // Always scroll to top
+    return { top: 0 }
+  },
   routes
 })
 
