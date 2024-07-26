@@ -797,7 +797,7 @@ class ClientsWithoutClientHeightViewSet(ModelViewSet):
     serializer_class = ClientListSerializer
 
     def get_queryset(self):
-        return Client.objects.annotate(
+        return Client.objects.filter(status=1).annotate(
             has_height=Exists(ClientHeight.objects.filter(client=OuterRef('pk')))
         ).filter(has_height=False)
 
@@ -806,7 +806,7 @@ class ClientsWithoutTestReport(ModelViewSet):
     serializer_class = ClientListSerializer
 
     def get_queryset(self):
-        return Client.objects.annotate(
+        return Client.objects.filter(status=1).annotate(
             no_reports=Exists(ClientHeight.objects.filter(has_report=False, client=OuterRef('pk')))
         ).filter(no_reports=True)
 
