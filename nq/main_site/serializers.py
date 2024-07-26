@@ -51,16 +51,21 @@ class ActionSerializer(serializers.ModelSerializer):
     actor = serializers.CharField(read_only=True, )
     target = serializers.CharField(read_only=True, )
     action_object = serializers.CharField(read_only=True, )
-
+    target_url = serializers.SerializerMethodField()
     timesince = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Action
         fields = ('id', 'actor', 'verb', 'action_object', 'target', 'public', 'description',
-                  'timesince', 'timestamp')
+                  'timesince', 'timestamp', 'target_url')
 
     def get_timesince(self, obj):
         return obj.timesince()
+
+    def get_target_url(self, obj):
+        if isinstance(obj.target, Client):  # Replace 'Client' with your actual client model
+            return "/client/detail/%s/" % obj.target.pk  # Replace with your actual URL name
+        return ''
 
 
 class UserSerializer(serializers.ModelSerializer):

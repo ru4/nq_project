@@ -103,7 +103,9 @@
                                                - {{ log.timesince }}
                                             </td>
                                             <td class="text-right">
+                                                <a href="#" @click="$router.push(log.target_url)">
                                                 {{ log.target }}
+                                                </a>
                                             </td>
                                             <td class="text-right">
                                                 <svg xmlns="http://www.w3.org/2000/svg"
