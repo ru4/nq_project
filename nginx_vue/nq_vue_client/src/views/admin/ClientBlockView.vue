@@ -11,7 +11,7 @@
                             <div class="page-pretitle">
                             </div>
                             <h2 class="page-title">
-                                قائمة المستخدمين
+                                قائمة الحظر
                             </h2>
                         </div>
                         <!-- Page title actions -->
