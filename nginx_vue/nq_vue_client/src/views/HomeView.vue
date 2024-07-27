@@ -74,7 +74,7 @@
                           </span>
                         </div>
                         <div class="col">
-                          <div class="font-weight-medium font-lg">{{ client_count }}</div>
+                          <div class="font-weight-medium font-lg">{{ formatNumber(client_count) }}</div>
                           <div class="text-muted">عدد العملاء</div>
                         </div>
                       </div>
@@ -100,7 +100,7 @@
                           </span>
                         </div>
                         <div class="col">
-                          <div class="font-weight-medium">{{ sample_count }}</div>
+                          <div class="font-weight-medium">{{ formatNumber(sample_count) }}</div>
                           <div class="text-muted">عدد العينات</div>
                         </div>
                       </div>
@@ -128,7 +128,7 @@
                         </div>
                         <div class="col">
                           <div class="font-weight-medium">
-                            {{ test_count }}
+                            {{ formatNumber(test_count) }}
                           </div>
                           <div class="text-muted">
                             عدد الفحوصات
@@ -163,7 +163,7 @@
                         </div>
                         <div class="col">
                           <div class="font-weight-medium">
-                            {{ report_count }}
+                            {{ formatNumber(report_count) }}
                           </div>
                           <div class="text-muted">
                             عدد التقارير الصادرة
@@ -371,7 +371,9 @@ export default {
   },
   methods: {
 
-
+    formatNumber(number) {
+    return new Intl.NumberFormat('en-US').format(number);
+    },
     fetchChartData() {
       this.axios.get('/api/count-per-day/')  // Replace 'your-backend-url-for-data' with the actual URL
         .then(response => {
