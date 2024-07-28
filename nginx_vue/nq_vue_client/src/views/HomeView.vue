@@ -465,7 +465,7 @@ export default {
 }
 
 .table-responsive td{
-    max-width: 220px;
+    max-width: 210px;
     overflow-x: auto;
 }
 
