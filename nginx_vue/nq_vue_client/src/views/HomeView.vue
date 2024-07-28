@@ -209,7 +209,7 @@
                             <td class="text-center">
                               {{ item.passport_no }}                          </td>
                             <td class="text-center">{{ get_date(item.created) }}</td>
-                            <td class="text-start">
+                            <td class="text-end">
                               <button class="btn d-sm-inline-block"
                                                       @click="$router.push({ name: 'detail_client', params: { id: item.id } })">
                                                       <span class="mx-1">عرض</span>
@@ -269,7 +269,7 @@
                             <td class="text-center">
                               {{ item.passport_no }}                          </td>
                             <td class="text-center">{{ get_date(item.created) }}</td>
-                            <td class="text-start">
+                            <td class="text-end">
                               <button class="btn d-sm-inline-block"
                                                       @click="$router.push({ name: 'detail_client', params: { id: item.id } })">
                                                       <span class="mx-1">عرض</span>
