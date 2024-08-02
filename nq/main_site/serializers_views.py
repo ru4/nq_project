@@ -196,12 +196,6 @@ class ClientViewSet(ModelViewSet):
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
-        if not self.passport_no_integrity_check(serializer):
-            raise serializers.ValidationError({
-                "passport_no": [
-                    _("already exists!")
-                ]
-            })
 
         if not self.isblock(serializer):
             raise serializers.ValidationError({
@@ -210,6 +204,12 @@ class ClientViewSet(ModelViewSet):
                 ]
             })
 
+        elif not self.passport_no_integrity_check(serializer):
+            raise serializers.ValidationError({
+                "passport_no": [
+                    _("already exists!")
+                ]
+            })
         try:
             with transaction.atomic():
                 client = serializer.save(created_by=self.request.user)
@@ -311,6 +311,10 @@ class ClientViewSet(ModelViewSet):
         data = serializer.validated_data
         if data.get('name'):
             clients = Client.objects.filter(name=data['name'], status=0)
+            if clients.exists():
+                return False
+        if data.get('passport_no'):
+            clients = Client.objects.filter(passport_no=data.get('passport_no'), status=0)
             if clients.exists():
                 return False
 
