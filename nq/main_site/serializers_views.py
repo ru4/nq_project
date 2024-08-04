@@ -491,6 +491,8 @@ class TestsIssueReportViewSet(ModelViewSet):
     def check_all_client_details(self, client):
         if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
             return False
+        if not all([client.photo, client.mobile]):
+            return False
         return True
 
     def check_client_reviews_approved(self, client):
