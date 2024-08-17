@@ -56,6 +56,7 @@
                                             </th>
                                             <th>رقم الجواز</th>
                                            <th>الوظيفة</th>
+                                           <th>تاريخ الفحص</th>
                                             <th>تاريخ الانشاء</th>
                                             <th class="w-1"></th>
                                         </tr>
@@ -89,6 +90,7 @@
                                             <td>
                                                 {{ client.occupation }}
                                             </td>
+                                            <td>{{ client.last_report_date }}</td>
                                             <td>{{ get_date(client.created) }}</td>
                                           
                                             <td>

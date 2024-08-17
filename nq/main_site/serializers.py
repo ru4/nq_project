@@ -126,10 +126,10 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
         return None
 
     def get_last_report_date(self, obj):
-        try:
-            return obj.reports.all()[0].report_date.strftime('%Y-%m-%d')
-        except:
-            return "N.A."
+        last_report = obj.reports.order_by('-report_date').first()
+        if last_report:
+            return last_report.report_date.strftime('%d/%m/%Y')
+        return "N.A."
 
     def get_reports_count(self, obj):
         return obj.reports.count()
@@ -140,10 +140,18 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 
 class ClientListSerializer(serializers.ModelSerializer):
     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
+    last_report_date = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Client
-        fields = ['id', 'name', 'occupation', 'passport_no', 'created', 'photo', 'moderation_status', 'modified']
+        fields = ['id', 'name', 'occupation', 'passport_no', 'last_report_date', 'created', 'photo',
+                  'moderation_status', 'modified']
+
+    def get_last_report_date(self, obj):
+        last_report = obj.reports.order_by('-report_date').first()
+        if last_report:
+            return last_report.report_date.strftime('%d/%m/%Y')
+        return "N.A."
 
 
 class ClientHeightSerializer(serializers.ModelSerializer):
