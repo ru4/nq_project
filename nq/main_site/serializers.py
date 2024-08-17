@@ -143,7 +143,7 @@ class ClientListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Client
-        fields = ['id', 'name', 'passport_no', 'created', 'photo', 'moderation_status', 'modified']
+        fields = ['id', 'name', 'occupation', 'passport_no', 'created', 'photo', 'moderation_status', 'modified']
 
 
 class ClientHeightSerializer(serializers.ModelSerializer):
