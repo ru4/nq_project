@@ -55,6 +55,23 @@
                                     </div>
                                 </div>
                                 <div class="card-body">
+                                    <div v-if="client?.status == 0" class="row">
+                                        <div class="col-12">
+                                            <div class="alert alert-danger alert-dismissible" role="alert">
+                                                <div class="d-flex">
+                                                    <div>
+                                                        <!-- Download SVG icon from http://tabler-icons.io/i/info-circle -->
+                                                        <!-- SVG icon code with class="alert-icon" -->
+                                                    </div>
+                                                    <div>
+                                                        <h4 class="alert-title">محظور</h4>
+                                                        <div class="text-muted">هذا العميل تم حظره!</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div v-if="client?.moderation_status == 2" class="row">
                                         <div class="col-12">
                                             <div class="alert alert-info alert-dismissible" role="alert">
@@ -72,6 +89,7 @@
                                             </div>
                                         </div>
                                     </div>
+
 
                                     <div class="row">
 

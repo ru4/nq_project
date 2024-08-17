@@ -145,7 +145,7 @@ class ClientListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Client
         fields = ['id', 'name', 'occupation', 'passport_no', 'last_report_date', 'created', 'photo',
-                  'moderation_status', 'modified']
+                  'moderation_status', 'modified', 'status']
 
     def get_last_report_date(self, obj):
         last_report = obj.reports.order_by('-report_date').first()

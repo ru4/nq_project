@@ -5,6 +5,8 @@
                             <span class="badge bg-green me-2">جاهز</span>
                             <!-- Add more badges as needed -->
                             <span class="badge bg-warning me-2">تحت الموافقة</span>
+                            <span class="badge bg-danger me-2">محظور</span>
+
         </small>
 
         <div class="ms-auto text-muted">

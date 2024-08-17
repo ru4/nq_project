@@ -266,7 +266,7 @@ class ClientViewSet(ModelViewSet):
     def get_queryset(self):
         queryset = super().get_queryset()
 
-        queryset = queryset.filter(status=1)
+        queryset = queryset.all()
         return queryset
 
     def perform_update(self, serializer):
