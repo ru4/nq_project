@@ -286,29 +286,7 @@ export default {
         return {
             customPlace:'',
 
-            placeOfIssueOptions: [
-                { value: 'عدن', label: 'عدن' },
-                { value: 'لحج', label: 'لحج' },
-                { value: 'شبوة', label: 'شبوة' },
-                { value: 'تعز', label: 'تعز' },
-                { value: 'سقطري', label: 'سقطري' },
-                { value: 'حضرموت', label: 'حضرموت' },
-                { value: 'الحديدة', label: 'الحديدة' },
-                { value: 'صنعاء', label: 'صنعاء' },
-                { value: 'إب', label: 'إب' },
-                { value: 'أبين', label: 'أبين' },
-                { value: 'البيضاء', label: 'البيضاء' },
-                { value: 'مأرب', label: 'مأرب' },
-                { value: 'الجوف', label: 'الجوف' },
-                { value: 'المهرة', label: 'المهرة' },
-                { value: 'المحويت', label: 'المحويت' },
-                { value: 'صعدة', label: 'صعدة' },
-                { value: 'حجة', label: 'حجة' },
-                { value: 'الضالع', label: 'الضالع' },
-                { value: 'عمران', label: 'عمران' },
-                { value: 'ذمار', label: 'ذمار' },
-                { value: 'ريمة', label: 'ريمة' }
-                ],
+            placeOfIssueOptions: [],
             form: {
                 name: '',
                 dob: '',
@@ -417,13 +395,14 @@ export default {
 
         },
         async getData() {
-
+            const options_response = await this.axios.get(`/api/place-of-issue-choices/`);
+            this.placeOfIssueOptions = options_response.data;
             const response = await this.axios.options('/api/client/');
+
 
             if (response) {
                 this.nationality_choices = response.data.actions.POST.nationality.choices;
                 this.marital_status_choices = response.data.actions.POST.marital_status.choices;
-                // this.place_of_issue_choices = response.data.actions.POST.place_of_issue.choices;
             }
             // set the data returned as tasks
             if (this.form.id) {

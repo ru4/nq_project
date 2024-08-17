@@ -22,6 +22,8 @@ router.register(r'internal-note', InternalNoteViewSet, basename='internal-note')
 
 urlpatterns = [
 
+    path('place-of-issue-choices/', PlaceOfIssueChoicesView.as_view(), name='place-of-issue-choices'),
+
     path('report-default-values/', ReportDefaultValues.as_view()),
 
     path('count-per-day/', ClientReportCountPerDay.as_view(), name='count-per-day'),

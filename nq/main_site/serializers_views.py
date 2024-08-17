@@ -868,3 +868,12 @@ class Upgrade(APIView):
         #                                         reason='Added initial office details!')
 
         return Response("ok")
+
+
+class PlaceOfIssueChoicesView(APIView):
+    def get(self, request):
+        choices = [
+            {'value': value, 'label': str(_(label))}
+            for value, label in place_of_issue_CHOICES
+        ]
+        return Response(choices, status=status.HTTP_200_OK)
