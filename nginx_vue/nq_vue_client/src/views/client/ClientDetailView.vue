@@ -46,7 +46,7 @@
                                         </button>
                                         <template v-if="client.status == 1">
                                             <button v-if="role == 1 || role == 5"
-                                                @click="block_client(client.id)"
+                                                @click="openModal(client.id)"
                                                 class="btn d-sm-inline-block">
                                                 <span class="mx-1">حظر</span>
                                                 
@@ -579,6 +579,29 @@
             <!-- footer -->
         </div>
     </div>
+
+        <!-- Use the existing ModalWindow component -->
+
+        <ModalWindow :visible="showModal" @close="showModal = false">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">حظر العميل</h5>
+          <button @click="showModal = false" type="button" class="btn-close" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="noteText" class="form-label">ملاحظة</label>
+            <textarea v-model="note" class="form-control" id="noteText" rows="3"></textarea>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary ms-auto" @click="confirmBlock">تأكيد</button>
+          <button class="btn" @click="showModal = false">إلغاء</button>
+        </div>
+      </div>
+    </ModalWindow>
+
 </template>
 
 <script>
@@ -586,6 +609,7 @@ import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import DropDown from '@/components/DropDown.vue';
 import InternalNote from '@/components/InternalNote.vue';
+import ModalWindow from '@/components/ModalWindow.vue';
 
 import InfiniteScroll from '@/components/InfiniteScroll.vue';
 import  { formate_datetime } from '@/script.js'
@@ -596,7 +620,8 @@ export default {
         SideBar,
         DropDown,
         InfiniteScroll,
-        InternalNote
+        InternalNote,
+        ModalWindow
     },
     setup(){
       return { formate_datetime }
@@ -614,6 +639,10 @@ export default {
             nationality_choices: [],
             marital_status_choices: [],
             // place_of_issue_choices: [],
+
+            showModal: false,
+            selectedClientId: null,
+            note: ''
 
         }
     },
@@ -658,11 +687,28 @@ export default {
   
 
         },
-        async block_client(id){
-            if (confirm("حظر العميل؟") != true) return false;
-            const url = `/api/client/${id}/block/`;
-            await this.axios.post(url, {
-                status: 0,
+
+        openModal(id) {
+            this.selectedClientId = id;
+            this.showModal = true;
+            },
+
+        closeModal() {
+        this.showModal = false;
+            },
+        
+
+            async confirmBlock() {
+                if (!this.note) {
+                    alert("يجب عليك تقديم ملاحظة قبل حظر العميل.");
+                    return;
+                }
+
+                this.showModal = false;
+
+                const url = `/api/client/${this.selectedClientId}/block/`;
+                await this.axios.post(url, {
+                status: 0, note: this.note
                  }).then(() => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
@@ -675,7 +721,7 @@ export default {
 
 
             });
-
+                // Handle the response or further actions...
         },
 
         async creat_new_issue(report) {

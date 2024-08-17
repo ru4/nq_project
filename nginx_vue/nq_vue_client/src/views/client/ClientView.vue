@@ -58,6 +58,7 @@
                                            <th>الوظيفة</th>
                                            <th>تاريخ الفحص</th>
                                             <th>تاريخ الانشاء</th>
+                                            <th>ملاحظة</th>
                                             <th class="w-1"></th>
                                         </tr>
                                     </thead>
@@ -96,7 +97,7 @@
                                             </td>
                                             <td>{{ client.last_report_date }}</td>
                                             <td>{{ get_date(client.created) }}</td>
-                                          
+                                            <td>{{ client.notes }}</td>
                                             <td>
                                                 <div class="btn-list flex-nowrap">
 

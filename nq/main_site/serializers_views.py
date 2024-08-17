@@ -228,8 +228,10 @@ class ClientViewSet(ModelViewSet):
     @rest_action(detail=True, methods=['post'])
     def block(self, request, *args, **kwargs):
         status = request.data.get('status')
+        note = request.data.get('note')
         instance = self.get_object()
         instance.status = status
+        instance.notes = note
         instance.save()
         instance.moderated_object.approve(by=self.request.user, reason='client blocked!')
         action.send(self.request.user, verb=_('blocked client'), target=instance)
@@ -242,6 +244,7 @@ class ClientViewSet(ModelViewSet):
         pk = kwargs.get('pk')
         instance = Client.objects.get(pk=pk)
         instance.status = status
+        instance.notes = ''
         instance.save()
         instance.moderated_object.approve(by=self.request.user, reason='client unblocked!')
         action.send(self.request.user, verb=_('unblocked client'), target=instance)
