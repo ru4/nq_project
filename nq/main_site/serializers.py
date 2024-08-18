@@ -138,6 +138,13 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     def get_reports_issues_count(self, obj):
         return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
 
+    @classmethod
+    def setup_eager_loading(cls, queryset):
+        # Optimize the queryset to reduce the number of queries
+        # queryset = queryset.select_related('moderated_object')
+        queryset = queryset.prefetch_related('reports', 'internal_notes')
+        return queryset
+
 
 class ClientListSerializer(serializers.ModelSerializer):
     class Meta:
