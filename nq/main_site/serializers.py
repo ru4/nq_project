@@ -3,13 +3,12 @@ import json
 from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
 from django.core import serializers as djs
-from django.db.models import Subquery, OuterRef
 from django_countries.serializers import CountryFieldMixin
 from moderation import moderation
 from rest_framework import serializers
 
 from .models import *
-from .models import Client, Report, InternalNote
+from .models import Client
 from .utilis import get_user_totp_device, get_changes_between_models
 
 
@@ -101,12 +100,14 @@ class UserSerializer(serializers.ModelSerializer):
 class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     reports = serializers.StringRelatedField(many=True, read_only=True)
     heights = serializers.StringRelatedField(many=True, read_only=True)
-    reports_count = serializers.IntegerField(read_only=True)
-    reports_issues_count = serializers.IntegerField(read_only=True)
-    last_report_date = serializers.DateField(read_only=True)
+    reports_count = serializers.SerializerMethodField(read_only=True)
+    reports_issues_count = serializers.SerializerMethodField(read_only=True)
+    last_report_date = serializers.SerializerMethodField(read_only=True)
     normalized_name = serializers.CharField(read_only=True)
+
     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
-    last_height = serializers.DecimalField(read_only=True, max_digits=5, decimal_places=2)
+
+    last_height = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Client
@@ -119,53 +120,57 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
             'passport_no': {'validators': []},
         }
 
-    def get_queryset(self):
-        # Fetch the last report date and count for each client
-        last_report_subquery = Report.objects.filter(client=OuterRef('pk')).order_by('-report_date').values(
-            'report_date')[:1]
-        reports_count_subquery = Report.objects.filter(client=OuterRef('pk')).values('pk').count()
-        reports_issues_count_subquery = TestsIssueReport.objects.filter(report__client=OuterRef('pk')).values(
-            'pk').count()
+    def get_last_height(self, obj):
+        last_height = obj.heights.first()
+        if last_height:
+            return last_height.height
+        return None
 
-        # Fetch the last height for each client
-        last_height_subquery = ClientHeight.objects.filter(client=OuterRef('pk')).order_by('-created').values('height')[
-                               :1]
+    def get_last_report_date(self, obj):
+        last_report = obj.reports.order_by('-report_date').first()
+        if last_report:
+            return last_report.report_date.strftime('%d/%m/%Y')
+        return "N.A."
 
-        # Annotate the client queryset with the calculated values
-        queryset = Client.objects.annotate(
-            last_report_date=Subquery(last_report_subquery),
-            reports_count=Subquery(reports_count_subquery),
-            reports_issues_count=Subquery(reports_issues_count_subquery),
-            last_height=Subquery(last_height_subquery)
-        ).select_related('moderated_object')
+    def get_reports_count(self, obj):
+        return obj.reports.count()
 
-        return queryset
+    def get_reports_issues_count(self, obj):
+        return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
 
 
 class ClientListSerializer(serializers.ModelSerializer):
-    moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
-    last_report_date = serializers.DateField(read_only=True)
-    has_active_internal_note = serializers.BooleanField(read_only=True)
-
     class Meta:
         model = Client
-        fields = ['id', 'name', 'occupation', 'passport_no', 'last_report_date', 'created', 'photo',
-                  'moderation_status', 'modified', 'notes', 'status', 'has_active_internal_note']
+        fields = ['id']
 
-    def get_queryset(self):
+    def to_representation(self, instance):
         # Fetch the last report date for each client
-        last_report_subquery = Report.objects.filter(client=OuterRef('pk')).order_by('-report_date').values(
-            'report_date')[:1]
+        last_report = instance.reports.order_by('-report_date').first()
+        last_report_date = last_report.report_date.strftime('%d/%m/%Y') if last_report else "N.A."
+
         # Fetch the existence of active internal notes for each client
-        active_notes_subquery = InternalNote.objects.filter(client=OuterRef('pk'), status=1).values('pk').exists()
+        active_notes = instance.internal_notes.filter(status=1)
+        has_active_internal_note = True if active_notes else False
 
-        # Annotate the client queryset with the last report date and active internal notes
-        queryset = Client.objects.annotate(
-            last_report_date=Subquery(last_report_subquery),
-            has_active_internal_note=Subquery(active_notes_subquery)
-        ).select_related('moderated_object')
+        # Create a custom representation
 
-        return queryset
+        representation = {
+            'id': instance.id,
+            'name': instance.name,
+            'occupation': instance.occupation,
+            'passport_no': instance.passport_no,
+            'last_report_date': last_report_date,
+            'created': instance.created,
+            'photo': instance.photo.url if instance.photo else None,
+            'moderation_status': instance.moderated_object.status,
+            'modified': instance.modified,
+            'notes': instance.notes,
+            'status': instance.status,
+            'has_active_internal_note': has_active_internal_note
+        }
+
+        return representation
 
 
 class ClientHeightSerializer(serializers.ModelSerializer):
