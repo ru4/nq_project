@@ -268,8 +268,9 @@ class ClientViewSet(ModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset()
+        queryset = self.serializer_class.setup_eager_loading(queryset)
 
-        queryset = queryset.all()
+        # queryset = queryset.all()
         return queryset
 
     def perform_update(self, serializer):

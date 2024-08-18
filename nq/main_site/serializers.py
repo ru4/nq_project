@@ -175,7 +175,7 @@ class ClientListSerializer(serializers.ModelSerializer):
     @classmethod
     def setup_eager_loading(cls, queryset):
         # Optimize the queryset to reduce the number of queries
-        queryset = queryset.select_related('moderated_object')
+        # queryset = queryset.select_related('moderated_object')
         queryset = queryset.prefetch_related('reports', 'internal_notes')
         return queryset
 
