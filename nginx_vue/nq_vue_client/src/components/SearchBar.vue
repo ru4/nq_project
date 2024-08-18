@@ -6,6 +6,8 @@
                             <!-- Add more badges as needed -->
                             <span class="badge bg-warning me-2">تحت الموافقة</span>
                             <span class="badge bg-danger me-2">محظور</span>
+                            <span class="badge bg-info me-2">ملاحظة نشطة</span>
+
 
         </small>
 
