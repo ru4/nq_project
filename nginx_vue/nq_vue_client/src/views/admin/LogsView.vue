@@ -95,7 +95,7 @@
                                             <td class="text-right">
                                                 {{ log.actor }}
                                             </td>
-                                            <td class="text-right">
+                                            <td class="text-right log-verb">
                                                {{ log.verb }} <br/>
                                                <template v-if="log.action_object">
                                                  {{ log.action_object }}  <br/>
@@ -141,7 +141,11 @@
         </div>
     </div>
 </template>
-  
+<style>
+.log-verb{
+    white-space: normal;
+}
+</style>
 <script>
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
