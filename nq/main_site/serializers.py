@@ -161,16 +161,21 @@ class ClientListSerializer(serializers.ModelSerializer):
         has_active_internal_note = True if active_notes else False
 
         # Create a custom representation
+        if instance.name:
+            moderation_status = instance.moderated_object.status
+        else:
+            moderation_status = None  # Or whatever default value you want
 
         representation = {
             'id': instance.id,
             'name': instance.name,
             'occupation': instance.occupation,
+            'office_name': instance.office_name,
             'passport_no': instance.passport_no,
             'last_report_date': last_report_date,
             'created': instance.created,
             'photo': instance.photo.url if instance.photo else None,
-            'moderation_status': instance.moderated_object.status,
+            'moderation_status': moderation_status,
             'modified': instance.modified,
             'notes': instance.notes,
             'status': instance.status,

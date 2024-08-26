@@ -25,7 +25,7 @@
             <div class="col-12">
 
               <div class="mb-2 flex-grow-1">
-                <form v-on:submit.prevent="searchForm">
+                <!-- <form v-on:submit.prevent="searchForm">
                   <div class="input-icon">
                     <span class="input-icon-addon">
                       <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
@@ -44,7 +44,40 @@
                   </div>
                   <input type="submit" value="بحث" class="form-control invisible" data-bs-toggle="modal"
                     data-bs-target="#modal-search">
-                </form>
+                </form> -->
+
+              <form v-if="!ismultiSearch" v-on:submit.prevent="searchForm" id="single-search">
+                <div class="input-group input-group-flat">
+                  <span class="input-group-text bg-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg>
+                  </span>
+                  <input v-model="searchTerm"  type="text" class="form-control form-control-lg"
+                  :placeholder="role == 5 ? 'البحث برقم العينة...' : 'بحث بالاسم أو برقم الجواز…'" 
+                  :aria-label="role == 5 ? 'البحث برقم العينة...' : 'البحث بالاسم أو برقم الجواز…'">
+                  
+                  <span class="input-group-text">
+                    <a href="#" @click.prevent="toggleInputs" class="link-secondary ms-2" data-bs-toggle="tooltip" aria-label="تحويل لبحث متعدد" data-bs-original-title="تحويل لبحث متعدد">
+                      <svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-line-height"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 8l3 -3l3 3" /><path d="M3 16l3 3l3 -3" /><path d="M6 5l0 14" /><path d="M13 6l7 0" /><path d="M13 12l7 0" /><path d="M13 18l7 0" /></svg>
+                    </a>
+                  </span>
+                </div>
+						</form>
+
+						<form v-else  id="multi-search">
+							<div class="input-group input-group-flat" id="">
+								<span class="input-group-text bg-white"  @click.prevent="searchForm">
+									<a href="#"   class="link-secondary ms-2" data-bs-toggle="tooltip" aria-label="بحث" data-bs-original-title="بحث">
+									<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg>
+									</a>
+								</span>
+								<textarea v-model="searchTerms"  class="form-control form-control-lg" rows="4" placeholder="بحث متعدد بأرقام الجوازات…" aria-label="بحث متعدد بأرقام الجوازات…"></textarea>
+								<span class="input-group-text">
+									<a href="#" @click.prevent="toggleInputs" class="link-secondary ms-2" data-bs-toggle="tooltip" aria-label="تحويل للبحث العادي" data-bs-original-title="تحويل للبحث العادي">
+										<svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-line-height"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 8l3 -3l3 3" /><path d="M3 16l3 3l3 -3" /><path d="M6 5l0 14" /><path d="M13 6l7 0" /><path d="M13 12l7 0" /><path d="M13 18l7 0" /></svg>
+									</a>
+								</span>
+							</div>
+						</form>
 
               </div>
 
@@ -357,6 +390,8 @@ export default {
       sample_count: '',
 
       searchTerm: '',
+      searchTerms: '',
+      ismultiSearch: false,
 
     }
   },
@@ -364,6 +399,9 @@ export default {
     this.fetchChartData();
   },
   methods: {
+    toggleInputs() {
+      this.ismultiSearch = !this.ismultiSearch;
+    },
 
     formatNumber(number) {
     return new Intl.NumberFormat('en-US').format(number);
@@ -416,11 +454,27 @@ export default {
     },
   
     searchForm() {
-      if (this.searchTerm) {
+      if (this.searchTerm && !this.ismultiSearch) {
         if (this.role == "5") this.$router.push(`/sample/?search=${this.searchTerm}`);
         
         else this.$router.push(`/client/?search=${this.searchTerm}`);
 
+      }
+      else if (this.searchTerms  && this.ismultiSearch){
+        const termsArray = this.searchTerms.split(/[\s\n]+/).filter(term => term.trim() !== '');
+        // Convert string numbers to actual numbers and remove any non-numeric entries
+        const numbersArray = termsArray
+          .map(term => Number(term))
+          .filter(num => !isNaN(num));
+
+        // Convert the array to a JSON string
+        const jsonSearchTerms = JSON.stringify(numbersArray);
+
+        // Encode the JSON string for URL safety
+        const encodedSearchTerms = encodeURIComponent(jsonSearchTerms);
+
+
+        this.$router.push(`/client/?search=${encodedSearchTerms}`);
       }
     },
 

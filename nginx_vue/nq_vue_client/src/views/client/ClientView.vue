@@ -56,6 +56,7 @@
                                             </th>
                                             <th>رقم الجواز</th>
                                            <th>المهنة</th>
+                                           <th>المكتب</th>
                                            <th>تاريخ الفحص</th>
                                             <th>تاريخ الانشاء</th>
                                             <th>ملاحظة</th>
@@ -66,7 +67,7 @@
                                         <tr v-for="client in clients" :key="client.id">
                                             <td
                                                 @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
-                                                <span class="text-muted">
+                                                <span v-if="client.name" class="text-muted">
                                                     <small>
 
                                                         <span v-if="client.status==0" class="badge rounded-pill bg-danger">
@@ -87,23 +88,26 @@
                                             </td>
                                             <td
                                                 @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
-                                                <span class="avatar avatar-sm mx-2">  
+                                                <span v-if="client.name" class="avatar avatar-sm mx-2">  
                                                     <img :src="client.photo" />
 
                                                 </span>
-                                                {{ client.name }}
+                                                {{ client.name|| "غير موجود" }}
                                             </td>
                                             <td >
                                                 {{ client.passport_no }}
                                             </td>
-                                            <td>
+                                            <td v-if="client.name">
                                                 {{ client.occupation }}
                                             </td>
-                                            <td>{{ client.last_report_date }}</td>
-                                            <td>{{ get_date(client.created) }}</td>
-                                            <td>{{ client.notes }}</td>
-                                            <td>
-                                                <div class="btn-list flex-nowrap">
+                                            <td v-if="client.name">
+                                                {{ client.office_name }}
+                                            </td>
+                                            <td v-if="client.name">{{ client.last_report_date }}</td>
+                                            <td v-if="client.name">{{ get_date(client.created) }}</td>
+                                            <td v-if="client.name">{{ client.notes}}</td>
+                                            <td v-if="client.name">
+                                                <div  class="btn-list flex-nowrap">
 
                                                 <button class="btn d-sm-inline-block"
                                                     @click="$router.push({ name: 'detail_client', params: { id: client.id } })">

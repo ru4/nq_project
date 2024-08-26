@@ -167,7 +167,51 @@ class ClientViewSet(ModelViewSet):
 
     def list(self, request, *args, **kwargs):
         self.serializer_class = ClientListSerializer
-        return super().list(request, *args, **kwargs)
+        search_param = request.query_params.get('search', None)
+
+        if search_param:
+            try:
+                # Try to parse as JSON
+                import json
+                passport_numbers = json.loads(search_param)
+                if isinstance(passport_numbers, list):
+                    # It's a list of passport numbers
+                    queryset = self.get_queryset_for_passport_list(passport_numbers)
+                else:
+                    # It's a single number or string, use default filtering
+                    queryset = self.filter_queryset(self.get_queryset())
+            except json.JSONDecodeError:
+                # It's not valid JSON, treat as a single search term
+                queryset = self.filter_queryset(self.get_queryset())
+        else:
+            queryset = self.filter_queryset(self.get_queryset())
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def get_queryset_for_passport_list(self, passport_numbers):
+        # Create a list to hold all clients (found or not)
+        all_clients = []
+
+        for passport_no in passport_numbers:
+            client = Client.objects.filter(passport_no=passport_no).first()
+            if client:
+                all_clients.append(client)
+            else:
+                # Create a dummy client with "NA" values
+                all_clients.append(Client(
+                    pk=0,
+                    name="",
+                    normalized_name="",
+                    passport_no=passport_no
+                ))
+
+        return all_clients
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
