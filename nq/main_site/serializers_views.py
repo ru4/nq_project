@@ -231,6 +231,10 @@ class ClientViewSet(ModelViewSet):
         if self.action == 'create' or self.action == 'update':
             return [permissions.IsAuthenticated(), app_permissions.IsRECEPTIONIST(), app_permissions.IsOtpVerified()]
 
+        # elif self.action == 'list':
+        #     return [permissions.IsAuthenticated(), app_permissions.IsLAB(),
+        #             app_permissions.IsRECEPTIONIST(), app_permissions.IsOtpVerified()]
+
         elif self.action == 'block':
             return [permissions.IsAuthenticated(), app_permissions.IsDOCTOR(), app_permissions.IsOtpVerified()]
 
