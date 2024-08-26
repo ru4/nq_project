@@ -463,12 +463,10 @@ export default {
       else if (this.searchTerms  && this.ismultiSearch){
         const termsArray = this.searchTerms.split(/[\s\n]+/).filter(term => term.trim() !== '');
         // Convert string numbers to actual numbers and remove any non-numeric entries
-        const numbersArray = termsArray
-          .map(term => Number(term))
-          .filter(num => !isNaN(num));
+          
 
         // Convert the array to a JSON string
-        const jsonSearchTerms = JSON.stringify(numbersArray);
+        const jsonSearchTerms = JSON.stringify(termsArray);
 
         // Encode the JSON string for URL safety
         const encodedSearchTerms = encodeURIComponent(jsonSearchTerms);
