@@ -41,7 +41,7 @@
 								</thead>
 								<tbody>
 									<tr v-for="client in clients" :key="client.id" >
-										<td class="text-right">
+										<td @click="$router.push({ name: 'detail_client', params: { id: client.id } })" class="text-right">
 											{{ client.name }}
 										</td>
 										<td class="text-right">
@@ -56,7 +56,20 @@
 										<td class="text-start">
 										
 											<div class="btn-list flex-nowrap">
-												
+                                                <button class="btn d-sm-inline-block"
+                                                    @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
+                                                    <span class="mx-1">عرض</span>
+                                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                                        class="icon icon-tabler icon-tabler-arrow-left" width="24"
+                                                        height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                        stroke="currentColor" fill="none" stroke-linecap="round"
+                                                        stroke-linejoin="round">
+                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                        <line x1="5" y1="12" x2="11" y2="18"></line>
+                                                        <line x1="5" y1="12" x2="11" y2="6"></line>
+                                                    </svg>
+                                                </button>
 												<button class="btn d-sm-inline-block" @click="unblock_client(client.id)">
 													<span class="mx-1">الغاء الحظر</span>
 													<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-edit" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>   <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"></path>   <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"></path>   <path d="M16 5l3 3"></path></svg>
