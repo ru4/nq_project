@@ -177,7 +177,14 @@ class ClientViewSet(ModelViewSet):
                 if isinstance(passport_numbers, list):
                     # It's a list of passport numbers
                     queryset = self.get_queryset_for_passport_list(passport_numbers)
-                    action.send(request.user, verb=_('multi searched for %s' % passport_numbers))
+
+                    if len(passport_numbers) > 15:
+                        truncated_passport_numbers = ', '.join(map(str, passport_numbers[:15])) + '...'
+                    else:
+                        truncated_passport_numbers = ', '.join(map(str, passport_numbers))
+
+                    action.send(request.user, verb=_('multi searched for %s' % truncated_passport_numbers))
+                    # action.send(request.user, verb=_('multi searched for %s' % passport_numbers))
 
                 else:
                     # It's a single number or string, use default filtering
