@@ -31,4 +31,8 @@ export default {
 .flex-nowrap{
     justify-content: flex-end;
 }
+
+.dropdown-menu{
+  left: 0;
+}
 </style>
