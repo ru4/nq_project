@@ -1,3 +1,6 @@
 /nq/media/
 /backup/db/*
+!/backup/db/.gitkeep
+
 /backup/logs/*
+!/backup/logs/.gitkeep
