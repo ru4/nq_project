@@ -905,6 +905,13 @@ class OfficeViewSet(ModelViewSet):
     filter_backends = (filters.SearchFilter,)
     search_fields = ['name']  # Allow searching by the office name
 
+    def get_permissions(self):
+        if self.action == 'update' or self.action == 'create':
+             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsAdmin()]
+        
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+    
     def perform_create(self, serializer):
         # Assign the currently authenticated user to the created_by field
         serializer.save(created_by=self.request.user)
@@ -917,6 +924,13 @@ class AgentViewSet(ModelViewSet):
     queryset = Agent.objects.all()
     serializer_class = AgentSerializer
 
+    def get_permissions(self):
+        if self.action == 'update' or self.action == 'create':
+             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsAdmin()]
+        
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+    
     def perform_create(self, serializer):
         # Assign the currently authenticated user to the created_by field
         serializer.save(created_by=self.request.user)
