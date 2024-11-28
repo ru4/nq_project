@@ -421,15 +421,16 @@ export default {
             this.customPlace = '';
         },
         areFieldsValid() {
-            const fields = [this.form.letter_date, this.form.application_no,
-             this.form.letter_no, this.form.office, this.form.agent];
+            // const fields = [this.form.letter_date, this.form.application_no,
+            //  this.form.letter_no, this.form.office, this.form.agent];
             
             // Check if all fields are filled (non-empty strings) or all are empty (null, undefined, or empty string)
-            const allFilled = fields.every(field => field && field !== '');
-            const allEmpty = fields.every(field => !field || field === '');
+            // const allFilled = fields.every(field => field && field !== '');
+            // const allEmpty = fields.every(field => !field || field === '');
             
             // Return true if all are filled or all are empty, otherwise false
-            return allFilled || allEmpty;
+            // return allFilled || allEmpty;
+            return true
         },
         office_details_is_valid() {
             if  (!this.areFieldsValid()) {
