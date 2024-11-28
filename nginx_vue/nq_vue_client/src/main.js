@@ -68,7 +68,7 @@ axios.interceptors.response.use(response => {
 });
 
 axios.defaults.baseURL = "https://api.sabertests.com";
-if (process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8001";
+if (process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8000";
 
 
 const app = createApp(App).use(i18n).use(store).use(router).use(Notifications).use(VueClickAway).use(VueApexCharts);
