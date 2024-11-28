@@ -251,7 +251,10 @@
 
                         </div>
                         <div class="col-12 col-lg-6">
-                            <div class="col-12">
+                            <InternalNote :clientId=client.id></InternalNote>
+                            <br>
+                            <div  v-if="role == 1 || role == 5 || role == 4" class="col-12">
+
                                 <div class="card">
                                     <div class="card-header">
                                         <h4 class="card-title"> عينات الدم</h4>
@@ -499,9 +502,7 @@
 
                                 </div>
                             </div>
-                            <br>
-                            <InternalNote :clientId=client.id></InternalNote>
-
+                            
 
                             <br>
                             <div  v-if="role == 1" class="col-12">
@@ -670,10 +671,17 @@ export default {
         async getData() {
 
             const response = await this.axios.get(`/api/client/${this.client.id}/`);
-            const reports_response = await this.axios.get(`/api/report/?report_client=${this.client?.id}`);
-            
-            const height_blood_samples_response = await this.axios.get(`/api/sample/?client=${this.client?.id}`);
+            let height_blood_samples_response;
+            let reports_response ;
 
+            if (this.role == '1' || this.role == '5') {
+                 reports_response = await this.axios.get(`/api/report/?report_client=${this.client?.id}`);
+
+            }
+            if (this.role == '1' || this.role == '5'|| this.role == '4') {
+
+                 height_blood_samples_response = await this.axios.get(`/api/sample/?client=${this.client?.id}`);
+            }
 
             const options_response = await this.axios.options('/api/client/');
 
