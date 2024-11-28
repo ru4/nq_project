@@ -57,68 +57,65 @@
                                                     <label class="form-label">بيانات المكتب
                                                     </label>
 
-                                                    <fieldset class="office-details form-fieldset col-12 mb-4" ref="officeDetails">
+                                                    <fieldset class="office-details form-fieldset col-12 mb-4"
+                                                        ref="officeDetails">
                                                         <div class="row divide-y">
                                                             <div class="col-12 mb-3">
                                                                 <label class="form-label">رقم الطلب</label>
-                                                                <input name="application_no"  class="form-control"
+                                                                <input name="application_no" class="form-control"
                                                                     :class="form_errors.application_no ? 'is-invalid' : ''"
-                                                                    v-model="form.application_no" placeholder="رقم الطلب" />
-                                                                <div class="invalid-feedback">{{ form_errors.application_no?.[0] }}</div>
+                                                                    v-model="form.application_no"
+                                                                    placeholder="رقم الطلب" />
+                                                                <div class="invalid-feedback">{{
+                                                                    form_errors.application_no?.[0] }}</div>
                                                             </div>
                                                             <div class="col-12 mb-3">
                                                                 <label class="form-label">رقم الخطاب</label>
-                                                                <input name="letter_no"  class="form-control"
+                                                                <input name="letter_no" class="form-control"
                                                                     :class="form_errors.letter_no ? 'is-invalid' : ''"
                                                                     v-model="form.letter_no" placeholder="رقم الخطاب" />
-                                                                <div class="invalid-feedback">{{ form_errors.letter_no?.[0] }}</div>
+                                                                <div class="invalid-feedback">{{
+                                                                    form_errors.letter_no?.[0] }}</div>
                                                             </div>
                                                             <div class="col-12 mb-3">
                                                                 <label class="form-label">تاريخ الخطاب</label>
-                                                                <input name="letter_date"  type="date" class="form-control"
+                                                                <input name="letter_date" type="date"
+                                                                    class="form-control"
                                                                     :class="form_errors.letter_date ? 'is-invalid' : ''"
                                                                     v-model="form.letter_date" />
-                                                                <div class="invalid-feedback">{{ form_errors.letter_date?.[0] }}</div>
+                                                                <div class="invalid-feedback">{{
+                                                                    form_errors.letter_date?.[0] }}</div>
                                                             </div>
                                                             <!-- Use the vue-select component -->
                                                             <div class="col-12 mb-3">
-                                                            <label class="form-label">اسم المكتب</label>
-                                                            <v-select 
-                                                                class="form-control"
-                                                                :class="form_errors.office ? 'is-invalid' : ''"
-                                                                v-model="selected_office"
-                                                                :options="offices"
-                                                                :searchable="true"
-                                                                label="name"
-                                                                placeholder="ابحث عن المكتب"
-                                                                @search="searchOffices"
-                                                                :loading="loading"
-                                                                @update:modelValue="onOfficeSelect"
-                                                            />
-                                                            <div class="invalid-feedback">{{ form_errors.office?.[0] }}</div>
+                                                                <label class="form-label">اسم المكتب</label>
+                                                                <v-select class="form-control"
+                                                                    :class="form_errors.office ? 'is-invalid' : ''"
+                                                                    v-model="selected_office" :options="offices"
+                                                                    :searchable="true" label="name"
+                                                                    placeholder="ابحث عن المكتب" @search="searchOffices"
+                                                                    :loading="loading"
+                                                                    @update:modelValue="onOfficeSelect" />
+                                                                <div class="invalid-feedback">{{ form_errors.office?.[0]
+                                                                    }}</div>
                                                             </div>
 
                                                             <!-- Use the vue-select component -->
                                                             <div class="col-12 mb-3">
-                                                            <label class="form-label">اسم المندوب</label>
-                                                            <v-select 
-                                                                class="form-control"
-                                                                :class="form_errors.agent ? 'is-invalid' : ''"
-                                                                v-model="selected_agent"
-                                                                :options="agents"
-                                                                :searchable="true"
-                                                                label="name"
-                                                                placeholder="ابحث عن  مندوب"
-                                                                @search="searchAgents"
-                                                                :loading="loading"
-                                                                @update:modelValue="onAgentSelect"
-
-                                                            />
-                                                            <div class="invalid-feedback">{{ form_errors.agent?.[0] }}</div>
+                                                                <label class="form-label">اسم المندوب</label>
+                                                                <v-select class="form-control"
+                                                                    :class="form_errors.agent ? 'is-invalid' : ''"
+                                                                    v-model="selected_agent" :options="agents"
+                                                                    :searchable="true" label="name"
+                                                                    placeholder="ابحث عن  مندوب" @search="searchAgents"
+                                                                    :loading="loading"
+                                                                    @update:modelValue="onAgentSelect" />
+                                                                <div class="invalid-feedback">{{ form_errors.agent?.[0]
+                                                                    }}</div>
                                                             </div>
                                                         </div>
                                                     </fieldset>
-                                                </div>                                            
+                                                </div>
                                             </div>
                                             <div class="row">
                                                 <div class="col-12">
@@ -132,18 +129,18 @@
                                                                     v-model="form.notes" />
 
                                                                 <div class="invalid-feedback">{{
-                                                                form_errors.notes?.[0]
+                                                                    form_errors.notes?.[0]
                                                                 }}
                                                                 </div>
                                                             </div>
 
                                                         </div>
                                                     </fieldset>
-                                                </div>                                            
+                                                </div>
                                             </div>
-                                           
+
                                         </div>
-                 
+
 
                                         <div class="col-12 col-lg-6">
                                             <label class="form-label">البيانات الأساسية</label>
@@ -173,10 +170,10 @@
                                                             </option>
                                                             <option v-for="choice in marital_status_choices"
                                                                 :value="choice.value" :key="choice.value">{{
-                                                                choice.display_name }}</option>
+                                                                    choice.display_name }}</option>
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.marital_status?.[0]
-                                                        }}</div>
+                                                            }}</div>
                                                     </div>
                                                     <div class="col-6 mb-3">
                                                         <label class="form-label">الجنسية</label>
@@ -186,7 +183,7 @@
                                                             <option value="" disabled hidden>الجنسية ..</option>
                                                             <option v-for="choice in nationality_choices"
                                                                 :value="choice.value" :key="choice.value">{{
-                                                                choice.display_name }}</option>
+                                                                    choice.display_name }}</option>
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.nationality?.[0] }}
                                                         </div>
@@ -196,7 +193,7 @@
                                                         <input class="form-control"
                                                             :class="form_errors.occupation ? 'is-invalid' : ''"
                                                             v-model="form.occupation" placeholder="المهنة" />
-                                                        <div class="invalid-feedback">{{ form_errors.occupation?.[0]}}
+                                                        <div class="invalid-feedback">{{ form_errors.occupation?.[0] }}
                                                         </div>
                                                     </div>
                                                     <div class="col-6 mb-3">
@@ -204,14 +201,15 @@
                                                         <input class="form-control"
                                                             :class="form_errors.mobile ? 'is-invalid' : ''"
                                                             v-model="form.mobile" placeholder="رقم الهاتف" />
-                                                        <div class="invalid-feedback">{{ form_errors.mobile?.[0]}}</div>
+                                                        <div class="invalid-feedback">{{ form_errors.mobile?.[0] }}
+                                                        </div>
                                                     </div>
                                                     <div class="col-12">
                                                         <div class="form-label">الصورة الشخصية للعميل</div>
                                                         <input ref="file" type="file" class="form-control"
                                                             :class="form_errors.photo ? 'is-invalid' : ''"
                                                             @change="editImage" accept="image/*">
-                                                        <div class="invalid-feedback">{{ form_errors.photo?.[0]}}</div>
+                                                        <div class="invalid-feedback">{{ form_errors.photo?.[0] }}</div>
                                                         <a v-if="form.photo && !form.photo?.name" :href="form.photo"
                                                             target="_blank">{{ form.photo }}</a>
 
@@ -228,27 +226,28 @@
                                                         <input class="form-control"
                                                             :class="form_errors.passport_no ? 'is-invalid' : ''"
                                                             v-model="form.passport_no" placeholder="رقم الجواز" />
-                                                        <div class="invalid-feedback">{{ form_errors.passport_no?.[0]}}
+                                                        <div class="invalid-feedback">{{ form_errors.passport_no?.[0] }}
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-3">
                                                         <label class="form-label">مكان الإصدار</label>
                                                         <select class="form-control"
-                                                                    :class="form_errors.place_of_issue ? 'is-invalid' : ''"
-                                                                    v-model="form.place_of_issue">
+                                                            :class="form_errors.place_of_issue ? 'is-invalid' : ''"
+                                                            v-model="form.place_of_issue">
                                                             <option value="" disabled hidden>مكان الإصدار ..</option>
-                                                            <option v-for="(option, index) in placeOfIssueOptions" :key="index" :value="option.value">
+                                                            <option v-for="(option, index) in placeOfIssueOptions"
+                                                                :key="index" :value="option.value">
                                                                 {{ option.label }}
                                                             </option>
                                                             <option value="other">أضف مكان اخر</option>
-                                                            </select>
-                                                            <input v-if="form.place_of_issue === 'other' || form.place_of_issue === customPlace"
-                                                                class="form-control"
-                                                                v-model="customPlace"
-                                                                :class="form_errors.place_of_issue ? 'is-invalid' : ''"
-                                                                placeholder="ادخل مكان الاصدار ...">
+                                                        </select>
+                                                        <input
+                                                            v-if="form.place_of_issue === 'other' || form.place_of_issue === customPlace"
+                                                            class="form-control" v-model="customPlace"
+                                                            :class="form_errors.place_of_issue ? 'is-invalid' : ''"
+                                                            placeholder="ادخل مكان الاصدار ...">
                                                         <div class="invalid-feedback">{{ form_errors.place_of_issue?.[0]
-                                                        }}</div>
+                                                            }}</div>
                                                     </div>
                                                     <div class="col-12 mb-3">
                                                         <label class="form-label">تاريخ الإصدار</label>
@@ -256,7 +255,7 @@
                                                             :class="form_errors.date_of_issue ? 'is-invalid' : ''"
                                                             v-model="form.date_of_issue" />
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.date_of_issue?.[0]}}</div>
+                                                            form_errors.date_of_issue?.[0] }}</div>
                                                     </div>
                                                 </div>
                                             </fieldset>
@@ -265,16 +264,17 @@
                                         </div>
 
                                     </div>
-                                    
-                                    
-                                
-                                    
+
+
+
+
                                 </div>
 
                                 <div class="card-footer text-end">
                                     <div class="d-flex order-reversed">
                                         <a href="#" onclick="history.back()" class="btn">إلغاء</a>
-                                        <button :disabled="!isFormChanged" type="submit" class="btn btn-primary ms-auto">حفظ </button>
+                                        <button :disabled="!isFormChanged" type="submit"
+                                            class="btn btn-primary ms-auto">حفظ </button>
                                     </div>
                                 </div>
                             </form>
@@ -311,12 +311,12 @@ export default {
     },
     computed: {
         isFormChanged() {
-        return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
+            return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
         }
     },
     data() {
         return {
-            customPlace:'',
+            customPlace: '',
 
             placeOfIssueOptions: [],
             form: {
@@ -331,13 +331,13 @@ export default {
                 mobile: '',
                 photo: '',
                 moderation_status: '',
-                
-                letter_date:'',
-                application_no:'',
-                letter_no:'',
-                office:'',
+
+                letter_date: '',
+                application_no: '',
+                letter_no: '',
+                office: '',
                 agent: '',
-                notes:'',
+                notes: '',
             },
             nationality_choices: [],
             marital_status_choices: [],
@@ -345,10 +345,10 @@ export default {
             msg: '',
 
             officeSearchQuery: '',
-            selected_office:'',
+            selected_office: '',
 
             agentSearchQuery: '',
-            selected_agent:'',
+            selected_agent: '',
 
             offices: [],
             agents: [], // List of available offices
@@ -360,7 +360,7 @@ export default {
 
         }
     },
-   
+
 
     methods: {
         onOfficeSelect(selectedValue) {
@@ -377,12 +377,12 @@ export default {
 
             if (officeSearchQuery.length > 2) { // Only search if input length > 2
                 try {
-                const response = await this.axios.get('/api/office/', {
-                    params: { search: officeSearchQuery }, // Send query to backend
-                });
-                this.offices = response.data.results; // Update offices list
+                    const response = await this.axios.get('/api/office/', {
+                        params: { search: officeSearchQuery }, // Send query to backend
+                    });
+                    this.offices = response.data.results; // Update offices list
                 } catch (error) {
-                console.error('Error fetching offices:', error);
+                    console.error('Error fetching offices:', error);
                 }
             } else {
                 this.offices = []; // Clear options if query is too short
@@ -390,7 +390,7 @@ export default {
 
             this.loading = false; // End loading indicator
         },
-        
+
 
         async searchAgents(agentSearchQuery) {
             this.loading = true; // Start loading indicator
@@ -398,12 +398,12 @@ export default {
 
             if (agentSearchQuery.length > 2) { // Only search if input length > 2
                 try {
-                const response = await this.axios.get('/api/agent/', {
-                    params: { search: agentSearchQuery }, // Send query to backend
-                });
-                this.agents = response.data.results; // Update offices list
+                    const response = await this.axios.get('/api/agent/', {
+                        params: { search: agentSearchQuery }, // Send query to backend
+                    });
+                    this.agents = response.data.results; // Update offices list
                 } catch (error) {
-                console.error('Error fetching agents:', error);
+                    console.error('Error fetching agents:', error);
                 }
             } else {
                 this.agents = []; // Clear options if query is too short
@@ -411,31 +411,37 @@ export default {
 
             this.loading = false; // End loading indicator
         },
-        
-        set_custom_place_of_issue_value(){
+
+        set_custom_place_of_issue_value() {
             const valueExists = this.placeOfIssueOptions.some(option => option.value === this.form.place_of_issue);
-                    if (!valueExists){
-                        this.placeOfIssueOptions.push({ value: this.form.place_of_issue, label: this.form.place_of_issue })
-                }
+            if (!valueExists) {
+                this.placeOfIssueOptions.push({ value: this.form.place_of_issue, label: this.form.place_of_issue })
+            }
 
-                this.customPlace = '';
+            this.customPlace = '';
         },
-        office_details_is_valid(){
-            // const officeDetailsDiv = this.$refs.officeDetails;
-            // const inputs = officeDetailsDiv.querySelectorAll('input');
-            // const allFieldsAreEmpty = [...inputs].every(input => input.value.trim() === '');
-            // const allFieldsHaveValues = [...inputs].every(input => input.value.trim() !== '');
+        areFieldsValid() {
+            const fields = [this.form.letter_date, this.form.application_no,
+             this.form.letter_no, this.form.office, this.form.agent];
             
-            // if (!allFieldsAreEmpty && !allFieldsHaveValues) {
-            //     this.$notify({
+            // Check if all fields are filled (non-empty strings) or all are empty (null, undefined, or empty string)
+            const allFilled = fields.every(field => field && field !== '');
+            const allEmpty = fields.every(field => !field || field === '');
+            
+            // Return true if all are filled or all are empty, otherwise false
+            return allFilled || allEmpty;
+        },
+        office_details_is_valid() {
+            if  (!this.areFieldsValid()) {
+                this.$notify({
 
-            //     text: "يجب ادخال بيانات المكتب جميعها معا!",
-            //     type: 'error',
+                    text: "يجب ادخال بيانات المكتب جميعها معا!",
+                    type: 'error',
 
-            //     });
-            //     return false;
-            // }
-                
+                });
+                return false;
+            }
+
 
             return true
         },
@@ -445,7 +451,7 @@ export default {
 
         },
         async submitForm() {
-            
+
             if (!this.office_details_is_valid()) return;
 
             const headers = { 'Content-Type': 'multipart/form-data' };
@@ -453,17 +459,17 @@ export default {
             this.form.dob = utilis.removeTime(this.form.dob);
             this.form.letter_date = utilis.removeTime(this.form.letter_date);
 
-            
+
             if (this.form.place_of_issue === 'other') {
                 // Handle custom place submission
                 if (!this.customPlace.trim()) {
-                    this.form_errors.place_of_issue =   ['يرجى إدخال المكان'];
+                    this.form_errors.place_of_issue = ['يرجى إدخال المكان'];
                     return;
                 }
                 // Set the value of place_of_issue to customPlace
                 this.form.place_of_issue = this.customPlace;
             }
-      
+
             let post_method = this.axios.post;
             let url = `/api/client/`
             if (this.form.id) {
@@ -471,7 +477,7 @@ export default {
                 url = `/api/client/${this.form.id}/`
             }
             if (!this.form.photo?.name) delete this.form.photo;
-            
+
             await post_method(url, this.form, { headers }).then(() => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
@@ -502,11 +508,10 @@ export default {
             if (this.form.id) {
                 const response = await this.axios.get(`/api/client/${this.form.id}/`);
                 // set the data returned as tasks
-                if (response) 
-                {
+                if (response) {
                     this.form = response.data;
                     this.selected_office = response.data.office_name
-                    this.selected_agent = response.data.agent_name            
+                    this.selected_agent = response.data.agent_name
                     this.set_custom_place_of_issue_value()
                 }
 
@@ -517,7 +522,7 @@ export default {
     },
     async created() {
         this.form.id = this.$route.params.id;
-        
+
         await this.getData();
         this.initialForm = JSON.parse(JSON.stringify(this.form));
     },
