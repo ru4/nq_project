@@ -108,6 +108,10 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
     last_height = serializers.SerializerMethodField(read_only=True)
+    
+    office_name = serializers.CharField(read_only=True, source="office.name")
+    agent_name = serializers.CharField(read_only=True, source="agent.name")
+
 
     class Meta:
         model = Client
@@ -115,7 +119,9 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
                   'place_of_issue',
                   'nationality', 'marital_status', 'occupation', 'reports', 'heights', 'created_by', 'status',
                   'reports_count', 'reports_issues_count', 'last_report_date', 'photo', 'moderation_status',
-                  'application_no', 'letter_no', 'letter_date', 'office_name', 'created', 'notes']
+                  'application_no', 'letter_no', 'letter_date', 'created', 'notes',
+                   'office', 'agent' ,'office_name', 'agent_name']
+        
         extra_kwargs = {
             'passport_no': {'validators': []},
         }
@@ -354,3 +360,16 @@ class InternalNoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = InternalNote
         fields = ('id', 'created', 'status', 'note', 'created_by', 'client')
+
+
+class OfficeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Office
+        fields = ['id', 'name'] 
+
+
+
+class AgentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Agent
+        fields = ['id', 'name'] 

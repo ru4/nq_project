@@ -9,6 +9,9 @@ from .models import *
 
 # admin.site.register(Doctor)
 admin.site.register(Client)
+admin.site.register(Office)
+admin.site.register(Agent)
+
 admin.site.register(ClientHeight)
 
 

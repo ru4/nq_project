@@ -1,28 +1,41 @@
-FROM node:18-alpine3.15 as builder
+# ----------------
+# Builder Stage
+# ----------------
+FROM node:18-slim as builder
 
+# Set the working directory inside the container
 WORKDIR /vue-ui
 
 # Copy the package.json and install dependencies
 COPY nq_vue_client/package*.json ./
-RUN npm install
+RUN npm install --legacy-peer-deps
 
-# Copy rest of the files
+# Copy the rest of the application files
 COPY nq_vue_client/ .
 
-# Build the project
+# Build the project for production
 RUN npm run build
 
-FROM nginx as production-build
+# ----------------
+# Production Stage
+# ----------------
+FROM nginx:latest as production-build
 
-#FROM ranadeeppolavarapu/nginx-http3 as production-build
-
+# Remove default Nginx configuration
 RUN rm /etc/nginx/conf.d/default.conf
 
-#COPY nginx.conf /etc/nginx/
+# Add custom Nginx configuration
 COPY proxy.conf /etc/nginx/
-
 COPY ./conf.d/ /etc/nginx/conf.d/
 
+# Remove the default HTML content
 RUN rm -rf /usr/share/nginx/html/*
 
+# Copy built Vue.js files from the builder stage
 COPY --from=builder /vue-ui/dist /usr/share/nginx/html
+
+# Expose port 80 for the server
+# EXPOSE 80
+
+# # Start Nginx
+# CMD ["nginx", "-g", "daemon off;"]

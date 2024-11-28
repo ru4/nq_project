@@ -80,12 +80,41 @@
                                                                     v-model="form.letter_date" />
                                                                 <div class="invalid-feedback">{{ form_errors.letter_date?.[0] }}</div>
                                                             </div>
+                                                            <!-- Use the vue-select component -->
                                                             <div class="col-12 mb-3">
-                                                                <label class="form-label">اسم المكتب</label>
-                                                                <input name="office_name" class="form-control"
-                                                                    :class="form_errors.office_name ? 'is-invalid' : ''"
-                                                                    v-model="form.office_name" placeholder="اسم المكتب" />
-                                                                <div class="invalid-feedback">{{ form_errors.office_name?.[0] }}</div>
+                                                            <label class="form-label">اسم المكتب</label>
+                                                            <v-select 
+                                                                class="form-control"
+                                                                :class="form_errors.office ? 'is-invalid' : ''"
+                                                                v-model="selected_office"
+                                                                :options="offices"
+                                                                :searchable="true"
+                                                                label="name"
+                                                                placeholder="ابحث عن المكتب"
+                                                                @search="searchOffices"
+                                                                :loading="loading"
+                                                                @update:modelValue="onOfficeSelect"
+                                                            />
+                                                            <div class="invalid-feedback">{{ form_errors.office?.[0] }}</div>
+                                                            </div>
+
+                                                            <!-- Use the vue-select component -->
+                                                            <div class="col-12 mb-3">
+                                                            <label class="form-label">اسم المندوب</label>
+                                                            <v-select 
+                                                                class="form-control"
+                                                                :class="form_errors.agent ? 'is-invalid' : ''"
+                                                                v-model="selected_agent"
+                                                                :options="agents"
+                                                                :searchable="true"
+                                                                label="name"
+                                                                placeholder="ابحث عن  مندوب"
+                                                                @search="searchAgents"
+                                                                :loading="loading"
+                                                                @update:modelValue="onAgentSelect"
+
+                                                            />
+                                                            <div class="invalid-feedback">{{ form_errors.agent?.[0] }}</div>
                                                             </div>
                                                         </div>
                                                     </fieldset>
@@ -267,6 +296,8 @@
 
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
+import vSelect from 'vue3-select'; // Import Vue Select
+import 'vue3-select/dist/vue3-select.css'; // Import the default CSS for Vue3 Select
 
 import * as utilis from '@/script.js';
 
@@ -275,6 +306,7 @@ export default {
     components: {
         FooterBar,
         SideBar,
+        vSelect,
 
     },
     computed: {
@@ -303,22 +335,83 @@ export default {
                 letter_date:'',
                 application_no:'',
                 letter_no:'',
-                office_name:'',
+                office:'',
+                agent: '',
                 notes:'',
             },
             nationality_choices: [],
             marital_status_choices: [],
-            // place_of_issue_choices: [],
 
             msg: '',
+
+            officeSearchQuery: '',
+            selected_office:'',
+
+            agentSearchQuery: '',
+            selected_agent:'',
+
+            offices: [],
+            agents: [], // List of available offices
             form_errors: [],
 
             initialForm: null,
 
+            loading: false,
+
         }
     },
+   
 
     methods: {
+        onOfficeSelect(selectedValue) {
+            this.form.office = selectedValue.id
+
+        },
+        onAgentSelect(selectedValue) {
+            this.form.agent = selectedValue.id
+
+        },
+        async searchOffices(officeSearchQuery) {
+            this.loading = true; // Start loading indicator
+            this.officeSearchQuery = officeSearchQuery;
+
+            if (officeSearchQuery.length > 2) { // Only search if input length > 2
+                try {
+                const response = await this.axios.get('/api/office/', {
+                    params: { search: officeSearchQuery }, // Send query to backend
+                });
+                this.offices = response.data.results; // Update offices list
+                } catch (error) {
+                console.error('Error fetching offices:', error);
+                }
+            } else {
+                this.offices = []; // Clear options if query is too short
+            }
+
+            this.loading = false; // End loading indicator
+        },
+        
+
+        async searchAgents(agentSearchQuery) {
+            this.loading = true; // Start loading indicator
+            this.agentSearchQuery = agentSearchQuery;
+
+            if (agentSearchQuery.length > 2) { // Only search if input length > 2
+                try {
+                const response = await this.axios.get('/api/agent/', {
+                    params: { search: agentSearchQuery }, // Send query to backend
+                });
+                this.agents = response.data.results; // Update offices list
+                } catch (error) {
+                console.error('Error fetching agents:', error);
+                }
+            } else {
+                this.agents = []; // Clear options if query is too short
+            }
+
+            this.loading = false; // End loading indicator
+        },
+        
         set_custom_place_of_issue_value(){
             const valueExists = this.placeOfIssueOptions.some(option => option.value === this.form.place_of_issue);
                     if (!valueExists){
@@ -328,20 +421,20 @@ export default {
                 this.customPlace = '';
         },
         office_details_is_valid(){
-            const officeDetailsDiv = this.$refs.officeDetails;
-            const inputs = officeDetailsDiv.querySelectorAll('input');
-            const allFieldsAreEmpty = [...inputs].every(input => input.value.trim() === '');
-            const allFieldsHaveValues = [...inputs].every(input => input.value.trim() !== '');
+            // const officeDetailsDiv = this.$refs.officeDetails;
+            // const inputs = officeDetailsDiv.querySelectorAll('input');
+            // const allFieldsAreEmpty = [...inputs].every(input => input.value.trim() === '');
+            // const allFieldsHaveValues = [...inputs].every(input => input.value.trim() !== '');
             
-            if (!allFieldsAreEmpty && !allFieldsHaveValues) {
-                this.$notify({
+            // if (!allFieldsAreEmpty && !allFieldsHaveValues) {
+            //     this.$notify({
 
-                text: "يجب ادخال بيانات المكتب جميعها معا!",
-                type: 'error',
+            //     text: "يجب ادخال بيانات المكتب جميعها معا!",
+            //     type: 'error',
 
-                });
-                return false;
-            }
+            //     });
+            //     return false;
+            // }
                 
 
             return true
@@ -378,6 +471,7 @@ export default {
                 url = `/api/client/${this.form.id}/`
             }
             if (!this.form.photo?.name) delete this.form.photo;
+            
             await post_method(url, this.form, { headers }).then(() => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {
@@ -410,7 +504,9 @@ export default {
                 // set the data returned as tasks
                 if (response) 
                 {
-                    this.form = response.data;              
+                    this.form = response.data;
+                    this.selected_office = response.data.office_name
+                    this.selected_agent = response.data.agent_name            
                     this.set_custom_place_of_issue_value()
                 }
 

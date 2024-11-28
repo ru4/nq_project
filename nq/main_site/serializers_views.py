@@ -395,7 +395,9 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
         if self.action == 'create' or self.action == 'update':
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
                     app_permissions.IsLAB()]
-
+        if self.action == 'list':
+            return [permissions.IsAuthenticated(), 
+                    app_permissions.IsOtpVerified(), app_permissions.IsLABOrDOCTOR()]
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
@@ -440,12 +442,7 @@ class ReportViewSet(ModelViewSet):
         return queryset
 
     def get_permissions(self):
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsDOCTOR()]
-
-        else:
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsDOCTOR()]
 
     def perform_create(self, serializer):
         with transaction.atomic():
@@ -546,11 +543,14 @@ class TestsIssueReportViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action == 'report_out':
             return [permissions.AllowAny()]
-
+        if self.action == 'create' or self.action == 'update':
+            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsDOCTOR()]
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
+    
     def check_all_client_details(self, client):
-        if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office_name]):
+        
+        if not client or not all([client.application_no, client.letter_no, client.letter_date, client.office]):
             return False
         if not all([client.photo, client.mobile]):
             return False
@@ -743,11 +743,7 @@ class UserViewSet(ModelViewSet):
             return super().partial_update(request, *args, **kwargs)
 
     def get_permissions(self):
-        if self.action == "retrieve":
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
-
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()] 
 
 class ModeratedObjectViewSet(ModelViewSet):
     queryset = ModeratedObject.objects.filter(status=MODERATION_STATUS_PENDING).exclude(content_type_id__isnull=True)
@@ -900,6 +896,34 @@ class ReportDefaultValues(APIView):
                           hasattr(f, 'default') and f.default != NOT_PROVIDED}
         return Response(default_values)
 
+
+
+class OfficeViewSet(ModelViewSet):
+    queryset = Office.objects.all()
+    serializer_class = OfficeSerializer
+
+    filter_backends = (filters.SearchFilter,)
+    search_fields = ['name']  # Allow searching by the office name
+
+    def perform_create(self, serializer):
+        # Assign the currently authenticated user to the created_by field
+        serializer.save(created_by=self.request.user)
+
+    def perform_update(self, serializer):
+        # Assign the currently authenticated user to the modified_by field
+        serializer.save(modified_by=self.request.user)
+
+class AgentViewSet(ModelViewSet):
+    queryset = Agent.objects.all()
+    serializer_class = AgentSerializer
+
+    def perform_create(self, serializer):
+        # Assign the currently authenticated user to the created_by field
+        serializer.save(created_by=self.request.user)
+
+    def perform_update(self, serializer):
+        # Assign the currently authenticated user to the modified_by field
+        serializer.save(modified_by=self.request.user)
 
 ##dashboard
 class AllCountsView(APIView):

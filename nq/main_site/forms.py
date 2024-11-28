@@ -7,7 +7,7 @@ class ClientForm(ModelForm):
         model = Client
         fields = ['name', 'dob', 'passport_no', 'date_of_issue', 'place_of_issue',
                   'nationality', 'marital_status', 'occupation',
-                  'application_no', 'letter_no', 'letter_date', 'office_name']
+                  'application_no', 'letter_no', 'letter_date', 'office']
 
 
 class DoctorForm(ModelForm):

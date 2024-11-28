@@ -6,7 +6,7 @@ if [ "$DATABASE" = "mysql" ]
 then
     echo "Waiting for mysql..."
 
-    while ! nc -z $SQL_HOST $SQL_PORT; do
+    while ! (echo > /dev/tcp/$SQL_HOST/$SQL_PORT) >/dev/null 2>&1; do
       sleep 0.1
     done
 

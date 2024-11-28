@@ -20,6 +20,9 @@ router.register(r'client-without-testreport', ClientsWithoutTestReport, basename
 
 router.register(r'internal-note', InternalNoteViewSet, basename='internal-note')
 
+router.register(r'office', OfficeViewSet, basename='office')
+router.register(r'agent', AgentViewSet, basename='agent')
+
 urlpatterns = [
 
     path('place-of-issue-choices/', PlaceOfIssueChoicesView.as_view(), name='place-of-issue-choices'),

@@ -77,3 +77,14 @@ class IsLAB(permissions.BasePermission):
             return True
         else:
             return False
+        
+
+
+class IsLABOrDOCTOR(permissions.BasePermission):
+    """
+    Allows access only to users with LAB or RECEPTIONIST roles.
+    """
+    message = "You do not have permission to perform this action."
+
+    def has_permission(self, request, view):
+        return request.user.role in [User.LAP, User.DOCTOR, User.ADMIN] 

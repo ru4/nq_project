@@ -4,6 +4,15 @@ import ClientView from '@/views/client/ClientView.vue';
 import ClientAddView from '@/views/client/ClientAddView.vue';
 import ClientDetailView from '@/views/client/ClientDetailView.vue';
 
+
+import AgentView from '@/views/agent/AgentView.vue';
+import AgentAddView from '@/views/agent/AgentAddView.vue';
+
+
+import OfficeView from '@/views/office/OfficeView.vue';
+import OfficeAddView from '@/views/office/OfficeAddView.vue';
+
+
 import ClientExaminationLabelView from '@/views/client/ClientExaminationLabelView.vue';
 
 
@@ -37,7 +46,7 @@ const routes = [
       requiresAuth: true,
       title: 'مستشفى صابر | تعديل مستخدم',
     }
-  },  
+  },
   {
     path: '/admin/users/add/',
     name: 'add_user',
@@ -47,7 +56,7 @@ const routes = [
       title: 'مستشفى صابر | اضافة مستخدم',
 
     }
-  },  
+  },
 
   {
     path: '/admin/users/',
@@ -97,17 +106,17 @@ const routes = [
       title: 'مستشفى صابر | تقرير ',
 
     }
-  },  
+  },
   {
     path: '/reports/',
     name: 'report_issue_issue',
     component: ReportIssueAuthView,
-   meta: {
+    meta: {
       title: 'مستشفى صابر | التقاير ',
 
     }
-  },  
-  
+  },
+
   {
     path: '/login/',
     name: 'login',
@@ -124,6 +133,68 @@ const routes = [
     meta: {
       requiresAuth: true,
       title: 'مستشفى صابر | الشهادات الصحية ',
+
+    }
+  },
+
+  {
+    path: '/office/',
+    name: 'Office',
+    component: OfficeView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | المكاتب ',
+
+    }
+  },
+  {
+    path: '/office/add/',
+    name: 'add_office',
+    component: OfficeAddView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | اضافة مكتب ',
+
+    }
+  },
+  {
+    path: '/office/:id/',
+    name: 'edit_office',
+    component: OfficeAddView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | تعديل مكتب ',
+
+    }
+  },
+
+  {
+    path: '/agent/',
+    name: 'Agent',
+    component: AgentView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | المندوبين ',
+
+    }
+  },
+  {
+    path: '/agent/add/',
+    name: 'add_agent',
+    component: AgentAddView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | اضافة مندوب ',
+
+    }
+  },
+  {
+    path: '/agent/:id/',
+    name: 'edit_agent',
+    component: AgentAddView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | تعديل مندوب ',
 
     }
   },
@@ -186,7 +257,7 @@ const routes = [
       requiresAuth: true,
       title: 'مستشفى صابر | تعديل طول العميل',
     }
-  },  
+  },
 
   {
     path: '/client/detail/:height_blood_sample_uid/examination-label/',
@@ -208,7 +279,7 @@ const routes = [
       title: 'مستشفى صابر | اضافة فحص ',
 
     }
-  }, 
+  },
 
   {
     path: '/report/issue/:issue_uid/:pin/',
@@ -220,7 +291,7 @@ const routes = [
 
     }
 
-  },    
+  },
   {
     path: '/report/client/:height_blood_sample_uid/add/',
     name: 'add_report_for_blood_sample',
@@ -230,17 +301,17 @@ const routes = [
       title: 'مستشفى صابر | اضافة فحص ',
 
     }
-  },    
+  },
   {
-  path: '/report/',
-  name: 'report',
-  component: ReportView,
-  meta: {
-    requiresAuth: true,
-    title: 'مستشفى صابر | الفحوصات ',
+    path: '/report/',
+    name: 'report',
+    component: ReportView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | الفحوصات ',
 
-  }
-},
+    }
+  },
   {
     path: '/report/:id/',
     name: 'edit_report',
@@ -259,10 +330,10 @@ const routes = [
     meta: {
       requiresAuth: true,
       title: 'مستشفى صابر | العينات ',
-  
+
     }
   },
-  
+
 
 
   {
@@ -275,19 +346,20 @@ const routes = [
 
     }
   },
-  { path: '/:pathMatch(.*)*', 
-  component: PageNotFound,
-  meta: {
-    requiresAuth: true,
-    title: 'مستشفى صابر | صفحة غير موجودة 404',
+  {
+    path: '/:pathMatch(.*)*',
+    component: PageNotFound,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | صفحة غير موجودة 404',
 
-  }
- },
+    }
+  },
 ]
 
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
-  
+
   scrollBehavior() {
     // Always scroll to top
     return { top: 0 }

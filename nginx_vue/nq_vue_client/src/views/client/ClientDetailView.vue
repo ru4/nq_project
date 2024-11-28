@@ -228,9 +228,14 @@
                                         <div class="col-12">
                                             <div class="row divide-y">
                                                 <br>
-                                                <div class="col-12">
+                                                <div class="col-6">
                                                     <label class="form-label"> اسم المكتب</label>
                                                     <div class="form-control-plaintext">{{ client.office_name || "-" }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label"> اسم المندوب</label>
+                                                    <div class="form-control-plaintext">{{ client.agent_name || "-" }}
                                                     </div>
                                                 </div>
                                                

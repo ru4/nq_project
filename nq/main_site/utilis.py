@@ -37,7 +37,7 @@ def get_change(model1, model2, field, resolve_foreignkeys=False):
 # to only allow autoapprove for initial office details for clients
 def contains_only_specified_keys(changes):
     # Define the set of required keys
-    required_keys = {'application_no', 'letter_date', 'office_name',
+    required_keys = {'application_no', 'letter_date', 'office', 'agent',
                      'letter_no', }
 
     # Get the set of keys from the changes dictionary
@@ -57,7 +57,7 @@ def first_items_empty(changes):
             continue
 
         # Check if the first item in the tuple is not empty
-        if value[1][0]:
+        if value[1][0] and  value[1][0] != "None" :
             return False
     # If all first items are empty, return True
     return True

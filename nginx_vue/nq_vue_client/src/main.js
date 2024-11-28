@@ -1,4 +1,4 @@
-import {createApp} from 'vue'
+import { createApp } from 'vue'
 import App from './App.vue'
 
 import VueApexCharts from "vue3-apexcharts";
@@ -6,7 +6,7 @@ import axios from 'axios'
 import router from './router'
 import store from './store'
 import i18n from './i18n'
-import Notifications, {notify} from '@kyvg/vue3-notification'
+import Notifications, { notify } from '@kyvg/vue3-notification'
 
 import VueClickAway from "vue3-click-away";
 
@@ -43,7 +43,7 @@ axios.interceptors.response.use(response => {
         router.push('/login/');
 
     } else if (error.response.status === 403) {
-        store.dispatch('http_error', {error});
+        store.dispatch('http_error', { error });
         notify({
 
             text: "غير مصرح لك!",
@@ -54,7 +54,7 @@ axios.interceptors.response.use(response => {
         store.dispatch('logout');
         router.push('/login/');
     } else {
-        store.dispatch('http_error', {error});
+        store.dispatch('http_error', { error });
         let msg = "حدث خطأ ما!";
         if (error.response?.data?.detail) msg = error.response.data.detail;
 
@@ -68,7 +68,7 @@ axios.interceptors.response.use(response => {
 });
 
 axios.defaults.baseURL = "https://api.sabertests.com";
-if (process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8000";
+if (process.env.NODE_ENV == 'development') axios.defaults.baseURL = "http://localhost:8001";
 
 
 const app = createApp(App).use(i18n).use(store).use(router).use(Notifications).use(VueClickAway).use(VueApexCharts);
