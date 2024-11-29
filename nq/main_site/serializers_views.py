@@ -905,12 +905,44 @@ class OfficeViewSet(ModelViewSet):
     filter_backends = (filters.SearchFilter,)
     search_fields = ['name']  # Allow searching by the office name
 
+    @rest_action(detail=True, methods=['post'])
+    def change_status(self, request, *args, **kwargs):
+        status = request.data.get('status')
+        instance = self.get_object()
+        instance.status = status
+        instance.save()
+        if status == 1:
+            action.send(self.request.user, verb=_('enabled office'), target=instance)
+        else:
+            action.send(self.request.user, verb=_('disabled office'), target=instance)
+
+        return Response({"detail": _("تم تغيير حالة المكتب!")})
+
+    @rest_action(detail=False, methods=['get'])
+    def active(self, request):
+        queryset =  self.queryset.filter(status=1)
+        queryset = self.filter_queryset(queryset)
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+        
+
     def get_permissions(self):
-        if self.action == 'update' or self.action == 'create':
+        if self.action == 'update' or self.action == 'create' or self.action == 'list':
              return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
                     app_permissions.IsAdmin()]
         
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+        elif self.action == 'active':
+                return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsRECEPTIONIST()]
+        
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsAdmin()]
     
     def perform_create(self, serializer):
         # Assign the currently authenticated user to the created_by field
@@ -924,12 +956,45 @@ class AgentViewSet(ModelViewSet):
     queryset = Agent.objects.all()
     serializer_class = AgentSerializer
 
+    @rest_action(detail=True, methods=['post'])
+    def change_status(self, request, *args, **kwargs):
+        status = request.data.get('status')
+        instance = self.get_object()
+        instance.status = status
+        instance.save()
+        if status == 1:
+            action.send(self.request.user, verb=_('enabled agent'), target=instance)
+        else:
+            action.send(self.request.user, verb=_('disabled agent'), target=instance)
+
+        return Response({"detail": _("تم تغيير حالة المندوب!")})
+
+    @rest_action(detail=False, methods=['get'])
+    def active(self, request):
+        queryset =    self.queryset.filter(status=1)
+        queryset = self.filter_queryset(queryset)
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+        
+    
     def get_permissions(self):
-        if self.action == 'update' or self.action == 'create':
+        if self.action == 'update' or self.action == 'create' or self.action == 'list':
              return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
                     app_permissions.IsAdmin()]
         
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+        elif self.action == 'active':
+                return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsRECEPTIONIST()]
+        
+        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
+                    app_permissions.IsAdmin()]
     
     def perform_create(self, serializer):
         # Assign the currently authenticated user to the created_by field

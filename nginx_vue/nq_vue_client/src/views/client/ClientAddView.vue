@@ -377,7 +377,7 @@ export default {
 
             if (officeSearchQuery.length > 2) { // Only search if input length > 2
                 try {
-                    const response = await this.axios.get('/api/office/', {
+                    const response = await this.axios.get('/api/office/active/', {
                         params: { search: officeSearchQuery }, // Send query to backend
                     });
                     this.offices = response.data.results; // Update offices list
@@ -398,7 +398,7 @@ export default {
 
             if (agentSearchQuery.length > 2) { // Only search if input length > 2
                 try {
-                    const response = await this.axios.get('/api/agent/', {
+                    const response = await this.axios.get('/api/agent/active/', {
                         params: { search: agentSearchQuery }, // Send query to backend
                     });
                     this.agents = response.data.results; // Update offices list

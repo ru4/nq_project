@@ -116,6 +116,10 @@ class Agent(models.Model):
     modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
                                     on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
 
+    
+    status = models.SmallIntegerField(choices=status_CHOICES,
+                                      default=1, null=True, blank=True, db_index=True, verbose_name="الحالة")
+
     def __str__(self):
         return self.name
 
@@ -132,6 +136,10 @@ class Office(models.Model):
 
     modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
                                     on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
+
+    
+    status = models.SmallIntegerField(choices=status_CHOICES,
+                                      default=1, null=True, blank=True, db_index=True, verbose_name="الحالة")
 
     def __str__(self):
         return self.name

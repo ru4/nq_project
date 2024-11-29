@@ -176,7 +176,8 @@ class ClientListSerializer(serializers.ModelSerializer):
             'id': instance.id,
             'name': instance.name,
             'occupation': instance.occupation,
-            'office_name': instance.office_name,
+            'office_name': instance.office.name if instance.office else "",
+            'agent_name': instance.agent.name  if instance.agent else "",
             'passport_no': instance.passport_no,
             'last_report_date': last_report_date,
             'created': instance.created,
@@ -365,11 +366,12 @@ class InternalNoteSerializer(serializers.ModelSerializer):
 class OfficeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Office
-        fields = ['id', 'name'] 
-
+        fields = ['id', 'name', 'status'] 
 
 
 class AgentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Agent
-        fields = ['id', 'name'] 
+        fields = ['id', 'name', 'status'] 
+
+

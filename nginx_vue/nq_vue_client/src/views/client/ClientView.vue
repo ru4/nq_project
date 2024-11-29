@@ -111,7 +111,6 @@
 
                                                 <button class="btn d-sm-inline-block"
                                                     @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
-                                                    <span class="mx-1">عرض</span>
                                                     <svg xmlns="http://www.w3.org/2000/svg"
                                                         class="icon icon-tabler icon-tabler-arrow-left" width="24"
                                                         height="24" viewBox="0 0 24 24" stroke-width="2"
@@ -122,11 +121,12 @@
                                                         <line x1="5" y1="12" x2="11" y2="18"></line>
                                                         <line x1="5" y1="12" x2="11" y2="6"></line>
                                                     </svg>
+                                                    <span class="mx-1">عرض</span>
+
                                                 </button>
                                                 <button v-if="role == 1 || role == 3"
                                                     @click="$router.push({ name: 'edit_client', params: { id: client.id } })"
                                                     class="btn d-sm-inline-block">
-                                                    <span class="mx-1">تعديل</span>
                                                     <svg xmlns="http://www.w3.org/2000/svg"
                                                         class="icon icon-tabler icon-tabler-edit" width="24" height="24"
                                                         viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -140,6 +140,8 @@
                                                         </path>
                                                         <path d="M16 5l3 3"></path>
                                                     </svg>
+                                                    <span class="mx-1">تعديل</span>
+
                                                 </button>
 
                                                 <!-- <button  v-if="role == 1"

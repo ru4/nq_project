@@ -14,6 +14,8 @@ class MainSiteConfig(AppConfig):
         registry.register(self.get_model('User'))
         registry.register(self.get_model('ClientHeight'))
         # registry.register(self.get_model('ModeratedObject'))
+        registry.register(self.get_model('Office'))
+        registry.register(self.get_model('Agent'))
 
 
         from moderation import moderation
