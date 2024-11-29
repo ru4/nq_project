@@ -946,11 +946,12 @@ class OfficeViewSet(ModelViewSet):
     
     def perform_create(self, serializer):
         # Assign the currently authenticated user to the created_by field
-        serializer.save(created_by=self.request.user)
-
+        instance= serializer.save(created_by=self.request.user)
+        action.send(self.request.user, verb=_('created office'), target=instance)
     def perform_update(self, serializer):
         # Assign the currently authenticated user to the modified_by field
-        serializer.save(modified_by=self.request.user)
+        instance = serializer.save(modified_by=self.request.user)
+        action.send(self.request.user, verb=_('updated office'), target=instance)
 
 class AgentViewSet(ModelViewSet):
     queryset = Agent.objects.all()
@@ -998,11 +999,14 @@ class AgentViewSet(ModelViewSet):
     
     def perform_create(self, serializer):
         # Assign the currently authenticated user to the created_by field
-        serializer.save(created_by=self.request.user)
+
+        instance = serializer.save(created_by=self.request.user)
+        action.send(self.request.user, verb=_('created agent'), target=instance)
 
     def perform_update(self, serializer):
         # Assign the currently authenticated user to the modified_by field
-        serializer.save(modified_by=self.request.user)
+        instance = serializer.save(modified_by=self.request.user)
+        action.send(self.request.user, verb=_('updated agent'), target=instance)
 
 ##dashboard
 class AllCountsView(APIView):

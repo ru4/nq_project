@@ -123,7 +123,10 @@ class Agent(models.Model):
     def __str__(self):
         return self.name
 
-
+    class Meta:
+        ordering = ['-id']
+        verbose_name = "مندوب"
+        verbose_name_plural = "مندوبون"
 
 class Office(models.Model):
     name = models.CharField(max_length=200, unique=True, verbose_name="اسم المكتب")
@@ -143,7 +146,10 @@ class Office(models.Model):
 
     def __str__(self):
         return self.name
-
+    class Meta:
+        ordering = ['-id']
+        verbose_name = "مكتب"
+        verbose_name_plural = "مكاتب"
 
 class Client(models.Model):
     office = models.ForeignKey(
