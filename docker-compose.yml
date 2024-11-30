@@ -83,14 +83,14 @@ services:
 
 
   #to sync media
-  # rclone0:
-  #   image: rclone/rclone:latest
-  #   volumes:
-  #     - ext_media_volume:/media
-  #     - ./backup:/backup
-  #   command: [ "copy", "--verbose", "--log-file=/backup/logs/rclone.log", "/media", "DigitalOceanSaber:saberbackup/media" ]
-  #   environment:
-  #     - RCLONE_CONFIG=/backup/rclone.conf
+  rclone0:
+    image: rclone/rclone:latest
+    volumes:
+      - ext_media_volume:/media
+      - ./backup:/backup
+    command: [ "copy", "--verbose", "--log-file=/backup/logs/rclone.log", "/media", "DigitalOceanSaber:saberbackup/media" ]
+    environment:
+      - RCLONE_CONFIG=/backup/rclone.conf
 
   #to sync db
   rclone1:
