@@ -98,8 +98,7 @@ services:
     volumes:
       - ./backup/:/backup
       - ./backup/db:/db_backups
-    entrypoint: [ "sh", "-c", "rclone copy --verbose --log-file=/backup/logs/rclone.log /db_backups DigitalOceanSaber:saberbackup/db_backups
-                    && find /db_backups -type f -mtime +7 -exec rm -f {} \\;" ]
+    entrypoint: [ "sh", "-c", "rclone copy --verbose --log-file=/backup/logs/rclone.log /db_backups DigitalOceanSaber:saberbackup/db_backups && find /db_backups -type f -mtime +7 -exec rm -f {} \\;" ]
     environment:
       - RCLONE_CONFIG=/backup/rclone.conf
 #  cleanup:
@@ -114,6 +113,7 @@ volumes:
   static_volume:
   media_volume:
   db_volume:
+
 
 networks:
   nq_net:
