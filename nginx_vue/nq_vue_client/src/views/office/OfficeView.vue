@@ -41,7 +41,7 @@
                             <!-- search -->
                             <div v-if="offices.length" class="table-responsive">
                                 <table
-                                    class="table card-table table-vcenter text-nowrap datatable table-striped table-hover">
+                                    class="table card-table table-vcenter text-nowrap table-hover">
                                     <thead>
                                         <tr>
                                             <th class="w-1">#</th>
@@ -58,7 +58,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="office in offices" :key="office.id">
+                                        <tr v-for="office in offices" :key="office.id" :class="{ 'bg-red-lt': office.status == 0 }">
                                             <td><span class="text-muted">{{ office.id }}</span></td>
                                             <td>
                                                 <span class="avatar avatar-sm mx-2"></span>
