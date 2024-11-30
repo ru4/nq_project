@@ -2,29 +2,38 @@
 
 # Current date in YYYY-MM-DD-HHMMSS format for unique backup filenames
 DATE=$(date +%F-%H%M%S)
+# Current date in YYYY-MM-DD format for daily and weekly backups
+CURRENT_DATE=$(date +%F)
+# Current week day (Mon, Tue, Wed...) for weekly backups
+DAY_OF_WEEK=$(date +%a)
+# Current month in YYYY-MM format for monthly backups
+CURRENT_MONTH=$(date +%Y-%m)
+# Current year for yearly backups
+CURRENT_YEAR=$(date +%Y)
 
-# Get the current date, hour, day, week, month, and year for categorization
-YEAR=$(date +%Y)
-MONTH=$(date +%m)
-DAY=$(date +%d)
-WEEK=$(date +%V)  # Week number in the year
-HOUR=$(date +%H)
-
-# Backup base directory on the host
-BACKUP_DIR="db"
+# Backup directory on the host
+BACKUP_DIR="/db"
+HOURLY_DIR="$BACKUP_DIR/hourly"
+DAILY_DIR="$BACKUP_DIR/daily"
+WEEKLY_DIR="$BACKUP_DIR/weekly"
+MONTHLY_DIR="$BACKUP_DIR/monthly"
+YEARLY_DIR="$BACKUP_DIR/yearly"
 
 # Database credentials and details
-DB_HOST="db" # Name of the MySQL container
+DB_HOST="db"   # Name of the mysql container
 DB_USER="root"
 DB_PASSWORD="rbn543jklh"
 DB_NAME="db"
-NETWORK="nq_project_nq_net" # Name of the network where MySQL container is running.
+NETWORK="nq_project_nq_net"   # Name of the network where mysql container is running
 
 # Docker image version of MySQL
 MYSQL_IMAGE="mysql:8.0"
 
 # Backup filename
 BACKUP_FILENAME="$BACKUP_DIR/$DB_NAME-$DATE.sql"
+
+# Create necessary directories if they do not exist
+mkdir -p $HOURLY_DIR $DAILY_DIR $WEEKLY_DIR $MONTHLY_DIR $YEARLY_DIR
 
 # Run mysqldump within a new Docker container
 docker run --rm --network $NETWORK $MYSQL_IMAGE \
@@ -33,48 +42,44 @@ docker run --rm --network $NETWORK $MYSQL_IMAGE \
 # Compress the backup file
 gzip $BACKUP_FILENAME
 
-# Define directories for different backup types
-HOURLY_DIR="$BACKUP_DIR/hourly"
-DAILY_DIR="$BACKUP_DIR/daily"
-WEEKLY_DIR="$BACKUP_DIR/weekly"
-MONTHLY_DIR="$BACKUP_DIR/monthly"
-YEARLY_DIR="$BACKUP_DIR/yearly"
+# Move the compressed backup file to the hourly directory
+mv "$BACKUP_FILENAME.gz" "$HOURLY_DIR/$(basename $BACKUP_FILENAME)-$(date +%H%M%S).gz"
 
-# Create directories if they don't exist
-mkdir -p $HOURLY_DIR $DAILY_DIR $WEEKLY_DIR $MONTHLY_DIR $YEARLY_DIR
+# Daily backup management
+# Move today's backup to the daily folder and ensure only one backup per day
+DAILY_BACKUP="$DAILY_DIR/db-$CURRENT_DATE.sql.gz"
+if [ ! -f "$DAILY_BACKUP" ]; then
+    mv "$HOURLY_DIR/$(basename $BACKUP_FILENAME)-$(date +%H%M%S).gz" "$DAILY_BACKUP"
+fi
 
-# Move the backup file to the hourly folder
-mv "$BACKUP_FILENAME.gz" "$HOURLY_DIR/$DB_NAME-$DATE.sql.gz"
+# Weekly backup management
+# Move the current week's backup to the weekly folder and ensure one backup per week
+WEEKLY_BACKUP="$WEEKLY_DIR/db-$CURRENT_DATE-$DAY_OF_WEEK.sql.gz"
+if [ ! -f "$WEEKLY_BACKUP" ]; then
+    mv "$DAILY_BACKUP" "$WEEKLY_BACKUP"
+fi
 
-# Cleanup old hourly backups (older than 1 hour)
-find $HOURLY_DIR -type f -mmin +60 -exec rm -f {} \;
+# Monthly backup management
+# Move this month's backup to the monthly folder and ensure one backup per month
+MONTHLY_BACKUP="$MONTHLY_DIR/db-$CURRENT_DATE-$CURRENT_MONTH.sql.gz"
+if [ ! -f "$MONTHLY_BACKUP" ]; then
+    mv "$WEEKLY_BACKUP" "$MONTHLY_BACKUP"
+else
+    # Delete old backup if it exists, and then move the current backup
+    rm "$MONTHLY_BACKUP"
+    mv "$WEEKLY_BACKUP" "$MONTHLY_BACKUP"
+fi
 
-# Move the backup file to the daily folder (one backup per day of the week)
-DAILY_BACKUP_FILENAME="$DAILY_DIR/$DB_NAME-$YEAR-$MONTH-$DAY.sql.gz"
-mv "$HOURLY_DIR/$DB_NAME-$DATE.sql.gz" "$DAILY_BACKUP_FILENAME"
+# Yearly backup management
+# Move this year's backup to the yearly folder and ensure one backup per year
+YEARLY_BACKUP="$YEARLY_DIR/db-$CURRENT_DATE-$CURRENT_YEAR.sql.gz"
+if [ ! -f "$YEARLY_BACKUP" ]; then
+    mv "$MONTHLY_BACKUP" "$YEARLY_BACKUP"
+else
+    # Delete old yearly backup if it exists, and then move the current backup
+    rm "$YEARLY_BACKUP"
+    mv "$MONTHLY_BACKUP" "$YEARLY_BACKUP"
+fi
 
-# Cleanup old daily backups (older than 1 day)
-find $DAILY_DIR -type f -mtime +1 -exec rm -f {} \;
-
-# Move the backup file to the weekly folder (one backup per week of the month)
-WEEKLY_BACKUP_FILENAME="$WEEKLY_DIR/$DB_NAME-$YEAR-$MONTH-WEEK$WEEK.sql.gz"
-mv "$DAILY_BACKUP_FILENAME" "$WEEKLY_BACKUP_FILENAME"
-
-# Cleanup old weekly backups (older than 1 week)
-find $WEEKLY_DIR -type f -mtime +7 -exec rm -f {} \;
-
-# Move the backup file to the monthly folder (one backup per month of the year)
-MONTHLY_BACKUP_FILENAME="$MONTHLY_DIR/$DB_NAME-$YEAR-$MONTH.sql.gz"
-mv "$WEEKLY_BACKUP_FILENAME" "$MONTHLY_BACKUP_FILENAME"
-
-# Cleanup old monthly backups (older than 1 month)
-find $MONTHLY_DIR -type f -mtime +30 -exec rm -f {} \;
-
-# Move the backup file to the yearly folder (one backup per year)
-YEARLY_BACKUP_FILENAME="$YEARLY_DIR/$DB_NAME-$YEAR.sql.gz"
-mv "$MONTHLY_BACKUP_FILENAME" "$YEARLY_BACKUP_FILENAME"
-
-# Cleanup old yearly backups (older than 1 year)
-find $YEARLY_DIR -type f -mtime +365 -exec rm -f {} \;
-
-echo "Backup completed and moved to appropriate directories."
+# Clean up old hourly backups (Keep only current day's backups in the hourly folder)
+find "$HOURLY_DIR" -type f ! -name "*$CURRENT_DATE*" -exec rm -f {} \;
