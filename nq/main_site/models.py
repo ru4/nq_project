@@ -86,7 +86,7 @@ class User(AbstractUser):
         (ADMIN, _('ADMIN')),
         (STAFF, _('STAFF')),
         (RECEPTIONIST, _('RECEPTIONIST')),
-        (LAP, _('LAP')),
+        (LAP, _('LAB')),
         (DOCTOR, _('DOCTOR')),
     )
     role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=STAFF, blank=True, null=True)
