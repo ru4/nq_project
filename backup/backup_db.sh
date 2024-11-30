@@ -6,18 +6,27 @@ DATE=$(date +%F-%H%M%S)
 # Backup directory on the host
 BACKUP_DIR="db"
 
+HOURLY_DIR="$BACKUP_DIR/Hourly"
+DAILY_DIR="$BACKUP_DIR/Daily"
+WEEKLY_DIR="$BACKUP_DIR/Weekly"
+MONTHLY_DIR="$BACKUP_DIR/Monthly"
+YEARLY_DIR="$BACKUP_DIR/Yearly"
+
 # Database credentials and details
-DB_HOST="db" # name of the mysql container
+DB_HOST="db" # Name of the MySQL container
 DB_USER="root"
 DB_PASSWORD="rbn543jklh"
 DB_NAME="db"
-NETWORK="nq_project_nq_net" # name of the network where mysql container is running. You can check the list of the docker networks using docker network ls
+NETWORK="nq_project_nq_net" # Docker network name
 
 # Docker image version of MySQL
 MYSQL_IMAGE="mysql:8.0"
 
+# Create directories if they don't exist
+mkdir -p "$HOURLY_DIR" "$DAILY_DIR" "$WEEKLY_DIR" "$MONTHLY_DIR" "$YEARLY_DIR"
+
 # Backup filename
-BACKUP_FILENAME="$BACKUP_DIR/$DB_NAME-$DATE.sql"
+BACKUP_FILENAME="$HOURLY_DIR/$DB_NAME-$DATE.sql"
 
 # Run mysqldump within a new Docker container
 docker run --rm --network $NETWORK $MYSQL_IMAGE \
@@ -25,3 +34,52 @@ docker run --rm --network $NETWORK $MYSQL_IMAGE \
 
 # Compress the backup file
 gzip $BACKUP_FILENAME
+
+# Get today's date and the current week, month, and year
+TODAY=$(date +%Y-%m-%d)
+WEEK_AGO=$(date --date="7 days ago" +%Y-%m-%d)
+MONTH_AGO=$(date --date="1 month ago" +%Y-%m)
+YEAR_AGO=$(date --date="1 year ago" +%Y)
+
+# Function to process a folder
+process_folder() {
+    SRC_DIR="$1"
+    DEST_DIR="$2"
+    AGE_LIMIT="$3"
+    NAME_FORMAT="$4" # Format for the new file name
+
+    # Get all files older than the age limit, sorted by modification time
+    OLD_FILES=($(find "$SRC_DIR" -type f -name '*.sql.gz' -not -newermt "$AGE_LIMIT" | sort))
+    if [[ ${#OLD_FILES[@]} -gt 0 ]]; then
+        # Move the oldest file to the destination folder
+        OLDEST_FILE="${OLD_FILES[0]}"
+        FILE_DATE=$(basename "$OLDEST_FILE" | cut -d'-' -f2-4) # Extract date
+        
+        # Compute day of the week for the file date (if needed in the name)
+        DAY_OF_WEEK=$(date --date="$FILE_DATE" +%A)
+
+        NEW_FILE="$DEST_DIR/$(printf "$NAME_FORMAT" "$FILE_DATE" "$DAY_OF_WEEK")"
+        mv "$OLDEST_FILE" "$NEW_FILE"
+        echo "Moved $OLDEST_FILE to $NEW_FILE"
+
+        # Delete the rest of the files older than the age limit
+        for file in "${OLD_FILES[@]:1}"; do
+            rm "$file"
+            echo "Deleted $file"
+        done
+    fi
+}
+
+# Process Hourly -> Daily
+process_folder "$HOURLY_DIR" "$DAILY_DIR" "$TODAY" "db-%s.sql.gz"
+
+# Process Daily -> Weekly
+process_folder "$DAILY_DIR" "$WEEKLY_DIR" "$WEEK_AGO" "db-%s_%s.sql.gz"
+
+# Process Weekly -> Monthly
+process_folder "$WEEKLY_DIR" "$MONTHLY_DIR" "$MONTH_AGO-01" "db-%s.sql.gz"
+
+# Process Monthly -> Yearly
+process_folder "$MONTHLY_DIR" "$YEARLY_DIR" "$YEAR_AGO-01-01" "db-%s.sql.gz"
+
+echo "Backup organization completed."
