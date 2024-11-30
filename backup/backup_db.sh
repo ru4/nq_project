@@ -11,7 +11,7 @@ DB_HOST="db" #name of the mysql container
 DB_USER="root"
 DB_PASSWORD="rbn543jklh"
 DB_NAME="db"
-NETWORK="nq_net" #name of the network where mysql container is running
+NETWORK="nq_project_nq_net" #name of the network where mysql container is running
 
 # Docker image version of MySQL
 MYSQL_IMAGE="mysql:8.0"
