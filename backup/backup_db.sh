@@ -49,7 +49,7 @@ process_folder() {
     NAME_FORMAT="$4"
     RETAIN_COUNT="$5"
 
-    # Get all files in the folder, sorted by modification time (oldest first)
+    # Get all files in the folder, sorted by modification time (newest last)
     ALL_FILES=($(find "$SRC_DIR" -type f -name '*.sql.gz' | sort))
 
     # If there are files, process them
@@ -65,14 +65,14 @@ process_folder() {
             echo "Moved $OLDEST_FILE to $NEW_FILE"
         fi
 
-        # Ensure we don't try to delete more files than are available
-        FILES_TO_DELETE=("${ALL_FILES[@]:0:$((${#ALL_FILES[@]} - RETAIN_COUNT))}")
-
-        # Delete the files to be deleted
-        for file in "${FILES_TO_DELETE[@]}"; do
-            rm "$file"
-            echo "Deleted $file"
-        done
+        # Enforce RETAIN_COUNT: Keep only the most recent RETAIN_COUNT files
+        if [[ ${#ALL_FILES[@]} -gt $RETAIN_COUNT ]]; then
+            FILES_TO_DELETE=("${ALL_FILES[@]:0:${#ALL_FILES[@]}-$RETAIN_COUNT}")
+            for file in "${FILES_TO_DELETE[@]}"; do
+                rm "$file"
+                echo "Deleted $file"
+            done
+        fi
     fi
 }
 
