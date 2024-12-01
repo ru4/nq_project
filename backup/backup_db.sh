@@ -46,30 +46,34 @@ process_folder() {
     SRC_DIR="$1"
     DEST_DIR="$2"
     AGE_LIMIT="$3"
-    NAME_FORMAT="$4" # Format for the new file name
-    RETAIN_COUNT="$5" # Number of latest files to retain
+    NAME_FORMAT="$4"
+    RETAIN_COUNT="$5"
 
-    # Get all files older than the age limit, sorted by modification time (newest first)
-    OLD_FILES=($(find "$SRC_DIR" -type f -name '*.sql.gz' -not -newermt "$AGE_LIMIT" | sort))
-    if [[ ${#OLD_FILES[@]} -gt 0 ]]; then
-        # Move the newest file to the destination folder
-        OLDEST_FILE="${OLD_FILES[0]}"  # The newest file
-        FILE_DATE=$(basename "$OLDEST_FILE" | cut -d'-' -f2-4) # Extract date
-        
-        # Compute day of the week for the file date (if needed in the name)
-        DAY_OF_WEEK=$(date --date="$FILE_DATE" +%A)
+    # Get all files in the folder, sorted by modification time (newest last)
+    ALL_FILES=($(find "$SRC_DIR" -type f -name '*.sql.gz' | sort))
 
-        NEW_FILE="$DEST_DIR/$(printf "$NAME_FORMAT" "$FILE_DATE" "$DAY_OF_WEEK")"
-        mv "$OLDEST_FILE" "$NEW_FILE"
-        echo "Moved $OLDEST_FILE to $NEW_FILE"
+    # If there are files, process them
+    if [[ ${#ALL_FILES[@]} -gt 0 ]]; then
+        # Move the oldest file older than AGE_LIMIT to DEST_DIR
+        OLD_FILES=($(find "$SRC_DIR" -type f -name '*.sql.gz' -not -newermt "$AGE_LIMIT" | sort))
+        if [[ ${#OLD_FILES[@]} -gt 0 ]]; then
+            OLDEST_FILE="${OLD_FILES[0]}"
+            FILE_DATE=$(basename "$OLDEST_FILE" | cut -d'-' -f2-4)
+            DAY_OF_WEEK=$(date --date="$FILE_DATE" +%A)
+            NEW_FILE="$DEST_DIR/$(printf "$NAME_FORMAT" "$FILE_DATE" "$DAY_OF_WEEK")"
+            mv "$OLDEST_FILE" "$NEW_FILE"
+            echo "Moved $OLDEST_FILE to $NEW_FILE"
+        fi
 
-        # Delete files except for the latest RETAIN_COUNT files
-        for (( i=RETAIN_COUNT; i<${#OLD_FILES[@]}; i++ )); do
-            rm "${OLD_FILES[$i]}"
-            echo "Deleted ${OLD_FILES[$i]}"
+        # Enforce RETAIN_COUNT: Keep only the most recent RETAIN_COUNT files
+        FILES_TO_DELETE=("${ALL_FILES[@]:0:${#ALL_FILES[@]}-$RETAIN_COUNT}")
+        for file in "${FILES_TO_DELETE[@]}"; do
+            rm "$file"
+            echo "Deleted $file"
         done
     fi
 }
+
 
 # Process Hourly -> Daily (delete everything but the latest 24 files in Hourly)
 process_folder "$HOURLY_DIR" "$DAILY_DIR" "$TODAY" "db-%s.sql.gz" 24
