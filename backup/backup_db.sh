@@ -47,39 +47,40 @@ process_folder() {
     DEST_DIR="$2"
     AGE_LIMIT="$3"
     NAME_FORMAT="$4" # Format for the new file name
+    RETAIN_COUNT="$5" # Number of latest files to retain
 
-    # Get all files older than the age limit, sorted by modification time
-    OLD_FILES=($(find "$SRC_DIR" -type f -name '*.sql.gz' -not -newermt "$AGE_LIMIT" | sort))
+    # Get all files older than the age limit, sorted by modification time (newest first)
+    OLD_FILES=($(find "$SRC_DIR" -type f -name '*.sql.gz' -not -newermt "$AGE_LIMIT" | sort -r))
     if [[ ${#OLD_FILES[@]} -gt 0 ]]; then
-        # Move the oldest file to the destination folder
-        OLDEST_FILE="${OLD_FILES[0]}"
-        FILE_DATE=$(basename "$OLDEST_FILE" | cut -d'-' -f2-4) # Extract date
+        # Move the newest file to the destination folder
+        NEWEST_FILE="${OLD_FILES[0]}"  # The newest file
+        FILE_DATE=$(basename "$NEWEST_FILE" | cut -d'-' -f2-4) # Extract date
         
         # Compute day of the week for the file date (if needed in the name)
         DAY_OF_WEEK=$(date --date="$FILE_DATE" +%A)
 
         NEW_FILE="$DEST_DIR/$(printf "$NAME_FORMAT" "$FILE_DATE" "$DAY_OF_WEEK")"
-        mv "$OLDEST_FILE" "$NEW_FILE"
-        echo "Moved $OLDEST_FILE to $NEW_FILE"
+        mv "$NEWEST_FILE" "$NEW_FILE"
+        echo "Moved $NEWEST_FILE to $NEW_FILE"
 
-        # Delete the rest of the files older than the age limit
-        for file in "${OLD_FILES[@]:1}"; do
-            rm "$file"
-            echo "Deleted $file"
+        # Delete files except for the latest RETAIN_COUNT files
+        for (( i=RETAIN_COUNT; i<${#OLD_FILES[@]}; i++ )); do
+            rm "${OLD_FILES[$i]}"
+            echo "Deleted ${OLD_FILES[$i]}"
         done
     fi
 }
 
-# Process Hourly -> Daily
-process_folder "$HOURLY_DIR" "$DAILY_DIR" "$TODAY" "db-%s.sql.gz"
+# Process Hourly -> Daily (delete everything but the latest 24 files in Hourly)
+process_folder "$HOURLY_DIR" "$DAILY_DIR" "$TODAY" "db-%s.sql.gz" 24
 
-# Process Daily -> Weekly
-process_folder "$DAILY_DIR" "$WEEKLY_DIR" "$WEEK_AGO" "db-%s_%s.sql.gz"
+# Process Daily -> Weekly (delete everything but the latest 7 files in Daily)
+process_folder "$DAILY_DIR" "$WEEKLY_DIR" "$WEEK_AGO" "db-%s_%s.sql.gz" 7
 
-# Process Weekly -> Monthly
-process_folder "$WEEKLY_DIR" "$MONTHLY_DIR" "$MONTH_AGO-01" "db-%s.sql.gz"
+# Process Weekly -> Monthly (delete everything but the latest 4 files in Weekly)
+process_folder "$WEEKLY_DIR" "$MONTHLY_DIR" "$MONTH_AGO-01" "db-%s.sql.gz" 4
 
-# Process Monthly -> Yearly
-process_folder "$MONTHLY_DIR" "$YEARLY_DIR" "$YEAR_AGO-01-01" "db-%s.sql.gz"
+# Process Monthly -> Yearly (delete everything but the latest 12 files in Monthly)
+process_folder "$MONTHLY_DIR" "$YEARLY_DIR" "$YEAR_AGO-01-01" "db-%s.sql.gz" 12
 
 echo "Backup organization completed."
