@@ -50,18 +50,18 @@ process_folder() {
     RETAIN_COUNT="$5" # Number of latest files to retain
 
     # Get all files older than the age limit, sorted by modification time (newest first)
-    OLD_FILES=($(find "$SRC_DIR" -type f -name '*.sql.gz' -not -newermt "$AGE_LIMIT" | sort -r))
+    OLD_FILES=($(find "$SRC_DIR" -type f -name '*.sql.gz' -not -newermt "$AGE_LIMIT" | sort))
     if [[ ${#OLD_FILES[@]} -gt 0 ]]; then
         # Move the newest file to the destination folder
-        NEWEST_FILE="${OLD_FILES[0]}"  # The newest file
-        FILE_DATE=$(basename "$NEWEST_FILE" | cut -d'-' -f2-4) # Extract date
+        OLDEST_FILE="${OLD_FILES[0]}"  # The newest file
+        FILE_DATE=$(basename "$OLDEST_FILE" | cut -d'-' -f2-4) # Extract date
         
         # Compute day of the week for the file date (if needed in the name)
         DAY_OF_WEEK=$(date --date="$FILE_DATE" +%A)
 
         NEW_FILE="$DEST_DIR/$(printf "$NAME_FORMAT" "$FILE_DATE" "$DAY_OF_WEEK")"
-        mv "$NEWEST_FILE" "$NEW_FILE"
-        echo "Moved $NEWEST_FILE to $NEW_FILE"
+        mv "$OLDEST_FILE" "$NEW_FILE"
+        echo "Moved $OLDEST_FILE to $NEW_FILE"
 
         # Delete files except for the latest RETAIN_COUNT files
         for (( i=RETAIN_COUNT; i<${#OLD_FILES[@]}; i++ )); do
