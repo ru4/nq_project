@@ -4,20 +4,20 @@
     <tr v-if="finish_mod" :class="item_class">
 
         <td class="text-right">
-            {{ moderation_object.changed_object }}
+            {{ moderation_object.name }}
         </td>
         <td class="text-right">
-            {{ moderation_object.content_type }}
+            {{ moderation_object.model_type }}
         </td>
 
         <td class="text-right">
             {{ moderation_object.status }}
         </td>
         <td class="text-right">
-            {{ (moderation_object.modified_by || moderation_object.by) }}
+            {{ moderation_object.created_by }}
         </td>
         <td class="text-right">
-            {{ formate_datetime(moderation_object.updated) }}
+            {{ formate_datetime(moderation_object.created_at) }}
         </td>
       
         <td>
@@ -70,30 +70,29 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="value, key in moderation_object.change_list" :key="key">
-                                    <td v-if="key === 'notes' || key === 'modified_by'">
-                                        <span v-if="value[1][0] != 'None' && value[1][1]">{{ value[0] }}</span>
+                                <tr 
+                                    v-for="(field, fieldName) in moderation_object.proposed_data" :key="fieldName">
+
+                                    <td v-if="fieldName === 'notes' || fieldName === 'modified_by'">
+                                        <span v-if="field.original != 'None' && field.proposed">{{ field.verbose_name }}</span>
                                     </td>
 
-                                    <td v-else>{{ value[0] }}</td>
-                                    <template v-if="key === 'modified'">
-                                        <td><span class="special-tag">{{ formate_datetime(value[1][0]) }}</span></td>
-                                        <td class="fw-bold"><span class="special-tag">{{ formate_datetime(value[1][1]) }}</span></td>
+                                    <td v-else>{{ field.verbose_name }}</td>
+                                    
+                                    <template v-if="fieldName === 'photo'">
+                                        <td><span class="photo-tag"><img :src="field.original"/></span></td>
+                                        <td class="fw-bold"><span class="photo-tag"><img :src="field.proposed"/></span></td>
                                     </template>
-                                    <template v-else-if="key === 'photo'">
-                                        <td><span v-if="value[0]" class="photo-tag"><img :src="value[1][0]"/></span></td>
-                                        <td class="fw-bold"><span v-if="value[1]" class="photo-tag"><img :src="value[1][1]"/></span></td>
-                                    </template>
-                                     <template v-else-if="key === 'notes' || key === 'modified_by'">
-                                        <template v-if="value[1][0] != 'None' && value[1][1]">
-                                        <td>{{ value[1][0] }}</td>
-                                        <td class="fw-bold">{{ value[1][1] }}</td>
+                                     <template v-else-if="fieldName === 'notes' || fieldName === 'modified_by'">
+                                        <template v-if="field.original != 'None' && field.proposed">
+                                        <td>{{ field.original }}</td>
+                                        <td class="fw-bold">{{ field.proposed }}</td>
                                         </template>
                                     </template>
 
                                     <template v-else>
-                                        <td>{{ value[1][0] }}</td>
-                                        <td class="fw-bold">{{ value[1][1] }}</td>
+                                        <td>{{ field.original }}</td>
+                                        <td class="fw-bold">{{ field.proposed }}</td>
                                     </template>
                                 </tr>
                             </tbody>
@@ -118,8 +117,8 @@ export default {
         return {
             finish_mod: true,
             isDropActive: false,
-            post_method : this.axios.patch,
-            url : '/api/moderation/',
+            post_method : this.axios.post,
+            url : '/api/moderations/',
             item_class:null,
         }
     },
@@ -130,7 +129,7 @@ export default {
             if (confirm("الموافقة على التعديلات؟") != true) return false;
             this.item_class = "bg-blue";
 
-            await this.post_method(this.url+id+'/',{'approve':id}).then(() => {
+            await this.post_method(this.url+id+'/approve/',).then(() => {
                 //Perform Success Action
 
                 if (this.$store.getters.getHttpError) {
@@ -153,7 +152,7 @@ export default {
             if (confirm("إلغاء التعديلات؟") != true) return false;
             this.item_class = "bg-red";
 
-            await this.post_method(this.url+id+'/',{'reject':id}).then(() => {
+            await this.post_method(this.url+id+'/reject/').then(() => {
 
                //Perform Success Action
                if (this.$store.getters.getHttpError) {

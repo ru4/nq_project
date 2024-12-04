@@ -39,7 +39,7 @@
                         <div class="card">
                             <SearchBar :dataUrl=dataUrl :legends=true />
                             <!-- search -->
-                            <div v-if="clients.length" class="table-responsive">
+                            <div v-if="clients && clients.length" class="table-responsive">
                                 <table
                                     class="table card-table table-vcenter text-nowrap datatable table-striped table-hover">
                                     <thead>
@@ -73,7 +73,7 @@
                                                         <span v-if="client.status==0" class="badge rounded-pill bg-danger">
                                                             <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><path d="M10 10l4 4m0 -4l-4 4" /></svg>
                                                         </span>
-                                                        <span v-else-if="client.moderation_status==2" class="badge rounded-pill bg-warning">
+                                                        <span v-else-if="client.moderation_status==0" class="badge rounded-pill bg-warning">
                                                             <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><line x1="9" y1="12" x2="15" y2="12" /></svg>
                                                         </span>
                                                         <span v-else-if="client.has_active_internal_note==1" class="badge rounded-pill bg-info">
@@ -103,7 +103,7 @@
                                             <td v-if="client.name">
                                                 {{ client.office_name }}
                                             </td>
-                                            <td v-if="client.name">{{ client.last_report_date }}</td>
+                                            <td v-if="client.name">{{ client.last_report_date || "-" }}</td>
                                             <td v-if="client.name">{{ get_date(client.created) }}</td>
                                             <td v-if="client.name">{{ client.notes}}</td>
                                             <td v-if="client.name">
@@ -158,7 +158,9 @@
                                 </table>
                             </div>
                             <!-- pagination -->
-                            <PaginationBar :pagination_data=pagination_data />
+                             <template v-if="clients">
+                                <PaginationBar :pagination_data=pagination_data />
+                            </template>
                         </div>
                     </div>
 

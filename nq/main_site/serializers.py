@@ -7,45 +7,106 @@ from django_countries.serializers import CountryFieldMixin
 from moderation import moderation
 from rest_framework import serializers
 
+
 from .models import *
 from .models import Client
-from .utilis import get_user_totp_device, get_changes_between_models
+from .utilis import get_user_totp_device
+from django.db.models.fields.files import FileField, ImageField
+from django.db.models.fields import DateField, DateTimeField
 
 
-class ModeratedObjectSerializer(serializers.ModelSerializer):
-    content_type = serializers.SerializerMethodField(read_only=True)
-    status = serializers.SerializerMethodField(read_only=True)
-    change_list = serializers.SerializerMethodField(read_only=True)
-    modified_by = serializers.CharField(read_only=True, source="changed_object.modified_by")
-    by = serializers.CharField(read_only=True, source="by.username")
+class ModerationSerializer(serializers.ModelSerializer):
+    proposed_data = serializers.SerializerMethodField()
+    model_type = serializers.SerializerMethodField()  # Add a custom field for model type
+    created_by =serializers.CharField(read_only=True, source="created_by.username")
+    name = serializers.SerializerMethodField() 
 
     class Meta:
-        model = ModeratedObject
-        fields = ('id', 'changed_object', 'content_type', 'status', 'modified_by', 'by', 'updated', 'change_list')
+        model = Moderation
+        fields = ['id', 'name', 'content_type', 'object_id', 'proposed_data', 'created_by',
+                 'status', 'created_at', 'updated_at', 'model_type']
 
-    def get_change_list(self, obj):
-        moderated_object = ModeratedObject.objects.get(pk=obj.id)
-        changed_obj = moderated_object.changed_object
+    def get_model_type(self, obj):
+        """
+        Returns the name of the model associated with the moderation object.
+        """
+        return obj.content_type.model_class().__name__.lower()  # Return model name in lowercase
 
-        moderator = moderation.get_moderator(changed_obj.__class__)
+    def get_name(self, obj):
+        # Return the string representation of the related object
+        return str(obj.content_object) if obj.content_object else None
+    
+    def get_proposed_data(self, obj):
+        model_class = obj.content_type.model_class()
+        proposed_data = obj.proposed_data
+        
+        # Fetch the original object instance
+        original_instance = model_class.objects.get(pk=obj.object_id)
+       
+       
+        changes = {}
 
-        old_object = moderated_object.get_object_for_this_type()
-        new_object = changed_obj
+        # Iterate over proposed data fields and compare with the original data
+        for field, new_value in proposed_data.items():
+            # Get the field definition
+            field_obj = model_class._meta.get_field(field)
+            old_value = None
 
-        changes = get_changes_between_models(
-            old_object,
-            new_object,
-            moderator.fields_exclude + ['normalized_name'],
-            resolve_foreignkeys=moderator.resolve_foreignkeys,
-        )
+            # Get the original value for comparison if the original instance exists
+            if original_instance:
+                if isinstance(field_obj, (FileField, ImageField)):
+                    # Extract the file URL or None if no file is present
+                    file_obj = getattr(original_instance, field, None)
+                    old_value = file_obj.url if file_obj else None
+                    new_value = f"{settings.MEDIA_URL}{new_value}"
+
+                
+                elif isinstance(field_obj, (DateField, DateTimeField)):
+                    # Format date to 'YYYY-MM-DD' for comparison
+                    old_value = getattr(original_instance, field, None)
+                    if old_value:
+                        old_value = old_value.strftime('%Y-%m-%d')  # Convert to string
+
+                else:
+                    old_value = getattr(original_instance, field, None)
+
+                
+            # Handle ForeignKey fields
+            if isinstance(field_obj, models.ForeignKey):
+                if old_value is not None:
+                    old_value = str(old_value)  # Convert ForeignKey to its string representation
+                if new_value is not None:
+                    try:
+                        related_instance = field_obj.related_model.objects.get(id=new_value)
+                        new_value = str(related_instance)  # Use the string representation of the new related instance
+                    except field_obj.related_model.DoesNotExist:
+                        new_value = None
+
+            # Handle fields with choices
+            elif hasattr(field_obj, 'choices') and field_obj.choices:
+                choices_dict = dict(field_obj.choices)
+                old_value = choices_dict.get(old_value, old_value) if old_value is not None else None
+                new_value = choices_dict.get(new_value, new_value) if new_value is not None else None
+
+            # Add to the changes dictionary if there's a difference
+            # Skip unchanged fields (including dates and any other fields)
+            if old_value == new_value:
+                continue
+
+            # Get the field type
+            field_type = field_obj.get_internal_type()
+
+            changes[field] = {
+                "original": old_value,
+                "proposed": new_value,
+                "field_type": field_type,  # Add the field type
+                "verbose_name": field_obj.verbose_name  # Add verbose_name to changes
+
+            }
 
         return changes
 
-    def get_content_type(self, obj):
-        return str(ContentType.objects.get_for_model(obj.changed_object)).split("|")[-1].strip()
-
-    def get_status(self, obj):
-        return obj.get_status_display()
+    
 
 
 class ActionSerializer(serializers.ModelSerializer):
@@ -102,12 +163,9 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     heights = serializers.StringRelatedField(many=True, read_only=True)
     reports_count = serializers.SerializerMethodField(read_only=True)
     reports_issues_count = serializers.SerializerMethodField(read_only=True)
-    last_report_date = serializers.SerializerMethodField(read_only=True)
     normalized_name = serializers.CharField(read_only=True)
 
-    moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
-    last_height = serializers.SerializerMethodField(read_only=True)
     
     office_name = serializers.CharField(read_only=True, source="office.name")
     agent_name = serializers.CharField(read_only=True, source="agent.name")
@@ -115,28 +173,21 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Client
-        fields = ['id', 'name', 'last_height', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue',
+        fields = ['id', 'name', 'height', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue',
                   'place_of_issue',
                   'nationality', 'marital_status', 'occupation', 'reports', 'heights', 'created_by', 'status',
-                  'reports_count', 'reports_issues_count', 'last_report_date', 'photo', 'moderation_status',
-                  'application_no', 'letter_no', 'letter_date', 'created', 'notes',
-                   'office', 'agent' ,'office_name', 'agent_name']
+                  'reports_count', 'reports_issues_count', 'last_report_date', 'photo',
+                  'application_no', 'letter_no', 'letter_date', 'created', 'notes', 'has_active_internal_note',
+                   'office', 'agent' ,'office_name', 'agent_name', 'moderation_status']
+        read_only_fields = ['moderation_status', 'last_report_date', 'height']
         
         extra_kwargs = {
             'passport_no': {'validators': []},
         }
 
-    def get_last_height(self, obj):
-        last_height = obj.heights.first()
-        if last_height:
-            return last_height.height
-        return None
 
-    def get_last_report_date(self, obj):
-        last_report = obj.reports.order_by('-report_date').first()
-        if last_report:
-            return last_report.report_date.strftime('%d/%m/%Y')
-        return "N.A."
+
+
 
     def get_reports_count(self, obj):
         return obj.reports.count()
@@ -144,66 +195,36 @@ class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
     def get_reports_issues_count(self, obj):
         return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
 
-    @classmethod
-    def setup_eager_loading(cls, queryset):
-        # Optimize the queryset to reduce the number of queries
-        # queryset = queryset.select_related('moderated_object')
-        queryset = queryset.prefetch_related('reports', 'internal_notes')
-        return queryset
+
 
 
 class ClientListSerializer(serializers.ModelSerializer):
+    
+    normalized_name = serializers.CharField(read_only=True)
+
+    
+    office_name = serializers.CharField(read_only=True, source="office.name")
+    agent_name = serializers.CharField(read_only=True, source="agent.name")
+
     class Meta:
         model = Client
-        fields = ['id']
+        fields = ['id', 'name', 'normalized_name', 'mobile', 'passport_no', 'dob', 'date_of_issue',
+                  'place_of_issue',
+                  'nationality', 'marital_status', 'occupation', 'created_by', 'status',
+                  'photo',
+                  'application_no', 'letter_no', 'letter_date', 'created', 'notes', 'has_active_internal_note',
+                   'office', 'agent' ,'office_name', 'agent_name', 'last_report_date', 'moderation_status']
+        read_only_fields = ['moderation_status', 'last_report_date']
 
-    def to_representation(self, instance):
-        # Fetch the last report date for each client
-        last_report = instance.reports.order_by('-report_date').first()
-        last_report_date = last_report.report_date.strftime('%d/%m/%Y') if last_report else "N.A."
 
-        # Fetch the existence of active internal notes for each client
-        active_notes = instance.internal_notes.filter(status=1)
-        has_active_internal_note = True if active_notes else False
 
-        # Create a custom representation
-        if instance.name:
-            moderation_status = instance.moderated_object.status
-        else:
-            moderation_status = None  # Or whatever default value you want
 
-        representation = {
-            'id': instance.id,
-            'name': instance.name,
-            'occupation': instance.occupation,
-            'office_name': instance.office.name if instance.office else "",
-            'agent_name': instance.agent.name  if instance.agent else "",
-            'passport_no': instance.passport_no,
-            'last_report_date': last_report_date,
-            'created': instance.created,
-            'photo': instance.photo.url if instance.photo else None,
-            'moderation_status': moderation_status,
-            'modified': instance.modified,
-            'notes': instance.notes,
-            'status': instance.status,
-            'has_active_internal_note': has_active_internal_note
-        }
-
-        return representation
-
-    @classmethod
-    def setup_eager_loading(cls, queryset):
-        # Optimize the queryset to reduce the number of queries
-        # queryset = queryset.select_related('moderated_object')
-        queryset = queryset.prefetch_related('reports', 'internal_notes')
-        return queryset
 
 
 class ClientHeightSerializer(serializers.ModelSerializer):
     client_name = serializers.SerializerMethodField()
     created = serializers.SerializerMethodField()
 
-    # moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
 
     class Meta:
         model = ClientHeight
@@ -262,8 +283,8 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
 
         return representation
 
-
-class IssueOutSerializer(serializers.ModelSerializer):
+#view the report result externally 
+class IssueOutSerializer(serializers.ModelSerializer): 
     client_name = serializers.SerializerMethodField(read_only=True)
     client_photo = serializers.SerializerMethodField(read_only=True)
     client_mobile = serializers.SerializerMethodField(read_only=True)
@@ -320,7 +341,6 @@ class ReportSerializer(serializers.ModelSerializer):
     reports_issues = IssueListSerializer(many=True, read_only=True)
     # report_client = serializers.IntegerField(required=False)
 
-    moderation_status = serializers.IntegerField(read_only=True, source="moderated_object.status")
     sample_data = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
@@ -335,24 +355,13 @@ class ReportSerializer(serializers.ModelSerializer):
                   'blood_pressure', 'general_examination_notes', 'general_urine_examination',
                   'sugar', 'albumin', 'general_stool_examination', 'worms', 'bacteria', 'v_cholera',
                   'hiv', 'hbsag', 'hcv', 'vdrl', 'mps', 'b_sugar', 'b_urea', 'tbs', 'lab_tests_notes',
-                  'result', 'created_by', 'status', 'reports_issues', 'attachment', 'moderation_status',
-                  'sample_data'
-                  # 'client_data',
+                  'result', 'created_by', 'status', 'reports_issues', 'attachment',
+                  'sample_data', 'moderation_status'
                   ]
+        read_only_fields = ['moderation_status']
 
     def get_sample_data(self, obj):
         return ClientHeightSerializer(obj.height_blood_client).data
-
-    def to_representation(self, instance):
-        # Get the original representation
-        representation = super().to_representation(instance)
-
-        # Get the height_blood_sample_uid value
-
-        # Append the height_blood_sample_uid to the root
-        representation['height_blood_sample_uid'] = representation['sample_data']['blood_test_uid']
-
-        return representation
 
 
 class InternalNoteSerializer(serializers.ModelSerializer):

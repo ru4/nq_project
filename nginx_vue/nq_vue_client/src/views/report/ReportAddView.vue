@@ -32,7 +32,7 @@
                                     <h4 class="card-title">بيانات الفحص </h4>
                                 </div>
                                 <div class="card-body">
-                                    <div v-if="form?.moderation_status == 2" class="row">
+                                    <div v-if="form?.moderation_status == 0" class="row">
                                         <div class="col-12">
                                             <div class="alert alert-info alert-dismissible" role="alert">
                                                 <div class="d-flex">
@@ -50,28 +50,24 @@
                                         </div>
                                     </div>
                                     <div class="row form-fieldset">
-                                        <div class="col-6">
+                                        <div class="col-4">
                                                 <fieldset class=" col-12 mb-4">
                                                     <div class="row divide-y">
                                                         <div class="col-12 mb-3">
                                                             <label class="form-label">  كود العينة </label>
-
-                                                            <input disabled class="form-control"
-                                                                :class="form_errors?.height_blood_sample_uid ? 'is-invalid' : ''"
-                                                                v-model="form.height_blood_sample_uid" />
-                                                            <div class="invalid-feedback">{{ form_errors?.height_blood_sample_uid?.[0]
-                                                            }}</div>
+                                                                <input disabled class="form-control"
+                                                               :value="form.height_blood_sample_uid || form.sample_data?.blood_test_uid">
                                                         </div>
                                                     </div>
                                                 </fieldset>
 
                                         </div>
 
-                                        <div class="col-6">
+                                        <div class="col-4">
                                             <fieldset class="fieldset col-12">
                                                 <div class="col-12 col-lg12 mb-4">
                                                     <label class="form-label">تاريخ الفحص</label>
-                                                    <input :disabled="role !== 1" type="date" class="form-control"
+                                                    <input :disabled="role !== 1"  type="date" class="form-control"
                                                         :class="form_errors.report_date ? 'is-invalid' : ''"
                                                         v-model="form.report_date" />
                                                     <div class="invalid-feedback">{{ form_errors.report_date?.[0] }}
@@ -82,33 +78,9 @@
                                         </div>
 
 
-                                        <div class="col-6">
-                                                <!-- <fieldset class=" col-12 mb-4">
-                                                    <div class="row divide-y">
-                                                        <div class="col-12 mb-3">
-                                                            <label class="form-label">  الدكتور  </label>
+                                      
 
-                                                            <div class="input-group mb-2">
-                                                            <select disabled class="form-control"
-                                                                :class="form_errors.report_doctor2 ? 'is-invalid' : ''"
-                                                                v-model="form.report_doctor2" placeholder="الدكتور ..">
-                                                                <option value="" disabled hidden>الدكتور ..</option>
-                                                                <option v-for="choice in report_doctor_choices"
-                                                                    :value="choice.id" :key="choice.id">{{ choice.name
-                                                                    }}</option>
-                                                            </select>
-                                                            <div class="invalid-feedback">{{
-                                                            form_errors.report_doctor2?.[0]
-                                                            }}</div>
-
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </fieldset> -->
-
-                                        </div>
-
-                                        <div class="col-6">
+                                        <div class="col-4">
                                             <fieldset class="fieldset col-12">
                                                 <div class="col-12 col-lg12 mb-4">
                                                     <label class="form-label">النتيجة</label>
@@ -608,7 +580,7 @@ export default {
         },
         isFormChanged() {
             if(this.form.id){
-                return this.isObjectChanged(this.form, this.initialForm);
+                return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
 
             }
             return true;
@@ -633,22 +605,7 @@ export default {
     },
 
     methods: {
-        //for SmallIntegerField field interpeted as string by html select 
-        //so we need to convert them to int
-        isObjectChanged(obj1, obj2) {
-            if (obj1 === obj2) return false;
-            if (Object.keys(obj1).length !== Object.keys(obj2).length) return true;
-            for (let key in obj1) {
-                const val1 = obj1[key];
-                const val2 = obj2[key];
-                if (typeof val2 === 'number'){
-                if (val1.toString() !== val2.toString()) return true;
-                } else if (val1 !== val2) {
-                return true;
-                }
-            }
-            return false;
-            },
+        
         editImage() {
             this.form.photo = this.$refs.file.files[0];
             console.log(this.form.photo);

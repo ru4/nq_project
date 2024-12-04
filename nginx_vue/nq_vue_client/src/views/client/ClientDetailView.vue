@@ -72,7 +72,7 @@
                                         </div>
                                     </div>
 
-                                    <div v-if="client?.moderation_status == 2" class="row">
+                                    <div v-if="client?.moderation_status == 0" class="row">
                                         <div class="col-12">
                                             <div class="alert alert-info alert-dismissible" role="alert">
                                                 <div class="d-flex">
@@ -163,7 +163,7 @@
                                                 <div class="col-4">
                                                     <label class="form-label"> طول العميل </label>
                                                     <div class="form-control-plaintext">
-                                                        <template v-if="client.last_height">{{ client.last_height }} سم</template>
+                                                        <template v-if="client.height">{{ client.height }} سم</template>
                                                         <template v-else>-</template>
                                                     </div>
                                                 </div>
@@ -251,7 +251,7 @@
 
                         </div>
                         <div class="col-12 col-lg-6">
-                            <InternalNote :clientId=client.id></InternalNote>
+                            <InternalNote :clientId=Number(client.id)></InternalNote>
                             <br>
                             <div  v-if="role == 1 || role == 5 || role == 4" class="col-12">
 
@@ -382,7 +382,7 @@
                                                                 <td>
                                                                     <span class="text-muted">
                                                                         <small>
-                                                                            <span v-if="report.moderation_status==2" class="badge rounded-pill bg-warning">
+                                                                            <span v-if="report.moderation_status == 0" class="badge rounded-pill bg-warning">
                                                                                 <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><line x1="9" y1="12" x2="15" y2="12" /></svg>
                                                                             </span>
                                                                             <span v-else class="badge rounded-pill bg-green">
@@ -392,7 +392,7 @@
                                                                     </span>    
                                                                 </td>
                                                                 <td class="text-center">{{ report.report_date }}</td>
-                                                                <td class="text-center">{{ report.height_blood_sample_uid }}</td>
+                                                                <td class="text-center">{{ report.sample_data.blood_test_uid }}</td>
 
                                                                 <td class="text-center">
                                                                     <!-- dropdown -->
@@ -730,7 +730,7 @@ export default {
                     if (error_obj.response.data) this.form_errors = error_obj.response.data;
 
                 }
-                else this.$router.replace({ name: 'block_list', })
+                else this.client.status = 0;
 
 
             });

@@ -329,7 +329,7 @@
 								الطول
 							</td>
 							<td colspan="2" class="center-text">
-								{{ issue.client_data?.last_height }} سنتيمتر
+								{{ issue.client_data?.last_height || issue.client_data?.height }} سنتيمتر
 							</td>
 							<td colspan="1" class="nowrap bl-0">
 								نسبة السكر في الدم:
@@ -526,8 +526,14 @@ td {
 </style>
 <script>
 import VueQrcode from 'vue-qrcode';
-
+import {get_issue_uid} from '@/script.js'
 export default {
+	
+	setup(){
+		return {	
+			get_issue_uid
+		}
+	},
 	components: { VueQrcode },
 
     data() {
@@ -560,10 +566,7 @@ export default {
     },
     methods:
     {
-		get_issue_uid(val)
-		{
-			return  val.match(/.{1,3}/g).join('-');   
-		},
+		
         async getData() {
 
 			const response = await this.axios.get(`/api/report-issue/${this.issue_uid}/?pin=${this.pin}`);

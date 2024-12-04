@@ -43,11 +43,11 @@ export default {
     {
                 
         async change_status() {
-            const newStatus = this.internalnote.status === 1 ? 0 : 1;
+            const note_status = this.internalnote.status === 1 ? 0 : 1;
 
-            const url = `/api/internal-note/${this.internalnote.id}/`;
-            await this.axios.patch(url, {
-                status: newStatus,
+            const url = `/api/internal-note/${this.internalnote.id}/toggle_note_status/`;
+            await this.axios.post(url, {
+                status: note_status,
                 }).then(() => {
                 //Perform Success Action
                 if (this.$store.getters.getHttpError) {

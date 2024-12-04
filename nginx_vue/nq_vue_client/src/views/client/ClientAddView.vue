@@ -32,7 +32,7 @@
                                     <h4 class="card-title">بيانات العميل </h4>
                                 </div>
                                 <div class="card-body">
-                                    <div v-if="form?.moderation_status == 2" class="row">
+                                    <div v-if="form.moderation_status == 0" class="row">
                                         <div class="col-12">
                                             <div class="alert alert-info alert-dismissible" role="alert">
                                                 <div class="d-flex">
@@ -330,8 +330,6 @@ export default {
                 occupation: '',
                 mobile: '',
                 photo: '',
-                moderation_status: '',
-
                 letter_date: '',
                 application_no: '',
                 letter_no: '',

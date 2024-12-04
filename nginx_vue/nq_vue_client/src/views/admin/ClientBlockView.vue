@@ -41,7 +41,7 @@
 								</thead>
 								<tbody>
 									<tr v-for="client in clients" :key="client.id" >
-										<td @click="$router.push({ name: 'detail_client', params: { id: client.id } })" class="text-right">
+										<td @click="$router.push({ name: 'detail_client', params: { id: client.id } })" class="cursor-pointer text-right">
 											{{ client.name }}
 										</td>
 										<td class="text-right">

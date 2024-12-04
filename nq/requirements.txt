@@ -20,3 +20,4 @@ django-activity-stream @ git+https://github.com/justquick/django-activity-stream
 django-otp==1.5.0
 mysqlclient==2.0.3
 django-phonenumber-field[phonenumbers]
+debugpy==1.8.9

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Source the environment file
+source ../.env.db
+
 # Current date in YYYY-MM-DD-HHMMSS format for unique backup filenames
 DATE=$(date +%F-%H%M%S)
 
@@ -13,11 +16,11 @@ MONTHLY_DIR="$BACKUP_DIR/Monthly"
 YEARLY_DIR="$BACKUP_DIR/Yearly"
 
 # Database credentials and details
-DB_HOST="db" # Name of the MySQL container
+DB_HOST="db" #"$MYSQL_ROOT_HOST" # Name of the MySQL container
 DB_USER="root"
-DB_PASSWORD="rbn543jklh"
-DB_NAME="db"
-NETWORK="nq_project_nq_net" # Docker network name
+DB_PASSWORD="$MYSQL_ROOT_PASSWORD"  # Use the sourced password
+DB_NAME="$MYSQL_DATABASE"
+NETWORK="nq_project_nq_net" # "$NETWORK" Docker network name
 
 # Docker image version of MySQL
 MYSQL_IMAGE="mysql:8.0"
@@ -61,33 +64,38 @@ process_folder() {
             FILE_DATE=$(basename "$OLDEST_FILE" | cut -d'-' -f2-4)
             DAY_OF_WEEK=$(date --date="$FILE_DATE" +%A)
             NEW_FILE="$DEST_DIR/$(printf "$NAME_FORMAT" "$FILE_DATE" "$DAY_OF_WEEK")"
-            mv "$OLDEST_FILE" "$NEW_FILE"
-            echo "Moved $OLDEST_FILE to $NEW_FILE"
+            cp "$OLDEST_FILE" "$NEW_FILE"
+            echo "Copied $OLDEST_FILE to $NEW_FILE"
         fi
 
         # Enforce RETAIN_COUNT: Keep only the most recent RETAIN_COUNT files
         if [[ ${#ALL_FILES[@]} -gt $RETAIN_COUNT ]]; then
             FILES_TO_DELETE=("${ALL_FILES[@]:0:${#ALL_FILES[@]}-$RETAIN_COUNT}")
             for file in "${FILES_TO_DELETE[@]}"; do
-                rm "$file"
-                echo "Deleted $file"
+                if [[ -f "$file" ]]; then
+                    rm "$file"
+                    echo "Deleted $file"
+                else
+                    echo "File $file does not exist. Skipping."
+                fi
             done
         fi
+
     fi
 }
 
 
 
 # Process Hourly -> Daily (delete everything but the latest 24 files in Hourly)
-process_folder "$HOURLY_DIR" "$DAILY_DIR" "$TODAY" "db-%s.sql.gz" 24
+process_folder "$HOURLY_DIR" "$DAILY_DIR" "$TODAY" "db-%s-%s.sql.gz" 24
 
 # Process Daily -> Weekly (delete everything but the latest 7 files in Daily)
-process_folder "$DAILY_DIR" "$WEEKLY_DIR" "$WEEK_AGO" "db-%s_%s.sql.gz" 7
+process_folder "$DAILY_DIR" "$WEEKLY_DIR" "$WEEK_AGO" "db-%s-%s.sql.gz" 7
 
 # Process Weekly -> Monthly (delete everything but the latest 4 files in Weekly)
-process_folder "$WEEKLY_DIR" "$MONTHLY_DIR" "$MONTH_AGO-01" "db-%s.sql.gz" 4
+process_folder "$WEEKLY_DIR" "$MONTHLY_DIR" "$MONTH_AGO-01" "db-%s-%s.sql.gz" 4
 
 # Process Monthly -> Yearly (delete everything but the latest 12 files in Monthly)
-process_folder "$MONTHLY_DIR" "$YEARLY_DIR" "$YEAR_AGO-01-01" "db-%s.sql.gz" 12
+process_folder "$MONTHLY_DIR" "$YEARLY_DIR" "$YEAR_AGO-01-01" "db-%s-%s.sql.gz" 12
 
 echo "Backup organization completed."

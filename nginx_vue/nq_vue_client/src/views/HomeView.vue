@@ -25,26 +25,6 @@
             <div class="col-12">
 
               <div class="mb-2 flex-grow-1">
-                <!-- <form v-on:submit.prevent="searchForm">
-                  <div class="input-icon">
-                    <span class="input-icon-addon">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
-                        stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                        <circle cx="10" cy="10" r="7"></circle>
-                        <line x1="21" y1="21" x2="15" y2="15"></line>
-                      </svg>
-                    </span>
-                    <input v-model="searchTerm" 
-                      type="text" 
-                      class="form-control form-control-lg" 
-                      :placeholder="role == 5 ? 'البحث برقم العينة...' : 'بحث بالاسم أو برقم الجواز…'" 
-                      :aria-label="role == 5 ? 'البحث برقم العينة...' : 'البحث بالاسم أو برقم الجواز…'">
-
-                  </div>
-                  <input type="submit" value="بحث" class="form-control invisible" data-bs-toggle="modal"
-                    data-bs-target="#modal-search">
-                </form> -->
 
               <form v-if="!ismultiSearch" v-on:submit.prevent="searchForm" id="single-search">
                 <div class="input-group input-group-flat"  @click.prevent="searchForm">
@@ -229,7 +209,9 @@
                       </thead>
                       <infinite-scroll api-endpoint='/api/client-without-testreport/'  :container="$refs.scrollContainerTestReport">
                         <template v-slot="{ item }">
-                          <tr>
+                          <tr class="cursor-pointer" @click="$router.push({ name: 'detail_client', 
+                                                                                params: { id: item.id } })">
+                            
                             <td>
                               <span class="avatar avatar-sm mx-2">  
                                                       <img :src="item.photo" />
@@ -239,22 +221,7 @@
                             <td class="text-center">
                               {{ item.passport_no }}                          </td>
                             <td class="text-center">{{ get_date(item.created) }}</td>
-                            <td class="text-end">
-                              <button class="btn d-sm-inline-block"
-                                                      @click="$router.push({ name: 'detail_client', params: { id: item.id } })">
-                                                      <span class="mx-1">عرض</span>
-                                                      <svg xmlns="http://www.w3.org/2000/svg"
-                                                          class="icon icon-tabler icon-tabler-arrow-left" width="24"
-                                                          height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                          stroke="currentColor" fill="none" stroke-linecap="round"
-                                                          stroke-linejoin="round">
-                                                          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                          <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                          <line x1="5" y1="12" x2="11" y2="18"></line>
-                                                          <line x1="5" y1="12" x2="11" y2="6"></line>
-                                                      </svg>
-                                                  </button>
-                            </td>
+                            
                           </tr>
                         </template>
                       </infinite-scroll>
@@ -286,7 +253,7 @@
                       </thead>
                       <infinite-scroll api-endpoint='/api/client-without-bloodtest/' :container="$refs.scrollContainer">
                         <template v-slot="{ item }">
-                          <tr>
+                          <tr class="cursor-pointer" @click="$router.push({ name: 'detail_client', params: { id: item.id } })">
                             <td>
                               <span class="avatar avatar-sm mx-2">  
                                                       <img :src="item.photo" />
@@ -296,22 +263,7 @@
                             <td class="text-center">
                               {{ item.passport_no }}                          </td>
                             <td class="text-center">{{ get_date(item.created) }}</td>
-                            <td class="text-end">
-                              <button class="btn d-sm-inline-block"
-                                                      @click="$router.push({ name: 'detail_client', params: { id: item.id } })">
-                                                      <span class="mx-1">عرض</span>
-                                                      <svg xmlns="http://www.w3.org/2000/svg"
-                                                          class="icon icon-tabler icon-tabler-arrow-left" width="24"
-                                                          height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                          stroke="currentColor" fill="none" stroke-linecap="round"
-                                                          stroke-linejoin="round">
-                                                          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                          <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                          <line x1="5" y1="12" x2="11" y2="18"></line>
-                                                          <line x1="5" y1="12" x2="11" y2="6"></line>
-                                                      </svg>
-                                                  </button>
-                            </td>
+                           
                           </tr>
                         </template>
                       </infinite-scroll>

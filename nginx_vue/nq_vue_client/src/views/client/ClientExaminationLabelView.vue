@@ -105,7 +105,14 @@ table {
 
 <script>
 
+import {get_issue_uid} from '@/script.js'
 export default {
+	
+	setup(){
+		return {	
+			get_issue_uid
+		}
+	},
 
     data() {
         return {
@@ -123,10 +130,7 @@ export default {
 				window.close();
 			}
 		},
-		get_issue_uid(val)
-		{
-			return  val.match(/.{1,3}/g).join('-');   
-		},
+
         async getData() {
 
             const response = await this.axios.get(`/api/sample/${this.id}/`);

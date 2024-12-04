@@ -9,69 +9,76 @@ from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 from django_countries.fields import CountryField
 from main_site import utilis
-from moderation.models import ModeratedObject
+
 # Create your models here.
 from rest_framework.authtoken.models import Token
 
-marital_status_CHOICES = (
-    (0, _('single')),
-    (1, _('married')),
-    (2, _('divorced')),
-    (3, _('widowed')),
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.db.models import JSONField
 
+
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from django.db.models import Max
+
+moderation_status_CHOICES = (
+    (0, _("pending")),
+    (1, _("approved")),
+)
+marital_status_CHOICES = (
+    (0, _("single")),
+    (1, _("married")),
+    (2, _("divorced")),
+    (3, _("widowed")),
 )
 
 status_CHOICES = (
-    (0, _('inactive')),
-    (1, _('active')),
-
+    (0, _("inactive")),
+    (1, _("active")),
 )
 
 normality_CHOICES = (
-    (0, _('normal')),
-    (1, _('abnormal')),
-
+    (0, _("normal")),
+    (1, _("abnormal")),
 )
 
 positivity_CHOICES = (
-    (0, _('negative')),
-    (1, _('positive')),
-
+    (0, _("negative")),
+    (1, _("positive")),
 )
 fittness_CHOICES = (
-    (0, _('fit')),
-    (1, _('unfit')),
-
+    (0, _("fit")),
+    (1, _("unfit")),
 )
 place_of_issue_CHOICES = (
-    ('عدن', _('عدن')),
-    ('لحج', _('لحج')),
-    ('شبوة', _('شبوة')),
-    ('تعز', _('تعز')),
-    ('سقطري', _('سقطري')),
-    ('حضرموت', _('حضرموت')),
-    ('الحديدة', _('الحديدة')),
-    ('صنعاء', _('صنعاء')),
-    ('إب', _('إب')),
-    ('أبين', _('أبين')),
-    ('البيضاء', _('البيضاء')),
-    ('مأرب', _('مأرب')),
-    ('الجوف', _('الجوف')),
-    ('المهرة', _('المهرة')),
-    ('المحويت', _('المحويت')),
-    ('صعدة', _('صعدة')),
-    ('حجة', _('حجة')),
-    ('الضالع', _('الضالع')),
-    ('عمران', _('عمران')),
-    ('ذمار', _('ذمار')),
-    ('ريمة', _('ريمة')),
-    ('الخوخة', _('الخوخة')),
-    ('سيئون', _('سيئون')),
-    ('المكلا', _('المكلا')),
-    ('الرياض', _('الرياض')),
-    ('جدة', _('جدة')),
-    ('كوالالمبور', _('كوالالمبور')),
-    ('جيبوتي', _('جيبوتي')),
+    ("عدن", _("عدن")),
+    ("لحج", _("لحج")),
+    ("شبوة", _("شبوة")),
+    ("تعز", _("تعز")),
+    ("سقطري", _("سقطري")),
+    ("حضرموت", _("حضرموت")),
+    ("الحديدة", _("الحديدة")),
+    ("صنعاء", _("صنعاء")),
+    ("إب", _("إب")),
+    ("أبين", _("أبين")),
+    ("البيضاء", _("البيضاء")),
+    ("مأرب", _("مأرب")),
+    ("الجوف", _("الجوف")),
+    ("المهرة", _("المهرة")),
+    ("المحويت", _("المحويت")),
+    ("صعدة", _("صعدة")),
+    ("حجة", _("حجة")),
+    ("الضالع", _("الضالع")),
+    ("عمران", _("عمران")),
+    ("ذمار", _("ذمار")),
+    ("ريمة", _("ريمة")),
+    ("الخوخة", _("الخوخة")),
+    ("سيئون", _("سيئون")),
+    ("المكلا", _("المكلا")),
+    ("الرياض", _("الرياض")),
+    ("جدة", _("جدة")),
+    ("كوالالمبور", _("كوالالمبور")),
+    ("جيبوتي", _("جيبوتي")),
 )
 
 
@@ -83,105 +90,238 @@ class User(AbstractUser):
     DOCTOR = 5
 
     ROLE_CHOICES = (
-        (ADMIN, _('ADMIN')),
-        (STAFF, _('STAFF')),
-        (RECEPTIONIST, _('RECEPTIONIST')),
-        (LAP, _('LAB')),
-        (DOCTOR, _('DOCTOR')),
+        (ADMIN, _("ADMIN")),
+        (STAFF, _("STAFF")),
+        (RECEPTIONIST, _("RECEPTIONIST")),
+        (LAP, _("LAB")),
+        (DOCTOR, _("DOCTOR")),
     )
-    role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=STAFF, blank=True, null=True)
+    role = models.PositiveSmallIntegerField(
+        choices=ROLE_CHOICES, default=STAFF, blank=True, null=True
+    )
     # You can create Role model separately and add ManyToMany if user has more than one role
 
     # mobile = fields.PhoneNumberField(null=True, blank=True)
     mobile = models.CharField(max_length=20, null=True, blank=True)
 
     username = models.CharField(max_length=50, blank=True, null=True, unique=True)
-    email = models.EmailField(_('email address'))
-    USERNAME_FIELD = 'username'
-    REQUIRED_FIELDS = ['first_name', 'last_name']
+    email = models.EmailField(_("email address"))
+    USERNAME_FIELD = "username"
+    REQUIRED_FIELDS = ["first_name", "last_name"]
 
     def __str__(self):
         return "{}".format(self.username)
 
 
+class Moderation(models.Model):
+    STATUS_CHOICES = [
+        ("pending", "Pending"),
+        ("approved", "Approved"),
+        ("rejected", "Rejected"),
+    ]
+
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey("content_type", "object_id")
+    proposed_data = JSONField()
+
+    created_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_reviewed_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="أنشأه",
+    )
+
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def approve(self):
+        """Apply proposed changes and reset Client status."""
+
+        for field, value in self.proposed_data.items():
+            # Check if the field is a ForeignKey and value is an ID (integer)
+            field_obj = self.content_type.model_class()._meta.get_field(field)
+            if isinstance(field_obj, models.ForeignKey) and isinstance(value, int):
+                # Get the related model and assign the related instance
+                related_model = field_obj.related_model
+                try:
+                    related_instance = related_model.objects.get(id=value)
+                    value = related_instance  # Assign the related model instance instead of the ID
+                except related_model.DoesNotExist:
+                    value = (
+                        None  # Handle the case where the related instance doesn't exist
+                    )
+
+            setattr(self.content_object, field, value)
+
+        self.content_object.moderation_status = 1  # Reset status after approval
+        self.content_object.save()
+
+        # Reject all other pending moderation objects for the same content object
+        Moderation.objects.filter(
+            content_type=self.content_type,
+            object_id=self.object_id,
+            status="pending",  # Filter only pending moderation objects
+        ).exclude(id=self.id).update(status="rejected")
+
+        self.status = "approved"
+        self.save()
+
+    def reject(self):
+        self.content_object = self.content_object  # Retrieve the related object
+        """Reject changes and reset Client status."""
+        self.content_object.moderation_status = 1  # Reset status if rejected
+        self.content_object.save()
+        self.status = "rejected"
+        self.save()
+
+        # Reject all other pending moderation objects for the same content object
+        Moderation.objects.filter(
+            content_type=self.content_type,
+            object_id=self.object_id,
+            status="pending",  # Filter only pending moderation objects
+        ).exclude(id=self.id).update(status="rejected")
+
+
 class Agent(models.Model):
     name = models.CharField(max_length=200, unique=True, verbose_name="اسم المندوب")
 
-    created = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء")
+    created = models.DateTimeField(
+        auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء"
+    )
     modified = models.DateTimeField(auto_now=True, verbose_name="تاريخ التعديل")
 
-    created_by = models.ForeignKey(User, related_name="%(class)s_reviewed_objs",
-                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="أنشأه")
+    created_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_reviewed_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="أنشأه",
+    )
 
-    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
-                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
+    modified_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_edited_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="عدله",
+    )
 
-    
-    status = models.SmallIntegerField(choices=status_CHOICES,
-                                      default=1, null=True, blank=True, db_index=True, verbose_name="الحالة")
+    status = models.SmallIntegerField(
+        choices=status_CHOICES,
+        default=1,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="الحالة",
+    )
 
     def __str__(self):
         return self.name
 
     class Meta:
-        ordering = ['-id']
+        ordering = ["-id"]
         verbose_name = "مندوب"
         verbose_name_plural = "مندوبون"
+
 
 class Office(models.Model):
     name = models.CharField(max_length=200, unique=True, verbose_name="اسم المكتب")
 
-    created = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء")
+    created = models.DateTimeField(
+        auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء"
+    )
     modified = models.DateTimeField(auto_now=True, verbose_name="تاريخ التعديل")
 
-    created_by = models.ForeignKey(User, related_name="%(class)s_reviewed_objs",
-                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="أنشأه")
+    created_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_reviewed_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="أنشأه",
+    )
 
-    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
-                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
+    modified_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_edited_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="عدله",
+    )
 
-    
-    status = models.SmallIntegerField(choices=status_CHOICES,
-                                      default=1, null=True, blank=True, db_index=True, verbose_name="الحالة")
+    status = models.SmallIntegerField(
+        choices=status_CHOICES,
+        default=1,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="الحالة",
+    )
 
     def __str__(self):
         return self.name
+
     class Meta:
-        ordering = ['-id']
+        ordering = ["-id"]
         verbose_name = "مكتب"
         verbose_name_plural = "مكاتب"
 
+
 class Client(models.Model):
     office = models.ForeignKey(
-        Office,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        verbose_name="المكتب"
+        Office, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="المكتب"
     )
 
     agent = models.ForeignKey(
-        Agent,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        verbose_name="المندوب"
+        Agent, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="المندوب"
     )
 
-    office_name = models.CharField(max_length=200, blank=True, null=True, verbose_name="اسم المكتب")
+    # office_name = models.CharField(max_length=200, blank=True, null=True, verbose_name="اسم المكتب")
 
-    application_no = models.CharField(max_length=100, blank=True, null=True, verbose_name="رقم الطلب")
-    letter_no = models.CharField(max_length=100, blank=True, null=True, verbose_name="رقم الخطاب")
+    application_no = models.CharField(
+        max_length=100, blank=True, null=True, verbose_name="رقم الطلب"
+    )
+    letter_no = models.CharField(
+        max_length=100, blank=True, null=True, verbose_name="رقم الخطاب"
+    )
     letter_date = models.DateField(blank=True, null=True, verbose_name="تاريخ الخطاب")
 
-    created = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء")
+    created = models.DateTimeField(
+        auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء"
+    )
     modified = models.DateTimeField(auto_now=True, verbose_name="تاريخ التعديل")
 
-    created_by = models.ForeignKey(User, related_name="%(class)s_reviewed_objs",
-                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="أنشأه")
+    created_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_reviewed_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="أنشأه",
+    )
 
-    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
-                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
+    modified_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_edited_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="عدله",
+    )
 
     name = models.CharField(max_length=500, verbose_name="الاسم")
     normalized_name = models.CharField(max_length=500, null=True, blank=True)
@@ -189,28 +329,62 @@ class Client(models.Model):
     age = models.SmallIntegerField(null=True, blank=True, verbose_name="العمر")
     dob = models.DateField(null=True, blank=True, verbose_name="تاريخ الميلاد")
 
-    passport_no = models.CharField(max_length=20, unique=True, db_index=True, verbose_name="رقم الجواز")
+    passport_no = models.CharField(
+        max_length=20, unique=True, db_index=True, verbose_name="رقم الجواز"
+    )
     date_of_issue = models.DateField(verbose_name="تاريخ الاصدار")
     place_of_issue = models.CharField(max_length=100, verbose_name="محل الاصدار")
-    nationality = CountryField(blank_label=_('اختر دولة..'), verbose_name="الجنسة")
-    marital_status = models.SmallIntegerField(choices=marital_status_CHOICES,
-                                              default=0, null=True, blank=True, verbose_name="الحالة الاجتماعية")
+    nationality = CountryField(blank_label=_("اختر دولة.."), verbose_name="الجنسة")
+    marital_status = models.SmallIntegerField(
+        choices=marital_status_CHOICES,
+        default=0,
+        null=True,
+        blank=True,
+        verbose_name="الحالة الاجتماعية",
+    )
     occupation = models.CharField(max_length=100, verbose_name="المهنة")
 
     # mobile = fields.PhoneNumberField(null=True, blank=True)
-    mobile = models.CharField(max_length=20, null=True, blank=True, verbose_name="رقم الهاتف")
+    mobile = models.CharField(
+        max_length=20, null=True, blank=True, verbose_name="رقم الهاتف"
+    )
 
-    photo = models.ImageField(upload_to='clients', null=True, blank=True, verbose_name="الصورة")
+    photo = models.ImageField(
+        upload_to="clients", null=True, blank=True, verbose_name="الصورة"
+    )
 
     # height = models.IntegerField(null=True, blank=True)
 
-    status = models.SmallIntegerField(choices=status_CHOICES,
-                                      default=1, null=True, blank=True, db_index=True, verbose_name="الحالة")
+    status = models.SmallIntegerField(
+        choices=status_CHOICES,
+        default=1,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="الحالة",
+    )
 
-    notes = models.TextField(null=True, blank=True, default='', verbose_name="ملاحظات")
+    notes = models.TextField(null=True, blank=True, default="", verbose_name="ملاحظات")
+
+    moderation_status = models.SmallIntegerField(
+        choices=moderation_status_CHOICES,
+        default=1,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="حالة التعديل",
+    )
+
+    last_report_date = models.DateField(
+        null=True, blank=True, verbose_name="تاريخ اخر فحص"
+    )
+    height = models.IntegerField(null=True, blank=True, verbose_name="الطول")
+    has_active_internal_note = models.BooleanField(
+        default=False, verbose_name="هل يوجد ملاحظة داخلية"
+    )
 
     class Meta:
-        ordering = ['-id']
+        ordering = ["-id"]
         verbose_name = "عميل"
         verbose_name_plural = "عملاء"
 
@@ -225,17 +399,35 @@ class Client(models.Model):
 
 
 # height and blood taking
-class ClientHeight(models.Model):
+class ClientHeight(models.Model):  # blood sample
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     modified = models.DateTimeField(auto_now=True)
 
-    created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
-                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True)
+    created_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_created_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+    )
 
-    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
-                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
+    modified_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_edited_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="عدله",
+    )
 
-    client = models.ForeignKey(Client, related_name='heights', on_delete=models.CASCADE, db_index=True, )
+    client = models.ForeignKey(
+        Client,
+        related_name="heights",
+        on_delete=models.CASCADE,
+        db_index=True,
+    )
 
     height = models.IntegerField()
 
@@ -243,10 +435,12 @@ class ClientHeight(models.Model):
 
     # qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
 
-    has_report = models.BooleanField(default=False, )
+    has_report = models.BooleanField(
+        default=False,
+    )
 
     class Meta:
-        ordering = ['-id']
+        ordering = ["-id"]
 
     def save(self, *args, **kwargs):
         if not self.blood_test_uid:
@@ -282,106 +476,148 @@ class ClientHeight(models.Model):
 
 ##the test perform on client
 class Report(models.Model):
-    ##client details
-    # name = models.CharField(max_length=500)
-    # normalized_name = models.CharField(max_length=500, null=True, blank=True, )
-    # dob = models.DateField(null=True, blank=True)
-    # passport_no = models.CharField(max_length=20, db_index=True)
-    # date_of_issue = models.DateField()
-    # place_of_issue = models.CharField(max_length=100)
-    # nationality = CountryField(blank_label=_('select a country..'))
-    # marital_status = models.SmallIntegerField(choices=marital_status_CHOICES,
-    #                                           default=0, )
-    # occupation = models.CharField(max_length=100)
-    # mobile = models.CharField(max_length=20, null=True, blank=True)
-    #
-    # # mobile = fields.PhoneNumberField(null=True, blank=True)
-    # photo = models.ImageField(upload_to='clients', null=True, blank=True)
 
-    # client_data = models.JSONField(blank=True, null=True, verbose_name="بيانات العميل")
-    ##test details
+    report_uid = models.CharField(
+        max_length=500, blank=True, null=True, verbose_name="رقم الفحص"
+    )
 
-    report_uid = models.CharField(max_length=500, blank=True, null=True, verbose_name="رقم الفحص")
-
-    created = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء")
+    created = models.DateTimeField(
+        auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء"
+    )
     modified = models.DateTimeField(auto_now=True, verbose_name="تاريخ التعديل")
 
-    created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
-                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="أنشأه")
+    created_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_created_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="أنشأه",
+    )
 
-    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
-                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
+    modified_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_edited_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="عدله",
+    )
 
-    report_doctor2 = models.ForeignKey(User, related_name="doctors", on_delete=models.CASCADE, db_index=True,
-                                       verbose_name="الطبيب")
-    report_client = models.ForeignKey(Client, related_name='reports', on_delete=models.CASCADE, db_index=True,
-                                      null=True, blank=True, verbose_name="العميل")
+    report_doctor2 = models.ForeignKey(
+        User,
+        related_name="doctors",
+        on_delete=models.CASCADE,
+        db_index=True,
+        verbose_name="الطبيب",
+    )
+    report_client = models.ForeignKey(
+        Client,
+        related_name="reports",
+        on_delete=models.CASCADE,
+        db_index=True,
+        null=True,
+        blank=True,
+        verbose_name="العميل",
+    )
 
-    height_blood_client = models.ForeignKey(ClientHeight, related_name='heights', on_delete=models.CASCADE,
-                                            db_index=True, null=True, blank=True, verbose_name="العينة")
+    height_blood_client = models.ForeignKey(
+        ClientHeight,
+        related_name="heights",
+        on_delete=models.CASCADE,
+        db_index=True,
+        null=True,
+        blank=True,
+        verbose_name="العينة",
+    )
 
     report_date = models.DateField(verbose_name="تاريخ الفحص")
 
-    status = models.SmallIntegerField(choices=status_CHOICES,
-                                      default=1, null=True, blank=True, db_index=True, verbose_name="الحالة")
+    status = models.SmallIntegerField(
+        choices=status_CHOICES,
+        default=1,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="الحالة",
+    )
 
     # QUESTINAIRES
     # التاريخ المرضي لأي أمراض سابقة مثل : 1.الحساسية والربو
     history_of_respiratory_diseases = models.BooleanField(default=False)
     # 2 الامراض النفسية والعصبية
-    mental_illnesses = models.BooleanField(default=False, )
+    mental_illnesses = models.BooleanField(
+        default=False,
+    )
 
     # GENERAL EXAMINATION:
     ##eyes:
-    right_eye = models.SmallIntegerField(choices=normality_CHOICES,
-                                         default=0, null=True, blank=True)
-    left_eye = models.SmallIntegerField(choices=normality_CHOICES,
-                                        default=0, null=True, blank=True)
+    right_eye = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
+    left_eye = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
 
-    other_eyes_illnesses = models.TextField(null=True, blank=True, default='', verbose_name="امراض العيون الاخرى")
+    other_eyes_illnesses = models.TextField(
+        null=True, blank=True, default="", verbose_name="امراض العيون الاخرى"
+    )
 
     # hearing
-    hearing = models.SmallIntegerField(choices=normality_CHOICES,
-                                       default=0, null=True, blank=True)
+    hearing = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
 
     ####أشعة الصدر C.X.R.
-    chest_xray = models.SmallIntegerField(choices=normality_CHOICES,
-                                          default=0, null=True, blank=True)
+    chest_xray = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
     # تخطيط القلب E C G
-    ecg = models.SmallIntegerField(choices=normality_CHOICES,
-                                   default=0, null=True, blank=True)
+    ecg = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
 
     # الفحص السريري للرئتين
-    clinical_examination_of_lungs = models.SmallIntegerField(choices=normality_CHOICES,
-                                                             default=0, null=True, blank=True)
+    clinical_examination_of_lungs = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
 
     # الفحص السريري للبطن
-    abdominal_clinical_examination = models.SmallIntegerField(choices=normality_CHOICES,
-                                                              default=0, null=True, blank=True)
+    abdominal_clinical_examination = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
 
     # الفحص السريري للأطراف
-    clinical_examination_of_limbs = models.SmallIntegerField(choices=normality_CHOICES,
-                                                             default=0, null=True, blank=True)
+    clinical_examination_of_limbs = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
 
     # الفحص السريري للجلد
-    clinical_examination_of_skin = models.SmallIntegerField(choices=normality_CHOICES,
-                                                            default=0, null=True, blank=True)
+    clinical_examination_of_skin = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
 
     blood_pressure = models.CharField(max_length=10, default="120/80")
 
-    general_examination_notes = models.TextField(null=True, blank=True, default='', verbose_name="ملاحظات الفحص العام")
+    general_examination_notes = models.TextField(
+        null=True, blank=True, default="", verbose_name="ملاحظات الفحص العام"
+    )
 
     # LAB TESTS
     ##urine
-    general_urine_examination = models.SmallIntegerField(choices=normality_CHOICES,
-                                                         default=0, null=True, blank=True)
+    general_urine_examination = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
 
     sugar = models.CharField(max_length=10, null=True, blank=True, default="Nil")
     albumin = models.CharField(max_length=10, null=True, blank=True, default="Nil")
 
     ##stool
-    general_stool_examination = models.SmallIntegerField(choices=normality_CHOICES,
-                                                         default=0, null=True, blank=True)
+    general_stool_examination = models.SmallIntegerField(
+        choices=normality_CHOICES, default=0, null=True, blank=True
+    )
 
     worms = models.CharField(max_length=10, default="Nil")
     bacteria = models.CharField(max_length=10, default="Nil")
@@ -389,23 +625,28 @@ class Report(models.Model):
 
     ##blood
     # aids
-    hiv = models.SmallIntegerField(choices=positivity_CHOICES,
-                                   default=0, null=True, blank=True)
+    hiv = models.SmallIntegerField(
+        choices=positivity_CHOICES, default=0, null=True, blank=True
+    )
 
     # التهاب الكبد الفيروسي    ب
-    hbsag = models.SmallIntegerField(choices=positivity_CHOICES,
-                                     default=0, null=True, blank=True)
+    hbsag = models.SmallIntegerField(
+        choices=positivity_CHOICES, default=0, null=True, blank=True
+    )
 
     # التهاب الكبد الفيروسي    ج
-    hcv = models.SmallIntegerField(choices=positivity_CHOICES,
-                                   default=0, null=True, blank=True)
+    hcv = models.SmallIntegerField(
+        choices=positivity_CHOICES, default=0, null=True, blank=True
+    )
     # الالتهابات التناسلية/ السفلس
-    vdrl = models.SmallIntegerField(choices=positivity_CHOICES,
-                                    default=0, null=True, blank=True)
+    vdrl = models.SmallIntegerField(
+        choices=positivity_CHOICES, default=0, null=True, blank=True
+    )
 
     # فحص الملا ريا
-    mps = models.SmallIntegerField(choices=positivity_CHOICES,
-                                   default=0, null=True, blank=True)
+    mps = models.SmallIntegerField(
+        choices=positivity_CHOICES, default=0, null=True, blank=True
+    )
 
     # نسبة السكر في الدم
     b_sugar = models.FloatField(default="97")
@@ -414,27 +655,44 @@ class Report(models.Model):
     # نسبة الصفراء في الدم
     tbs = models.FloatField(default="0.3")
 
-    lab_tests_notes = models.TextField(null=True, blank=True, default='', verbose_name="ملاحظات فحص المختبر")
+    lab_tests_notes = models.TextField(
+        null=True, blank=True, default="", verbose_name="ملاحظات فحص المختبر"
+    )
 
-    result = models.SmallIntegerField(choices=fittness_CHOICES,
-                                      default=0, null=True, blank=True, verbose_name="النتيحة")
+    result = models.SmallIntegerField(
+        choices=fittness_CHOICES,
+        default=0,
+        null=True,
+        blank=True,
+        verbose_name="النتيحة",
+    )
 
     attachment = models.FileField(
-        upload_to='attachment',
+        upload_to="attachment",
         null=True,
         blank=True,
         validators=[
-            FileExtensionValidator(['pdf', 'doc', 'docx', 'jpeg', 'jpg', 'png'])
+            FileExtensionValidator(["pdf", "doc", "docx", "jpeg", "jpg", "png"])
         ],
-        verbose_name="المرفقات")
+        verbose_name="المرفقات",
+    )
+
+    moderation_status = models.SmallIntegerField(
+        choices=moderation_status_CHOICES,
+        default=1,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="حالة التعديل",
+    )
 
     class Meta:
-        ordering = ['-id']
+        ordering = ["-id"]
         verbose_name = "فحص"
         verbose_name_plural = "فحوصات"
 
     def __str__(self):
-        return "%s" % self.report_uid
+        return "%s" % self.report_client
 
     def save(self, *args, **kwargs):
 
@@ -457,21 +715,37 @@ class TestsIssueReport(models.Model):
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     modified = models.DateTimeField(auto_now=True)
 
-    created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
-                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True)
+    created_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_created_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+    )
 
-    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
-                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
+    modified_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_edited_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="عدله",
+    )
 
-    report = models.ForeignKey(Report, related_name='reports_issues', on_delete=models.CASCADE, db_index=True)
+    report = models.ForeignKey(
+        Report, related_name="reports_issues", on_delete=models.CASCADE, db_index=True
+    )
 
-    status = models.SmallIntegerField(choices=status_CHOICES,
-                                      default=1, null=True, blank=True, db_index=True)
+    status = models.SmallIntegerField(
+        choices=status_CHOICES, default=1, null=True, blank=True, db_index=True
+    )
 
     client_data = models.JSONField(blank=True, null=True)
 
     class Meta:
-        ordering = ['-created']
+        ordering = ["-created"]
 
     def __str__(self):
         return "%s" % self.issue_uid
@@ -493,27 +767,61 @@ class InternalNote(models.Model):
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     modified = models.DateTimeField(auto_now=True)
 
-    created_by = models.ForeignKey(User, related_name="%(class)s_created_objs",
-                                   on_delete=models.CASCADE, null=True, blank=True, db_index=True)
+    created_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_created_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+    )
 
-    modified_by = models.ForeignKey(User, related_name="%(class)s_edited_objs",
-                                    on_delete=models.CASCADE, null=True, blank=True, db_index=True, verbose_name="عدله")
+    modified_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_edited_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="عدله",
+    )
 
-    status = models.SmallIntegerField(choices=status_CHOICES,
-                                      default=1, null=True, blank=True, db_index=True)
+    status = models.SmallIntegerField(
+        choices=status_CHOICES, default=1, null=True, blank=True, db_index=True
+    )
 
-    note = models.TextField(verbose_name="الملاحظة", default='')
+    note = models.TextField(verbose_name="الملاحظة", default="")
 
-    client = models.ForeignKey(Client, related_name='internal_notes', on_delete=models.CASCADE, db_index=True, )
+    client = models.ForeignKey(
+        Client,
+        related_name="internal_notes",
+        on_delete=models.CASCADE,
+        db_index=True,
+    )
 
 
-@receiver(models.signals.post_save, sender=Report)
+@receiver(post_save, sender=Report)
 def save_report_blood_test(sender, instance, using, **kwargs):
     instance.height_blood_client.has_report = True
     instance.height_blood_client.save()
 
 
-@receiver(models.signals.post_save, sender=settings.AUTH_USER_MODEL)
+@receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def create_auth_token(sender, instance=None, created=False, **kwargs):
     if created:
         Token.objects.create(user=instance)
+
+
+@receiver(post_save, sender=Report)
+def update_last_report_date(sender, instance, created, **kwargs):
+    if instance.report_client:
+        latest_report_date = instance.report_date
+        instance.report_client.last_report_date = latest_report_date
+        instance.report_client.save()
+
+
+@receiver(post_save, sender=ClientHeight)
+def update_client_height(sender, instance, created, **kwargs):
+    if instance.client:
+        instance.client.height = instance.height
+        instance.client.save()

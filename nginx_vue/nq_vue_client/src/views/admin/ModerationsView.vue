@@ -88,7 +88,7 @@ export default {
     data() {
         return {
             moderation_objects: [],
-            dataUrl: '/api/moderation/',
+            dataUrl: '/api/moderations/',
             pagination_data: {},
             urlArgs: '',
         }

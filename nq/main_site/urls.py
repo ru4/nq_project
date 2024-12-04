@@ -14,7 +14,6 @@ router.register(r'report', ReportViewSet, basename='report')
 router.register(r'report-issue', TestsIssueReportViewSet, basename='report-issue')
 router.register(r'user', UserViewSet, basename='user')
 router.register(r'activity', ActionViewSet, basename='activity')
-router.register(r'moderation', ModeratedObjectViewSet, basename='moderation')
 router.register(r'client-without-bloodtest', ClientsWithoutClientHeightViewSet, basename='client-without-bloodtest')
 router.register(r'client-without-testreport', ClientsWithoutTestReport, basename='client-without-testreport')
 
@@ -22,6 +21,8 @@ router.register(r'internal-note', InternalNoteViewSet, basename='internal-note')
 
 router.register(r'office', OfficeViewSet, basename='office')
 router.register(r'agent', AgentViewSet, basename='agent')
+
+router.register(r'moderations', ModerationViewSet, basename='moderation')
 
 urlpatterns = [
 
