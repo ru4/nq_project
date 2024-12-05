@@ -33,8 +33,10 @@ from . import permissions as app_permissions
 from .serializers import *
 from .utilis import get_user_totp_device
 
+
 class ModerationViewSetMixin:
     excluded_fields = []
+
     def perform_update(self, serializer):
         instance = self.get_object()
 
@@ -47,20 +49,34 @@ class ModerationViewSetMixin:
 
         for field_name, field_value in proposed_data.items():
             # Handle date and datetime fields
-            if isinstance(field_value, (date, datetime)):  # Convert date and datetime fields
-                proposed_data[field_name] = field_value.isoformat()  # Convert to string (ISO 8601)
+            if isinstance(
+                field_value, (date, datetime)
+            ):  # Convert date and datetime fields
+                proposed_data[field_name] = (
+                    field_value.isoformat()
+                )  # Convert to string (ISO 8601)
             # Handle ForeignKey fields
-            elif isinstance(field_value, models.Model):  # If it's a ForeignKey (or any model instance)
-                proposed_data[field_name] = field_value.pk  # Serialize by using the primary key
+            elif isinstance(
+                field_value, models.Model
+            ):  # If it's a ForeignKey (or any model instance)
+                proposed_data[field_name] = (
+                    field_value.pk
+                )  # Serialize by using the primary key
             # Handle ImageField/FileField
-            elif isinstance(field_value, InMemoryUploadedFile):  # If it's an uploaded file
+            elif isinstance(
+                field_value, InMemoryUploadedFile
+            ):  # If it's an uploaded file
                 # Backup the current file (original value)
                 # Create a temporary FileField to handle the file without altering the instance
                 field_obj = instance._meta.get_field(field_name)
-                upload_to = field_obj.upload_to  # Get the 'upload_to' logic from the original field
+                upload_to = (
+                    field_obj.upload_to
+                )  # Get the 'upload_to' logic from the original field
 
                 # Use default storage to get the temporary file's URL
-                temp_name = default_storage.save(f"{upload_to}/{field_value.name}", field_value)
+                temp_name = default_storage.save(
+                    f"{upload_to}/{field_value.name}", field_value
+                )
                 # file_url = default_storage.url(temp_name)  # Get the file URL
 
                 # Use the generated URL in the proposed data
@@ -77,7 +93,7 @@ class ModerationViewSetMixin:
 
         # Set instance status to "under moderation"
         instance.moderation_status = 0
-        instance.modified_by=self.request.user
+        instance.modified_by = self.request.user
         instance.save()
 
         return instance
@@ -87,42 +103,54 @@ class ModerationViewSet(ModelViewSet):
     queryset = Moderation.objects.all()
     serializer_class = ModerationSerializer
 
-
     def get_queryset(self):
         # Subquery to fetch the latest moderation object for each model type
         latest_moderations = (
-            Moderation.objects.filter(status='pending')
-            .values('content_type', 'object_id')  # Group by content type and object ID
-            .annotate(latest_id=Max('id'))  # Get the latest moderation ID for each group
-            .values_list('latest_id', flat=True)  # Extract the IDs of the latest entries
+            Moderation.objects.filter(status="pending")
+            .values("content_type", "object_id")  # Group by content type and object ID
+            .annotate(
+                latest_id=Max("id")
+            )  # Get the latest moderation ID for each group
+            .values_list(
+                "latest_id", flat=True
+            )  # Extract the IDs of the latest entries
         )
         return Moderation.objects.filter(id__in=latest_moderations)
-    
-    @rest_action(detail=True, methods=['post'])
+
+    @rest_action(detail=True, methods=["post"])
     def approve(self, request, pk=None):
         moderation = self.get_object()
-        
-        with transaction.atomic():
-            moderation.approve()   
-            model_type = moderation.content_type.model_class().__name__.lower() 
-            action.send(request.user, verb=_('approved update on %s' % model_type), target=moderation.content_object)
-            return Response({'status': 'approved'})
 
-    @rest_action(detail=True, methods=['post'])
+        with transaction.atomic():
+            moderation.approve()
+            model_type = moderation.content_type.model_class().__name__.lower()
+            action.send(
+                request.user,
+                verb=_("approved update on %s" % model_type),
+                target=moderation.content_object,
+            )
+            return Response({"status": "approved"})
+
+    @rest_action(detail=True, methods=["post"])
     def reject(self, request, pk=None):
         moderation = self.get_object()
-        
+
         with transaction.atomic():
             moderation.reject()
-            model_type = moderation.content_type.model_class().__name__.lower() 
-            action.send(request.user, verb=_('rejected update on %s' % model_type), target=moderation.content_object)
-            return Response({'status': 'rejected'})
+            model_type = moderation.content_type.model_class().__name__.lower()
+            action.send(
+                request.user,
+                verb=_("rejected update on %s" % model_type),
+                target=moderation.content_object,
+            )
+            return Response({"status": "rejected"})
 
 
 class TOTPCreateView(views.APIView):
     """
     Use this endpoint to set up a new TOTP device
     """
+
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, format=None):
@@ -139,13 +167,16 @@ class TOTPVerifyView(APIView):
     """
     Api to verify/enable a TOTP device
     """
+
     permission_classes = (permissions.IsAuthenticated,)
 
     def post(self, request, token, format=None):
         user = request.user
         device = get_user_totp_device(self, user)
         if not device:
-            raise ValidationError({"detail": _("This user has not setup two factor authentication")})
+            raise ValidationError(
+                {"detail": _("This user has not setup two factor authentication")}
+            )
 
         if not device == None and device.verify_token(token):
             if not device.confirmed:
@@ -154,7 +185,12 @@ class TOTPVerifyView(APIView):
                 # user.is_two_factor_enabled = True
                 # user.save()
             token, created = Token.objects.get_or_create(user=user)
-            return Response({'token': token.key, 'user': {'username': user.username, 'role': user.role}})
+            return Response(
+                {
+                    "token": token.key,
+                    "user": {"username": user.username, "role": user.role},
+                }
+            )
 
         raise ValidationError({"detail": _("رمز خاطئ")})
 
@@ -163,6 +199,7 @@ class Logout(APIView):
     """
     Api to verify/enable a TOTP device
     """
+
     permission_classes = (permissions.IsAuthenticated,)
 
     def post(self, request):
@@ -171,7 +208,7 @@ class Logout(APIView):
 
         device.confirmed = False
         device.save()
-        action.send(user, verb=_('logged out'))
+        action.send(user, verb=_("logged out"))
 
         return Response(dict(detail="logged out!"), status=HTTP_200_OK)
 
@@ -179,7 +216,11 @@ class Logout(APIView):
 class ObtainAuthToken(APIView):
     throttle_classes = ()
     permission_classes = ()
-    parser_classes = (parsers.FormParser, parsers.MultiPartParser, parsers.JSONParser,)
+    parser_classes = (
+        parsers.FormParser,
+        parsers.MultiPartParser,
+        parsers.JSONParser,
+    )
     renderer_classes = (renderers.JSONRenderer,)
     serializer_class = AuthTokenSerializer
 
@@ -189,7 +230,7 @@ class ObtainAuthToken(APIView):
                 coreapi.Field(
                     name="username",
                     required=True,
-                    location='form',
+                    location="form",
                     schema=coreschema.String(
                         title="Username",
                         description="Valid username for authentication",
@@ -198,7 +239,7 @@ class ObtainAuthToken(APIView):
                 coreapi.Field(
                     name="password",
                     required=True,
-                    location='form',
+                    location="form",
                     schema=coreschema.String(
                         title="Password",
                         description="Valid password for authentication",
@@ -209,41 +250,45 @@ class ObtainAuthToken(APIView):
         )
 
     def get_serializer_context(self):
-        return {
-            'request': self.request,
-            'format': self.format_kwarg,
-            'view': self
-        }
+        return {"request": self.request, "format": self.format_kwarg, "view": self}
 
     def get_serializer(self, *args, **kwargs):
-        kwargs['context'] = self.get_serializer_context()
+        kwargs["context"] = self.get_serializer_context()
         return self.serializer_class(*args, **kwargs)
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.validated_data['user']
+        user = serializer.validated_data["user"]
         token, created = Token.objects.get_or_create(user=user)
 
         # to inforce otp login
         device = get_user_totp_device(self, user)
         if not device:
-            return Response({"detail": _("يجب اضافة جهاز اولا!"),
-                             'token': token.key, 'user': user.username, 'is_add_device': 1})
+            return Response(
+                {
+                    "detail": _("يجب اضافة جهاز اولا!"),
+                    "token": token.key,
+                    "user": user.username,
+                    "is_add_device": 1,
+                }
+            )
             # raise ValidationError({"detail": _("يجب اضافة جهاز اولا!"), 'add_device': 1})
 
         device.confirmed = False
         device.save()
-        action.send(user, verb=_('logged in'))
+        action.send(user, verb=_("logged in"))
         update_last_login(None, user)
-        return Response({'token': token.key, 'user': {'username': user.username, 'role': user.role}})
+        return Response(
+            {"token": token.key, "user": {"username": user.username, "role": user.role}}
+        )
 
 
 class CustomSearchFilter(filters.SearchFilter):
     def get_search_fields(self, view, request):
-        q = request.query_params.get('search')
+        q = request.query_params.get("search")
         if q:
-            action.send(request.user, verb=_('searched for %s' % q))
+            action.send(request.user, verb=_("searched for %s" % q))
 
         return super().get_search_fields(view, request)
 
@@ -252,18 +297,26 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
     queryset = Client.objects.all()
     serializer_class = ClientSerializer
     filter_backends = [CustomSearchFilter]
-    search_fields = ['name', 'normalized_name', '=passport_no']
+    search_fields = ["name", "normalized_name", "=passport_no"]
 
     def list(self, request, *args, **kwargs):
         self.serializer_class = ClientListSerializer
-        search_param = request.query_params.get('search', None)
+        search_param = request.query_params.get("search", None)
 
-        queryset = self._handle_search(search_param, request.user) if search_param else self.filter_queryset(self.get_queryset())
+        queryset = (
+            self._handle_search(search_param, request.user)
+            if search_param
+            else self.filter_queryset(self.get_queryset())
+        )
         page = self.paginate_queryset(queryset)
         serializer = self.get_serializer(page or queryset, many=True)
-        
+
         # Return paginated response or just a plain response
-        return self.get_paginated_response(serializer.data) if page else Response(serializer.data)
+        return (
+            self.get_paginated_response(serializer.data)
+            if page
+            else Response(serializer.data)
+        )
 
     def _handle_search(self, search_param, user):
         """Handle the search parameter and return the appropriate queryset."""
@@ -273,17 +326,19 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
                 return self._get_queryset_for_passport_list(passport_numbers, user)
         except json.JSONDecodeError:
             pass  # If the search_param isn't a valid JSON list, treat it as a single term
-        
+
         # If no valid passport number list, fall back to basic queryset filtering
         return self.filter_queryset(self.get_queryset())
 
     def _get_queryset_for_passport_list(self, passport_numbers, user):
         """Return a queryset for the given passport numbers, including placeholders for non-existing clients."""
-        clients = [self._get_or_create_client(passport_no) for passport_no in passport_numbers]
+        clients = [
+            self._get_or_create_client(passport_no) for passport_no in passport_numbers
+        ]
 
         # Log the search action with truncated list if more than 15 passport numbers
         self._log_search_action(passport_numbers, user)
-        
+
         return clients
 
     def _get_or_create_client(self, passport_no):
@@ -296,10 +351,10 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
 
     def _log_search_action(self, passport_numbers, user):
         """Log the search action for the user."""
-        truncated_passports = ', '.join(map(str, passport_numbers[:15]))
+        truncated_passports = ", ".join(map(str, passport_numbers[:15]))
         if len(passport_numbers) > 15:
-            truncated_passports += '...'
-        action.send(user, verb=_('searched for %s' % truncated_passports))
+            truncated_passports += "..."
+        action.send(user, verb=_("searched for %s" % truncated_passports))
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -314,14 +369,26 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
         instance.delete()
 
     def get_permissions(self):
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsRECEPTIONIST(), app_permissions.IsOtpVerified()]
+        if self.action == "create" or self.action == "update":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsRECEPTIONIST(),
+                app_permissions.IsOtpVerified(),
+            ]
 
-        elif self.action == 'block':
-            return [permissions.IsAuthenticated(), app_permissions.IsDOCTOR(), app_permissions.IsOtpVerified()]
+        elif self.action == "block":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsDOCTOR(),
+                app_permissions.IsOtpVerified(),
+            ]
 
-        elif self.action == 'unblock' or self.action == 'blocked_clients':
-            return [permissions.IsAuthenticated(), app_permissions.IsAdmin(), app_permissions.IsOtpVerified()]
+        elif self.action == "unblock" or self.action == "blocked_clients":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsAdmin(),
+                app_permissions.IsOtpVerified(),
+            ]
 
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
@@ -340,65 +407,59 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
     def _check_client_not_blocked(self, serializer):
         """Raise an error if the client is blocked."""
         if not self.isblocked(serializer):
-            raise serializers.ValidationError({
-                "name": [_("العميل محظور")]
-            })
+            raise serializers.ValidationError({"name": [_("العميل محظور")]})
 
     def _check_passport_no_integrity(self, serializer):
         """Raise an error if passport number integrity is violated."""
         if not self.passport_no_integrity_check(serializer):
-            raise serializers.ValidationError({
-                "passport_no": [_("already exists!")]
-            })
+            raise serializers.ValidationError({"passport_no": [_("already exists!")]})
 
     def _create_client(self, serializer):
         """Create the client within an atomic transaction."""
         with transaction.atomic():
             client = serializer.save(created_by=self.request.user)
-            action.send(self.request.user, verb=_('created client'), target=client)
+            action.send(self.request.user, verb=_("created client"), target=client)
             return client
 
     def _handle_integrity_error(self, error):
         """Raise a validation error for IntegrityError."""
-        raise serializers.ValidationError({
-            "passport_no": [str(error)]
-        })
-    
-    @rest_action(detail=True, methods=['post'])
+        raise serializers.ValidationError({"passport_no": [str(error)]})
+
+    @rest_action(detail=True, methods=["post"])
     def block(self, request, *args, **kwargs):
-        status = request.data.get('status')
-        note = request.data.get('note')
+        status = request.data.get("status")
+        note = request.data.get("note")
         instance = self.get_object()
         instance.status = status
         instance.notes = note
-        
+
         with transaction.atomic():
             instance.save()
-            
+
             # Find all reports related to this client
             reports = Report.objects.filter(report_client=instance)
-            
+
             # Update all related TestsIssueReport instances
             TestsIssueReport.objects.filter(report__in=reports).update(status=0)
 
-            action.send(self.request.user, verb=_('blocked client'), target=instance)
+            action.send(self.request.user, verb=_("blocked client"), target=instance)
             return Response({"detail": _("تم حظر العميل!")})
 
-    @rest_action(detail=True, methods=['post'])
+    @rest_action(detail=True, methods=["post"])
     def unblock(self, request, *args, **kwargs):
-        status = request.data.get('status')
+        status = request.data.get("status")
         instance = self.get_object()
         instance.status = status
         # instance.notes = ''
         with transaction.atomic():
             instance.save()
-            action.send(self.request.user, verb=_('unblocked client'), target=instance)
+            action.send(self.request.user, verb=_("unblocked client"), target=instance)
 
             return Response({"detail": _("تم الغاء حظر العميل!")})
 
-    @rest_action(detail=False, methods=['get'])
+    @rest_action(detail=False, methods=["get"])
     def blocked_clients(self, request):
-        queryset = Client.objects.filter(status=0).order_by('-modified')
+        queryset = Client.objects.filter(status=0).order_by("-modified")
         queryset = self.filter_queryset(queryset)
         page = self.paginate_queryset(queryset)
 
@@ -427,22 +488,25 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
     def _check_passport_no_integrity(self, serializer):
         """Raise an error if passport number integrity is violated."""
         if not self.passport_no_integrity_check(serializer):
-            raise serializers.ValidationError({
-                "passport_no": [
-                    _("already exists!")
-                ]
-            })
+            raise serializers.ValidationError({"passport_no": [_("already exists!")]})
 
     def _get_changed_fields(self, serializer, instance):
         """Identify the fields that have been changed."""
         return {
-            field for field, new_value in serializer.validated_data.items()
+            field
+            for field, new_value in serializer.validated_data.items()
             if getattr(instance, field, None) != new_value
         }
 
     def _can_bypass_moderation(self, changed_fields, instance):
         """Check if the update can bypass moderation."""
-        direct_update_fields = {'application_no', 'letter_no', 'letter_date', 'office', 'agent'}
+        direct_update_fields = {
+            "application_no",
+            "letter_no",
+            "letter_date",
+            "office",
+            "agent",
+        }
         return all(
             field in direct_update_fields and not getattr(instance, field, None)
             for field in changed_fields
@@ -456,25 +520,21 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
             instance.save()
             action.send(
                 self.request.user,
-                verb=_('add initial office details to client'),
-                target=instance
+                verb=_("add initial office details to client"),
+                target=instance,
             )
 
     def _moderated_update(self, serializer, instance):
         """Perform a moderated update."""
         with transaction.atomic():
-            action.send(
-                self.request.user,
-                verb=_('updated client'),
-                target=instance
-            )
+            action.send(self.request.user, verb=_("updated client"), target=instance)
             super().perform_update(serializer)
 
     def passport_no_integrity_check(self, serializer):
         # Check if passport_no is unique across all clients
         data = serializer.validated_data
-        if data.get('passport_no'):
-            clients = Client.objects.filter(passport_no=data['passport_no'])
+        if data.get("passport_no"):
+            clients = Client.objects.filter(passport_no=data["passport_no"])
             if serializer.instance:
                 clients = clients.exclude(id=serializer.instance.id)
             if clients.exists():
@@ -483,12 +543,14 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
 
     def isblocked(self, serializer):
         data = serializer.validated_data
-        if data.get('name'):
-            clients = Client.objects.filter(name=data['name'], status=0)
+        if data.get("name"):
+            clients = Client.objects.filter(name=data["name"], status=0)
             if clients.exists():
                 return False
-        if data.get('passport_no'):
-            clients = Client.objects.filter(passport_no=data.get('passport_no'), status=0)
+        if data.get("passport_no"):
+            clients = Client.objects.filter(
+                passport_no=data.get("passport_no"), status=0
+            )
             if clients.exists():
                 return False
 
@@ -500,35 +562,51 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
     serializer_class = ClientHeightSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
 
-    search_fields = ['blood_test_uid']
-    filterset_fields = ['client']
+    search_fields = ["blood_test_uid"]
+    filterset_fields = ["client"]
     lookup_field = "blood_test_uid"
 
     def get_permissions(self):
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsLAB()]
-        if self.action == 'list':
-            return [permissions.IsAuthenticated(), 
-                    app_permissions.IsOtpVerified(), app_permissions.IsLABOrDOCTOR()]
+        if self.action == "create" or self.action == "update":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsOtpVerified(),
+                app_permissions.IsLAB(),
+            ]
+        if self.action == "list":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsOtpVerified(),
+                app_permissions.IsLABOrDOCTOR(),
+            ]
         else:
             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
 
     def perform_create(self, serializer):
-        client = serializer.validated_data['client']
+        client = serializer.validated_data["client"]
         today = date.today()
         if ClientHeight.objects.filter(client=client, created__date=today).exists():
             raise ValidationError({"detail": "تم اخذ عينة للعميل بالفعل!"})
 
         with transaction.atomic():
             instance = serializer.save(created_by=self.request.user)
-            action.send(self.request.user, verb=_('took blood sample'), action_object=instance, target=instance.client)
+            action.send(
+                self.request.user,
+                verb=_("took blood sample"),
+                action_object=instance,
+                target=instance.client,
+            )
             return instance
 
     def perform_update(self, serializer):
         with transaction.atomic():
             instance = serializer.save(modified_by=self.request.user)
-            action.send(self.request.user, verb=_('updated height'), action_object=instance, target=instance.client)
+            action.send(
+                self.request.user,
+                verb=_("updated height"),
+                action_object=instance,
+                target=instance.client,
+            )
             return instance
 
 
@@ -536,7 +614,7 @@ class DoctorViewSetForFormList(ModelViewSet):
     queryset = User.objects.filter(role=5)
     serializer_class = UserSerializer
     filter_backends = [CustomSearchFilter]
-    search_fields = ['name']
+    search_fields = ["name"]
     paginator = None  # -- add this
 
 
@@ -544,58 +622,79 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
     queryset = Report.objects.all()
     serializer_class = ReportSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
-    filterset_fields = ['report_client']
-    search_fields = ['=report_uid', '=height_blood_client__blood_test_uid']
+    filterset_fields = ["report_client"]
+    search_fields = ["=report_uid", "=height_blood_client__blood_test_uid"]
     lookup_field = "report_uid"
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        queryset = queryset.prefetch_related('reports_issues').all()
+        queryset = queryset.prefetch_related("reports_issues").all()
         return queryset
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsDOCTOR()]
+        return [
+            permissions.IsAuthenticated(),
+            app_permissions.IsOtpVerified(),
+            app_permissions.IsDOCTOR(),
+        ]
 
     def perform_create(self, serializer):
         with transaction.atomic():
             is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
 
             # to check if there is already a report with the same blood sample:
-            height_blood_sample_uid = serializer.initial_data.get('height_blood_sample_uid')
+            height_blood_sample_uid = serializer.initial_data.get(
+                "height_blood_sample_uid"
+            )
 
-            if Report.objects.filter(height_blood_client__blood_test_uid=height_blood_sample_uid).exists():
+            if Report.objects.filter(
+                height_blood_client__blood_test_uid=height_blood_sample_uid
+            ).exists():
                 raise ValidationError({"detail": "يوجد بالفعل فحص لنفس هذه العينة!"})
 
             # if user.groups.filter(name='doctor').exists():
-            serializer.validated_data['report_doctor2'] = self.request.user
+            serializer.validated_data["report_doctor2"] = self.request.user
 
+            report_client = ClientHeight.objects.get(
+                blood_test_uid=height_blood_sample_uid
+            ).client
 
-            report_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid).client
-            
-            #this is the blood sample
-            height_blood_client = ClientHeight.objects.get(blood_test_uid=height_blood_sample_uid)
+            # this is the blood sample
+            height_blood_client = ClientHeight.objects.get(
+                blood_test_uid=height_blood_sample_uid
+            )
 
-            serializer.validated_data['report_client'] = report_client
-            serializer.validated_data['height_blood_client'] = height_blood_client
+            serializer.validated_data["report_client"] = report_client
+            serializer.validated_data["height_blood_client"] = height_blood_client
 
             if not is_admin:
-                serializer.validated_data['report_date'] = height_blood_client.created.date()
+                serializer.validated_data["report_date"] = (
+                    height_blood_client.created.date()
+                )
 
             test = serializer.save(created_by=self.request.user)
-            action.send(self.request.user, verb=_('created test'), action_object=test,
-                        target=test.report_client)
+            action.send(
+                self.request.user,
+                verb=_("created test"),
+                action_object=test,
+                target=test.report_client,
+            )
             return test
 
     def perform_update(self, serializer):
         with transaction.atomic():
             is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
-            #only admin can add custom report date
+            # only admin can add custom report date
             if not is_admin:
-                serializer.validated_data.pop('report_date', None)
+                serializer.validated_data.pop("report_date", None)
 
             instance = serializer.instance
-            action.send(self.request.user, verb=_('updated test'), action_object=instance,
-                        target=instance.report_client)
+            action.send(
+                self.request.user,
+                verb=_("updated test"),
+                action_object=instance,
+                target=instance.report_client,
+            )
 
             # Call the super method to handle the actual update logic (moderation)
             super().perform_update(serializer)
@@ -605,25 +704,25 @@ class TestsIssueReportViewSet(ModelViewSet):
     queryset = TestsIssueReport.objects.all()
     serializer_class = TestsIssueReportSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
-    filterset_fields = ['report']
-    search_fields = ['=issue_uid']
+    filterset_fields = ["report"]
+    search_fields = ["=issue_uid"]
     lookup_field = "issue_uid"
 
     def get_client_ip(self):
-        x_forwarded_for = self.request.META.get('HTTP_X_FORWARDED_FOR')
+        x_forwarded_for = self.request.META.get("HTTP_X_FORWARDED_FOR")
         if x_forwarded_for:
             # X-Forwarded-For might contain multiple IP addresses, in case of multiple proxies.
             # The first one is the original client's IP address.
-            ip = x_forwarded_for.split(',')[0]
+            ip = x_forwarded_for.split(",")[0]
         else:
-            ip = self.request.META.get('REMOTE_ADDR')
+            ip = self.request.META.get("REMOTE_ADDR")
         return ip
 
-    @rest_action(detail=True, methods=['post'])
+    @rest_action(detail=True, methods=["post"])
     def report_out(self, request, *args, **kwargs):
 
-        pin = request.data.get('pin')
-        issue_uid = self.kwargs.get('issue_uid')
+        pin = request.data.get("pin")
+        issue_uid = self.kwargs.get("issue_uid")
         # Do something with pin and auth
         try:
             issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
@@ -631,8 +730,11 @@ class TestsIssueReportViewSet(ModelViewSet):
             raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
 
         ip = self.get_client_ip()
-        action.send(issue, verb=_('report was viewed from %s' % ip),
-                    target=issue.report.report_client)
+        action.send(
+            issue,
+            verb=_("report was viewed from %s" % ip),
+            target=issue.report.report_client,
+        )
 
         serializer = IssueOutSerializer(issue)
         return Response(serializer.data)
@@ -640,33 +742,47 @@ class TestsIssueReportViewSet(ModelViewSet):
     def retrieve(self, request, *args, **kwargs):
         # do your customization here
         pin = self.request.GET.get("pin")
-        issue_uid = self.kwargs.get('issue_uid')
+        issue_uid = self.kwargs.get("issue_uid")
 
         try:
             issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
         except Exception as e:
             raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
 
-        action.send(self.request.user, verb=_('viewed report'), action_object=issue,
-                    target=issue.report.report_client)
+        action.send(
+            self.request.user,
+            verb=_("viewed report"),
+            action_object=issue,
+            target=issue.report.report_client,
+        )
 
         serializer = self.get_serializer(issue)
         data = serializer.data
-        del data['client_data']['photo']
+        del data["client_data"]["photo"]
         return Response(data)
 
     def get_permissions(self):
-        if self.action == 'report_out':
+        if self.action == "report_out":
             return [permissions.AllowAny()]
-        if self.action == 'create' or self.action == 'update':
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsDOCTOR()]
+        if self.action == "create" or self.action == "update":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsOtpVerified(),
+                app_permissions.IsDOCTOR(),
+            ]
         return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
-    
+
     def check_all_client_details(self, client):
-        
-        if not client or not all([client.application_no, client.letter_no, 
-                                  client.letter_date, client.office, client.agent]):
+
+        if not client or not all(
+            [
+                client.application_no,
+                client.letter_no,
+                client.letter_date,
+                client.office,
+                client.agent,
+            ]
+        ):
             return False
         if not all([client.photo, client.mobile]):
             return False
@@ -690,7 +806,7 @@ class TestsIssueReportViewSet(ModelViewSet):
 
     def perform_create(self, serializer):
         # Check if the associated client has all required fields non-empty
-        report = serializer.validated_data['report']
+        report = serializer.validated_data["report"]
         client = report.report_client
 
         if not self.check_all_client_details(client):
@@ -703,21 +819,33 @@ class TestsIssueReportViewSet(ModelViewSet):
             raise ValidationError({"detail": "يجب مراجعة التعديلات على الفحص اولا!"})
 
         if not self.check_the_clients_internal_note_is_passed(client):
-            raise ValidationError({"detail": "يجب انهاء جميع الملاحظات على العميل اولا!"})
+            raise ValidationError(
+                {"detail": "يجب انهاء جميع الملاحظات على العميل اولا!"}
+            )
 
         with transaction.atomic():
             report_client_data = ClientSerializer(client).data
 
-            report = serializer.save(created_by=self.request.user, client_data=report_client_data)
-            action.send(self.request.user, verb=_('created report'), action_object=report,
-                        target=report.report.report_client)
+            report = serializer.save(
+                created_by=self.request.user, client_data=report_client_data
+            )
+            action.send(
+                self.request.user,
+                verb=_("created report"),
+                action_object=report,
+                target=report.report.report_client,
+            )
             return report
 
     def perform_update(self, serializer):
         with transaction.atomic():
             instance = serializer.save(modified_by=self.request.user)
-            action.send(self.request.user, verb=_('updated report'), action_object=instance,
-                        target=instance.report.report_client)
+            action.send(
+                self.request.user,
+                verb=_("updated report"),
+                action_object=instance,
+                target=instance.report.report_client,
+            )
             return instance
 
 
@@ -728,18 +856,24 @@ class ClientActionViewSet(ModelViewSet):
     def get_queryset(self):
 
         queryset = self.queryset
-        target_id = self.request.GET.get('id')
+        target_id = self.request.GET.get("id")
 
         if target_id:
             # ctype = ContentType.objects.get(model="client")
-            queryset = queryset.filter(target_object_id=target_id, target_content_type__model='client')
+            queryset = queryset.filter(
+                target_object_id=target_id, target_content_type__model="client"
+            )
 
             return queryset
         else:
             raise ValidationError({"detail": _("حدث خطأ في عرض سجلات العميل")})
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+        return [
+            permissions.IsAuthenticated(),
+            app_permissions.IsOtpVerified(),
+            app_permissions.IsAdmin(),
+        ]
 
 
 class ActionViewSet(ModelViewSet):
@@ -747,17 +881,19 @@ class ActionViewSet(ModelViewSet):
     serializer_class = ActionSerializer
     filter_backends = [filters.SearchFilter]
 
-    search_fields = ['verb']
+    search_fields = ["verb"]
 
     def get_queryset(self):
 
         queryset = self.queryset
-        actor_id = self.request.GET.get('actor')
-        from_date = self.request.GET.get('fromDate')
-        to_date = self.request.GET.get('toDate')
+        actor_id = self.request.GET.get("actor")
+        from_date = self.request.GET.get("fromDate")
+        to_date = self.request.GET.get("toDate")
 
         if actor_id:
-            queryset = queryset.filter(actor_object_id=actor_id, actor_content_type__model='user')
+            queryset = queryset.filter(
+                actor_object_id=actor_id, actor_content_type__model="user"
+            )
         if from_date:
             queryset = queryset.filter(timestamp__gte=from_date)
 
@@ -767,47 +903,69 @@ class ActionViewSet(ModelViewSet):
         return queryset
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()]
+        return [
+            permissions.IsAuthenticated(),
+            app_permissions.IsOtpVerified(),
+            app_permissions.IsAdmin(),
+        ]
 
 
 class InternalNoteViewSet(ModelViewSet):
     queryset = InternalNote.objects.all()
     serializer_class = InternalNoteSerializer
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['client', 'status']
+    filterset_fields = ["client", "status"]
     paginator = None  # -- add this
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), ]
-    
-    @rest_action(detail=True, methods=['post'])
+        return [
+            permissions.IsAuthenticated(),
+            app_permissions.IsOtpVerified(),
+        ]
+
+    @rest_action(detail=True, methods=["post"])
     def toggle_note_status(self, request, *args, **kwargs):
-        status = request.data.get('status')
+        status = request.data.get("status")
         instance = self.get_object()
         instance.status = status
         # instance.notes = ''
         with transaction.atomic():
             if status == 1:
-                action.send(request.user, verb='reactivate task: [%s]' % instance.note, target=instance.client)
+                action.send(
+                    request.user,
+                    verb="reactivate task: [%s]" % instance.note,
+                    target=instance.client,
+                )
                 instance.client.has_active_internal_note = True
             else:
-                action.send(request.user, verb='completed task: [%s]' % instance.note, target=instance.client)
-                active_notes = instance.client.internal_notes.filter(status=1).exclude(pk=instance.pk).exists()
+                action.send(
+                    request.user,
+                    verb="completed task: [%s]" % instance.note,
+                    target=instance.client,
+                )
+                active_notes = (
+                    instance.client.internal_notes.filter(status=1)
+                    .exclude(pk=instance.pk)
+                    .exists()
+                )
                 instance.client.has_active_internal_note = active_notes
-            
+
             instance.client.save()
             instance.save()
-            
-        return Response({"detail": _("تم تغيير حالة الملاحظة!")})
 
+        return Response({"detail": _("تم تغيير حالة الملاحظة!")})
 
     def perform_create(self, serializer):
         instance = serializer.save(created_by=self.request.user)
-        
+
         with transaction.atomic():
             instance.client.has_active_internal_note = True
             instance.client.save()
-            action.send(self.request.user, verb='created task: [%s]' % instance.note, target=instance.client)
+            action.send(
+                self.request.user,
+                verb="created task: [%s]" % instance.note,
+                target=instance.client,
+            )
 
             return super().perform_create(serializer)
 
@@ -816,39 +974,35 @@ class UserViewSet(ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     filter_backends = [CustomSearchFilter]
-    search_fields = ['=username']
+    search_fields = ["=username"]
 
     def perform_create(self, serializer):
-        password = serializer.validated_data.pop('password', None)
-        password2 = serializer.validated_data.pop('password2', None)
+        password = serializer.validated_data.pop("password", None)
+        password2 = serializer.validated_data.pop("password2", None)
 
         if password != password2:
-            raise serializers.ValidationError({
-                "password": [
-                    _("كلمة السر غير متطابقة")
-                ]
-            })
+            raise serializers.ValidationError(
+                {"password": [_("كلمة السر غير متطابقة")]}
+            )
 
         with transaction.atomic():
             user = serializer.save()
             user.set_password(password)
             user.save()
-            action.send(self.request.user, verb=_('created user'), target=user)
-        
+            action.send(self.request.user, verb=_("created user"), target=user)
+
             return super().perform_create(serializer)
 
     def perform_update(self, serializer):
-        password = serializer.validated_data.pop('password', None)
-        password2 = serializer.validated_data.pop('password2', None)
+        password = serializer.validated_data.pop("password", None)
+        password2 = serializer.validated_data.pop("password2", None)
 
         if password != password2:
-            raise serializers.ValidationError({
-                "password": [
-                    _("كلمة السر غير متطابقة")
-                ]
-            })
+            raise serializers.ValidationError(
+                {"password": [_("كلمة السر غير متطابقة")]}
+            )
 
-        for (key, value) in serializer.validated_data.items():
+        for key, value in serializer.validated_data.items():
             setattr(serializer.instance, key, value)
 
         if password is not None:
@@ -856,8 +1010,10 @@ class UserViewSet(ModelViewSet):
 
         with transaction.atomic():
             serializer.save()
-            action.send(self.request.user, verb=_('updated user'), target=serializer.instance)
-            
+            action.send(
+                self.request.user, verb=_("updated user"), target=serializer.instance
+            )
+
             return super().perform_update(serializer)
 
     def partial_update(self, request, *args, **kwargs):
@@ -868,14 +1024,20 @@ class UserViewSet(ModelViewSet):
             if device:
                 with transaction.atomic():
                     device.delete()
-                    action.send(request.user, verb=_('reset two steps auth'), target=instance)
+                    action.send(
+                        request.user, verb=_("reset two steps auth"), target=instance
+                    )
 
             return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
         else:
             return super().partial_update(request, *args, **kwargs)
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(), app_permissions.IsAdmin()] 
+        return [
+            permissions.IsAuthenticated(),
+            app_permissions.IsOtpVerified(),
+            app_permissions.IsAdmin(),
+        ]
 
 
 class ChoicesInfo(APIView):
@@ -885,6 +1047,7 @@ class ChoicesInfo(APIView):
     * Requires token authentication.
     * Only admin users are able to access this view.
     """
+
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, format=None):
@@ -914,8 +1077,11 @@ class ChoicesInfo(APIView):
 
 class ReportDefaultValues(APIView):
     def get(self, request):
-        default_values = {f.name: f.default for f in Report._meta.get_fields() if
-                          hasattr(f, 'default') and f.default != NOT_PROVIDED}
+        default_values = {
+            f.name: f.default
+            for f in Report._meta.get_fields()
+            if hasattr(f, "default") and f.default != NOT_PROVIDED
+        }
         return Response(default_values)
 
 
@@ -924,25 +1090,25 @@ class OfficeViewSet(ModelViewSet):
     serializer_class = OfficeSerializer
 
     filter_backends = (filters.SearchFilter,)
-    search_fields = ['name']  # Allow searching by the office name
+    search_fields = ["name"]  # Allow searching by the office name
 
-    @rest_action(detail=True, methods=['post'])
+    @rest_action(detail=True, methods=["post"])
     def change_status(self, request, *args, **kwargs):
-        status = request.data.get('status')
+        status = request.data.get("status")
         instance = self.get_object()
         instance.status = status
         instance.save()
         if status == 1:
-            action.send(self.request.user, verb=_('enabled office'), target=instance)
+            action.send(self.request.user, verb=_("enabled office"), target=instance)
         else:
-            action.send(self.request.user, verb=_('disabled office'), target=instance)
+            action.send(self.request.user, verb=_("disabled office"), target=instance)
 
         return Response({"detail": _("تم تغيير حالة المكتب!")})
 
     # get all active offices
-    @rest_action(detail=False, methods=['get'])
+    @rest_action(detail=False, methods=["get"])
     def active(self, request):
-        queryset =  self.queryset.filter(status=1)
+        queryset = self.queryset.filter(status=1)
         queryset = self.filter_queryset(queryset)
         page = self.paginate_queryset(queryset)
 
@@ -952,51 +1118,60 @@ class OfficeViewSet(ModelViewSet):
 
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
-        
 
     def get_permissions(self):
-        if self.action == 'update' or self.action == 'create' or self.action == 'list':
-             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsAdmin()]
-        
-        elif self.action == 'active':
-                return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsRECEPTIONIST()]
-        
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsAdmin()]
-    
+        if self.action == "update" or self.action == "create" or self.action == "list":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsOtpVerified(),
+                app_permissions.IsAdmin(),
+            ]
+
+        elif self.action == "active":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsOtpVerified(),
+                app_permissions.IsRECEPTIONIST(),
+            ]
+
+        return [
+            permissions.IsAuthenticated(),
+            app_permissions.IsOtpVerified(),
+            app_permissions.IsAdmin(),
+        ]
+
     def perform_create(self, serializer):
         # Assign the currently authenticated user to the created_by field
-        instance= serializer.save(created_by=self.request.user)
-        action.send(self.request.user, verb=_('created office'), target=instance)
+        instance = serializer.save(created_by=self.request.user)
+        action.send(self.request.user, verb=_("created office"), target=instance)
+
     def perform_update(self, serializer):
         # Assign the currently authenticated user to the modified_by field
         instance = serializer.save(modified_by=self.request.user)
-        action.send(self.request.user, verb=_('updated office'), target=instance)
+        action.send(self.request.user, verb=_("updated office"), target=instance)
 
 
 class AgentViewSet(ModelViewSet):
     queryset = Agent.objects.all()
     serializer_class = AgentSerializer
 
-    @rest_action(detail=True, methods=['post'])
+    @rest_action(detail=True, methods=["post"])
     def change_status(self, request, *args, **kwargs):
-        status = request.data.get('status')
+        status = request.data.get("status")
         instance = self.get_object()
         instance.status = status
         instance.save()
         if status == 1:
-            action.send(self.request.user, verb=_('enabled agent'), target=instance)
+            action.send(self.request.user, verb=_("enabled agent"), target=instance)
         else:
-            action.send(self.request.user, verb=_('disabled agent'), target=instance)
+            action.send(self.request.user, verb=_("disabled agent"), target=instance)
 
         return Response({"detail": _("تم تغيير حالة المندوب!")})
 
     # get all active agents
-    @rest_action(detail=False, methods=['get'])
+    @rest_action(detail=False, methods=["get"])
     def active(self, request):
-        queryset =    self.queryset.filter(status=1)
+        queryset = self.queryset.filter(status=1)
         queryset = self.filter_queryset(queryset)
         page = self.paginate_queryset(queryset)
 
@@ -1007,30 +1182,38 @@ class AgentViewSet(ModelViewSet):
 
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
-        
-    
+
     def get_permissions(self):
-        if self.action == 'update' or self.action == 'create' or self.action == 'list':
-             return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsAdmin()]
-        
-        elif self.action == 'active':
-                return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsRECEPTIONIST()]
-        
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified(),
-                    app_permissions.IsAdmin()]
-    
+        if self.action == "update" or self.action == "create" or self.action == "list":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsOtpVerified(),
+                app_permissions.IsAdmin(),
+            ]
+
+        elif self.action == "active":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsOtpVerified(),
+                app_permissions.IsRECEPTIONIST(),
+            ]
+
+        return [
+            permissions.IsAuthenticated(),
+            app_permissions.IsOtpVerified(),
+            app_permissions.IsAdmin(),
+        ]
+
     def perform_create(self, serializer):
         # Assign the currently authenticated user to the created_by field
 
         instance = serializer.save(created_by=self.request.user)
-        action.send(self.request.user, verb=_('created agent'), target=instance)
+        action.send(self.request.user, verb=_("created agent"), target=instance)
 
     def perform_update(self, serializer):
         # Assign the currently authenticated user to the modified_by field
         instance = serializer.save(modified_by=self.request.user)
-        action.send(self.request.user, verb=_('updated agent'), target=instance)
+        action.send(self.request.user, verb=_("updated agent"), target=instance)
 
 
 class Upgrade(APIView):
@@ -1054,7 +1237,7 @@ class Upgrade(APIView):
 class PlaceOfIssueChoicesView(APIView):
     def get(self, request):
         choices = [
-            {'value': value, 'label': str(_(label))}
+            {"value": value, "label": str(_(label))}
             for value, label in place_of_issue_CHOICES
         ]
         return Response(choices, status=status.HTTP_200_OK)
@@ -1066,12 +1249,13 @@ class PlaceOfIssueChoicesView(APIView):
 class AllCountsView(APIView):
     def get(self, request):
         counts = {
-            'clients': Client.objects.count(),
-            'tests': Report.objects.count(),
-            'report_issues': TestsIssueReport.objects.count(),
-            'blood_samples': ClientHeight.objects.count(),
+            "clients": Client.objects.count(),
+            "tests": Report.objects.count(),
+            "report_issues": TestsIssueReport.objects.count(),
+            "blood_samples": ClientHeight.objects.count(),
         }
         return Response(counts)
+
 
 class ClientReportCountPerDay(APIView):
     def get(self, request):
@@ -1080,69 +1264,91 @@ class ClientReportCountPerDay(APIView):
         start_date = end_date - timedelta(days=29)
 
         # Query and aggregate data for clients
-        client_count_per_day = Client.objects.filter(created__date__range=[start_date, end_date]) \
-            .annotate(date=TruncDate('created')) \
-            .values('date') \
-            .annotate(count=Count('id'))
+        client_count_per_day = (
+            Client.objects.filter(created__date__range=[start_date, end_date])
+            .annotate(date=TruncDate("created"))
+            .values("date")
+            .annotate(count=Count("id"))
+        )
 
         # Query and aggregate data for reports
-        report_count_per_day = Report.objects.filter(created__date__range=[start_date, end_date]) \
-            .annotate(date=TruncDate('created')) \
-            .values('date') \
-            .annotate(count=Count('id'))
+        report_count_per_day = (
+            Report.objects.filter(created__date__range=[start_date, end_date])
+            .annotate(date=TruncDate("created"))
+            .values("date")
+            .annotate(count=Count("id"))
+        )
 
         # Query and aggregate data for test issue reports
-        test_issue_report_count_per_day = TestsIssueReport.objects.filter(created__date__range=[start_date, end_date]) \
-            .annotate(date=TruncDate('created')) \
-            .values('date') \
-            .annotate(count=Count('id'))
+        test_issue_report_count_per_day = (
+            TestsIssueReport.objects.filter(created__date__range=[start_date, end_date])
+            .annotate(date=TruncDate("created"))
+            .values("date")
+            .annotate(count=Count("id"))
+        )
 
         # Prepare dictionaries for client, report, and test issue report data
-        client_data = {str(entry['date']): entry['count'] for entry in client_count_per_day}
-        report_data = {str(entry['date']): entry['count'] for entry in report_count_per_day}
-        test_issue_report_data = {str(entry['date']): entry['count'] for entry in test_issue_report_count_per_day}
+        client_data = {
+            str(entry["date"]): entry["count"] for entry in client_count_per_day
+        }
+        report_data = {
+            str(entry["date"]): entry["count"] for entry in report_count_per_day
+        }
+        test_issue_report_data = {
+            str(entry["date"]): entry["count"]
+            for entry in test_issue_report_count_per_day
+        }
 
         # Generate a list of the last 30 days
-        categories = [(start_date + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(30)]
+        categories = [
+            (start_date + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(30)
+        ]
         categories.reverse()
         # Prepare series data
         series = [
             {
-                'name': 'العملاء',
-                'data': [client_data.get(date, 0) for date in categories]
+                "name": "العملاء",
+                "data": [client_data.get(date, 0) for date in categories],
             },
             {
-                'name': 'الفحوصات',
-                'data': [report_data.get(date, 0) for date in categories]
+                "name": "الفحوصات",
+                "data": [report_data.get(date, 0) for date in categories],
             },
             {
-                'name': 'التقارير',
-                'data': [test_issue_report_data.get(date, 0) for date in categories]
-            }
+                "name": "التقارير",
+                "data": [test_issue_report_data.get(date, 0) for date in categories],
+            },
         ]
 
         # Prepare response data
-        response_data = {
-            'xaxis': {
-                'categories': categories
-            },
-            'series': series
-        }
+        response_data = {"xaxis": {"categories": categories}, "series": series}
 
         return Response(response_data)
+
 
 class ClientsWithoutClientHeightViewSet(ModelViewSet):
     serializer_class = ClientListSerializer
 
     def get_queryset(self):
-        return Client.objects.filter(status=1).annotate(
-            has_height=Exists(ClientHeight.objects.filter(client=OuterRef('pk')))
-        ).filter(has_height=False)
+        return (
+            Client.objects.filter(status=1)
+            .annotate(
+                has_height=Exists(ClientHeight.objects.filter(client=OuterRef("pk")))
+            )
+            .filter(has_height=False)
+        )
+
 
 class ClientsWithoutTestReport(ModelViewSet):
     serializer_class = ClientListSerializer
 
     def get_queryset(self):
-        return Client.objects.filter(status=1).annotate(
-            no_reports=Exists(ClientHeight.objects.filter(has_report=False, client=OuterRef('pk')))
-        ).filter(no_reports=True)
+        return (
+            Client.objects.filter(status=1)
+            .annotate(
+                no_reports=Exists(
+                    ClientHeight.objects.filter(has_report=False, client=OuterRef("pk"))
+                )
+            )
+            .filter(no_reports=True)
+        )
