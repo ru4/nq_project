@@ -30,12 +30,15 @@ services:
   #      start_period: 30s
 
   nginx:
-    build: ./nginx_vue
-    image: nq_nginx
+    image: nginx
     container_name: nq_nginx
     volumes:
-      - static_volume:/usr/share/nginx/html/static
-      - ext_media_volume:/usr/share/nginx/html/media
+      - static_volume:/usr/share/nginx/html/static:ro
+      - ext_media_volume:/usr/share/nginx/html/media:ro
+      - ext_web_data:/usr/share/nginx/html:ro
+      - ./nginx_vue/proxy.conf:/etc/nginx/proxy.conf:ro
+      - ./nginx_vue/conf.d/:/etc/nginx/conf.d/:ro
+
     ports:
       - 80:80
       - 8080:8080
@@ -114,6 +117,9 @@ volumes:
   db_volume:
 
   ext_media_volume:
+    external: true
+
+  ext_web_data:
     external: true
 
 networks:
