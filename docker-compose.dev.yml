@@ -1,5 +1,3 @@
-version: '3.7'
-
 services:
   web:
     build:
@@ -35,7 +33,7 @@ services:
     volumes:
       - db_volume:/var/lib/mysql
     env_file:
-      - ./.env.db
+      - ./.env.prod
     networks:
       - nq_net
 

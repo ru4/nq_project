@@ -1,5 +1,3 @@
-version: '3.7'
-
 services:
   web:
     build:
@@ -36,8 +34,8 @@ services:
       - static_volume:/usr/share/nginx/html/static:ro
       - ext_media_volume:/usr/share/nginx/html/media:ro
       - ext_web_data:/usr/share/nginx/html:ro
-      - ./nginx_vue/proxy.conf:/etc/nginx/proxy.conf:ro
-      - ./nginx_vue/conf.d/:/etc/nginx/conf.d/:ro
+      - ./nginx/proxy.conf:/etc/nginx/proxy.conf:ro
+      - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
 
     ports:
       - 80:80
@@ -73,7 +71,7 @@ services:
       - ./backup/db:/db_backups
 
     env_file:
-      - ./.env.db
+      - ./.env.prod
     networks:
       - nq_net
 

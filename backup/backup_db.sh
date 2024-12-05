@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Source the environment file
-source ../.env.db
+source ../.env.prod
 
 # Current date in YYYY-MM-DD-HHMMSS format for unique backup filenames
 DATE=$(date +%F-%H%M%S)

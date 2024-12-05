@@ -7,7 +7,7 @@ This project contains the codebase for Saber Labs reports.
 This project consists of:
 
 - `nq` - The Django project containing the backend code.
-- `nginx_vue` - The Vue.js frontend code.
+- `nginx` - The nginx webserver.
 - Static assets located in `nq/static` such as JavaScript, CSS, and images.
 
 ### Backend
@@ -21,10 +21,6 @@ The backend is a Django project named `nq`. It contains:
 - Admin customizations in `nq/app/admin.py`.
 - Relevant settings can be found in `nq/settings.py`.
 
-### Frontend
-
-The Vue.js frontend code is located in `nginx_vue/nq_vue_client`. It was created using Vue CLI. Main components are
-located in `src/components/`.
 
 ## Local Development
 
@@ -32,7 +28,6 @@ To run the project locally:
 
 1. Create a virtualenv and install requirements from `requirements.txt`.
 2. Run the Django dev server: `python manage.py runserver`
-3. In a separate terminal, start the Vue dev server: `npm run serve`
 
 The backend runs at http://localhost:8000 and the frontend at http://localhost:8080.
 

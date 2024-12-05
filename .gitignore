@@ -1,10 +1,7 @@
 /nq/media/
 /backup/db/*
 !/backup/db/.gitkeep
-
 /backup/logs/*
 !/backup/logs/.gitkeep
-nginx_vue/nq_vue_client/node_modules
-nginx_vue/nq_vue_client/dist
 nq/.*
 
