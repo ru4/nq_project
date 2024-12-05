@@ -15,7 +15,9 @@ services:
     ports:
       - 8000:8000
     env_file:
-      - ./.env.dev
+      - ./.env.prod
+    environment:
+      DEBUG: 1
     networks:
       - nq_net
     depends_on:
