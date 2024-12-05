@@ -83,11 +83,13 @@ WORKDIR $HOME
 COPY ./entrypoint.sh $HOME
 
 # Set permissions
-RUN chmod +x $HOME/entrypoint.sh \
-    && chown -R nq:nq $HOME
+RUN chmod +x $HOME/entrypoint.sh
 
 # Copy project
 COPY . $HOME
+
+# Change ownership of the home directory and its contents
+RUN chown -R nq:nq $HOME
 
 # Change to the app user
 USER nq
