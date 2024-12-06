@@ -1,6 +1,6 @@
 .devcontainer
 .idea
-/vscode
+.vscode
 /nq/media/
 /nq/static/
 /backup/db/*
