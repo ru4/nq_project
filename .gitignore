@@ -8,3 +8,7 @@
 /backup/logs/*
 !/backup/logs/.gitkeep
 nq/.*
+
+# Byte-compiled files
+/nq/*.py[cod]
+__pycache__/
