@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, date
+import time
 
 from actstream import action
 from django.contrib.auth.models import update_last_login
@@ -1154,6 +1155,9 @@ class OfficeViewSet(ModelViewSet):
 class AgentViewSet(ModelViewSet):
     queryset = Agent.objects.all()
     serializer_class = AgentSerializer
+
+    filter_backends = (filters.SearchFilter,)
+    search_fields = ["name"]  # Allow searching by the office name
 
     @rest_action(detail=True, methods=["post"])
     def change_status(self, request, *args, **kwargs):
