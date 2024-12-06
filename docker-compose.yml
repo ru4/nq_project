@@ -20,12 +20,6 @@ services:
       - nq_net
     depends_on:
       - db
-  #    healthcheck:
-  #      test: [ "CMD-SHELL", "curl -f http://web:8000/admin/ || exit 1" ]
-  #      interval: 10s
-  #      timeout: 5s
-  #      retries: 3
-  #      start_period: 30s
 
   nginx:
     image: nginx
@@ -48,14 +42,6 @@ services:
     networks:
       - nq_net
 
-  #    healthcheck:
-  #      test: [ "CMD-SHELL", "curl -f http://localhost/ || exit 1" ]
-  #      interval: 10s
-  #      timeout: 5s
-  #      retries: 3
-  #      start_period: 30s
-
-
   db:
     build:
       context: ./db
@@ -75,15 +61,22 @@ services:
     networks:
       - nq_net
 
-  #    healthcheck:
-  #      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
-  #      interval: 10s
-  #      timeout: 5s
-  #      retries: 3
-  #      start_period: 30s
+  ####################################################################################################
+  # Portainer
+  ####################################################################################################
+  portainer:
+    image: portainer/portainer-ce:latest # Use the Community Edition
+    container_name: portainer
+    restart: always
+    ports:
+      - "9000:9000" # Port for accessing the Portainer UI
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock # To manage the Docker daemon
+      - portainer_data:/data # Persistent storage for Portainer
 
-
-  #to sync media
+  ####################################################################################################
+  # to sync media
+  ####################################################################################################
   rclone0:
     image: rclone/rclone:latest
     volumes:
@@ -93,7 +86,9 @@ services:
     environment:
       - RCLONE_CONFIG=/backup/rclone.conf
 
-  #to sync db
+  ####################################################################################################
+  # to sync db
+  ####################################################################################################
   rclone1:
     image: rclone/rclone:latest
     volumes:
@@ -102,17 +97,11 @@ services:
     command: [ "copy", "--verbose", "--log-file=/backup/logs/rclone.log", "/db_backup", "DigitalOceanSaber:saberbackup/db_backups" ]
     environment:
       - RCLONE_CONFIG=/backup/rclone.conf
-#  cleanup:
-#    image: alpine:latest
-#    volumes:
-#      - ./backup/db:/db_backups
-#    entrypoint: [ "sh", "-c", "while true; do find /db_backups -type f -mtime +7 -exec rm -f {} \\; && sleep 86400; done" ]
-#    restart: unless-stopped
-
 
 volumes:
   static_volume:
   db_volume:
+  portainer_data:
 
   ext_media_volume:
     external: true
