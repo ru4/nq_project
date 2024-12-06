@@ -1,7 +1,10 @@
+.devcontainer
+.idea
+/vscode
 /nq/media/
+/nq/static/
 /backup/db/*
 !/backup/db/.gitkeep
 /backup/logs/*
 !/backup/logs/.gitkeep
 nq/.*
-
