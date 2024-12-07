@@ -67,15 +67,10 @@ RUN mkdir -p /home/nq
 RUN groupadd -r nq && useradd -r -g nq nq
 
 # Create the appropriate directories
-ENV HOME=/home/nq
 
-RUN mkdir -p $HOME/backup/nq \
-    $HOME/backup/db \
-    $HOME/log \
-    $HOME/media/clients \
-    $HOME/static \
-    $HOME/db
-
+RUN mkdir -p $HOME/media/clients \
+    && mkdir -p $HOME/media/attachment \
+    && mkdir -p $HOME/static
 # Set work directory
 WORKDIR $HOME
 
