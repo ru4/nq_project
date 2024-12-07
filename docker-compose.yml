@@ -62,19 +62,6 @@ services:
       - nq_net
 
   ####################################################################################################
-  # Portainer
-  ####################################################################################################
-  portainer:
-    image: portainer/portainer-ce:latest # Use the Community Edition
-    container_name: portainer
-    restart: always
-    ports:
-      - "9000:9000" # Port for accessing the Portainer UI
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock # To manage the Docker daemon
-      - portainer_data:/data # Persistent storage for Portainer
-
-  ####################################################################################################
   # to sync media
   ####################################################################################################
   rclone0:
