@@ -66,6 +66,9 @@ RUN mkdir -p /home/nq
 # Create the app user
 RUN groupadd -r nq && useradd -r -g nq nq
 
+# Set home directory
+ENV HOME=/home/nq
+
 # Create the appropriate directories
 
 RUN mkdir -p $HOME/media/clients \

@@ -1,14 +1,18 @@
 .devcontainer
 .idea
 .vscode
+
 /nq/media/
 /nq/static/
+
 /backup/db/*
 !/backup/db/.gitkeep
 /backup/logs/*
 !/backup/logs/.gitkeep
+
 nq/.*
+!nq/.dockerignore
 
 # Byte-compiled files
-/nq/*.py[cod]
+/nq/*.pyc
 __pycache__/
