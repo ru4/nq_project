@@ -67,6 +67,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.locale.LocaleMiddleware",
+    "main_site.middlewares.role_middleware.RoleMiddleware",  # Ensure this path matches your project structure
 ]
 
 ROOT_URLCONF = "nq.urls"
