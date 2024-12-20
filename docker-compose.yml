@@ -25,9 +25,9 @@ services:
     image: nginx
     container_name: nq_nginx
     volumes:
-      - static_volume:/usr/share/nginx/html/static:ro
-      - ext_media_volume:/usr/share/nginx/html/media:ro
-      - ext_web_data:/usr/share/nginx/html:ro
+      - static_volume:/usr/share/nginx/html/static
+      - ext_media_volume:/usr/share/nginx/html/media
+      - ext_web_data:/usr/share/nginx/html
       - ./nginx/proxy.conf:/etc/nginx/proxy.conf:ro
       - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
 
