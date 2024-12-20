@@ -476,6 +476,10 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
         self._check_passport_no_integrity(serializer)
 
         instance = serializer.instance
+
+        if instance.status == 0:
+            raise ValidationError({"detail": "لا يمكنك تعديل عميل محظور!"})
+
         changed_fields = self._get_changed_fields(serializer, instance)
 
         # Determine if the update can bypass moderation
@@ -585,6 +589,9 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
 
     def perform_create(self, serializer):
         client = serializer.validated_data["client"]
+        if client.status == 0:
+            raise ValidationError({"detail": "لا يمكنك انشاء عينة لعميل محظور!"})
+
         today = date.today()
         if ClientHeight.objects.filter(client=client, created__date=today).exists():
             raise ValidationError({"detail": "تم اخذ عينة للعميل بالفعل!"})
@@ -600,6 +607,10 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
             return instance
 
     def perform_update(self, serializer):
+        client = serializer.validated_data["client"]
+        if client.status == 0:
+            raise ValidationError({"detail": "لا يمكنك تعديل عينة لعميل محظور!"})
+
         with transaction.atomic():
             instance = serializer.save(modified_by=self.request.user)
             action.send(
@@ -640,39 +651,40 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
         ]
 
     def perform_create(self, serializer):
+
+        is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
+
+        # to check if there is already a report with the same blood sample:
+        height_blood_sample_uid = serializer.initial_data.get("height_blood_sample_uid")
+
+        report_client = ClientHeight.objects.get(
+            blood_test_uid=height_blood_sample_uid
+        ).client
+
+        if report_client.status == 0:
+            raise ValidationError({"detail": "لا يمكنك انشاء فحص لعميل محظور!"})
+
+        if Report.objects.filter(
+            height_blood_client__blood_test_uid=height_blood_sample_uid
+        ).exists():
+            raise ValidationError({"detail": "يوجد بالفعل فحص لنفس هذه العينة!"})
+
+        # if user.groups.filter(name='doctor').exists():
+        serializer.validated_data["report_doctor2"] = self.request.user
+
+        # this is the blood sample
+        height_blood_client = ClientHeight.objects.get(
+            blood_test_uid=height_blood_sample_uid
+        )
+
+        serializer.validated_data["report_client"] = report_client
+        serializer.validated_data["height_blood_client"] = height_blood_client
+
+        if not is_admin:
+            serializer.validated_data["report_date"] = (
+                height_blood_client.created.date()
+            )
         with transaction.atomic():
-            is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
-
-            # to check if there is already a report with the same blood sample:
-            height_blood_sample_uid = serializer.initial_data.get(
-                "height_blood_sample_uid"
-            )
-
-            if Report.objects.filter(
-                height_blood_client__blood_test_uid=height_blood_sample_uid
-            ).exists():
-                raise ValidationError({"detail": "يوجد بالفعل فحص لنفس هذه العينة!"})
-
-            # if user.groups.filter(name='doctor').exists():
-            serializer.validated_data["report_doctor2"] = self.request.user
-
-            report_client = ClientHeight.objects.get(
-                blood_test_uid=height_blood_sample_uid
-            ).client
-
-            # this is the blood sample
-            height_blood_client = ClientHeight.objects.get(
-                blood_test_uid=height_blood_sample_uid
-            )
-
-            serializer.validated_data["report_client"] = report_client
-            serializer.validated_data["height_blood_client"] = height_blood_client
-
-            if not is_admin:
-                serializer.validated_data["report_date"] = (
-                    height_blood_client.created.date()
-                )
-
             test = serializer.save(created_by=self.request.user)
             action.send(
                 self.request.user,
@@ -680,14 +692,26 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
                 action_object=test,
                 target=test.report_client,
             )
-            return test
+        return test
 
     def perform_update(self, serializer):
+
+        is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
+        # only admin can add custom report date
+        if not is_admin:
+            serializer.validated_data.pop("report_date", None)
+
+        # to check if there is already a report with the same blood sample:
+        height_blood_sample_uid = serializer.initial_data.get("height_blood_sample_uid")
+
+        report_client = ClientHeight.objects.get(
+            blood_test_uid=height_blood_sample_uid
+        ).client
+
+        if report_client.status == 0:
+            raise ValidationError({"detail": "لا يمكنك انشاء فحص لعميل محظور!"})
+
         with transaction.atomic():
-            is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
-            # only admin can add custom report date
-            if not is_admin:
-                serializer.validated_data.pop("report_date", None)
 
             instance = serializer.instance
             action.send(
@@ -697,8 +721,8 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
                 target=instance.report_client,
             )
 
-            # Call the super method to handle the actual update logic (moderation)
-            super().perform_update(serializer)
+        # Call the super method to handle the actual update logic (moderation)
+        super().perform_update(serializer)
 
 
 class TestsIssueReportViewSet(ModelViewSet):
@@ -809,6 +833,8 @@ class TestsIssueReportViewSet(ModelViewSet):
         # Check if the associated client has all required fields non-empty
         report = serializer.validated_data["report"]
         client = report.report_client
+        if client.status == 0:
+            raise ValidationError({"detail": "لا يمكنك انشاء تقرير لعميل محظور!"})
 
         if not self.check_all_client_details(client):
             raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
