@@ -743,15 +743,20 @@ class TestsIssueReportViewSet(ModelViewSet):
             ip = self.request.META.get("REMOTE_ADDR")
         return ip
 
+    # the report visible publicly
     @rest_action(detail=True, methods=["post"])
     def report_out(self, request, *args, **kwargs):
 
         pin = request.data.get("pin")
         issue_uid = self.kwargs.get("issue_uid")
         # Do something with pin and auth
-        try:
-            issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
-        except Exception as e:
+
+        issue = (
+            TestsIssueReport.objects.exclude(status=0)
+            .filter(issue_uid=issue_uid, random_pin=pin)
+            .first()
+        )
+        if not issue:
             raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
 
         ip = self.get_client_ip()
