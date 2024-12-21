@@ -702,11 +702,9 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
             serializer.validated_data.pop("report_date", None)
 
         # to check if there is already a report with the same blood sample:
-        height_blood_sample_uid = serializer.initial_data.get("height_blood_sample_uid")
+        report_client_id = serializer.initial_data.get("report_client")
 
-        report_client = ClientHeight.objects.get(
-            blood_test_uid=height_blood_sample_uid
-        ).client
+        report_client = Client.objects.get(pk=report_client_id)
 
         if report_client.status == 0:
             raise ValidationError({"detail": "لا يمكنك انشاء فحص لعميل محظور!"})
