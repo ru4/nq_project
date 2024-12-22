@@ -4,44 +4,60 @@ from rest_framework.routers import DefaultRouter
 from .serializers_views import *
 
 router = DefaultRouter()
-router.register(r'doctor-list', DoctorViewSetForFormList, basename='doctor-list')
-router.register(r'sample', ClientHeightViewSet, basename='sample')
+router.register(r"doctor-list", DoctorViewSetForFormList, basename="doctor-list")
+router.register(r"sample", ClientHeightViewSet, basename="sample")
 # router.register(r'doctor', DoctorViewSet, basename='doctor')
-router.register(r'client', ClientViewSet, basename='client')
-router.register(r'client-logs', ClientActionViewSet, basename='client-logs')
+router.register(r"client", ClientViewSet, basename="client")
+router.register(r"client-logs", ClientActionViewSet, basename="client-logs")
 
-router.register(r'report', ReportViewSet, basename='report')
-router.register(r'report-issue', TestsIssueReportViewSet, basename='report-issue')
-router.register(r'user', UserViewSet, basename='user')
-router.register(r'activity', ActionViewSet, basename='activity')
-router.register(r'client-without-bloodtest', ClientsWithoutClientHeightViewSet, basename='client-without-bloodtest')
-router.register(r'client-without-testreport', ClientsWithoutTestReport, basename='client-without-testreport')
+router.register(r"report", ReportViewSet, basename="report")
+router.register(r"report-issue", TestsIssueReportViewSet, basename="report-issue")
+router.register(r"user", UserViewSet, basename="user")
+router.register(r"activity", ActionViewSet, basename="activity")
+router.register(
+    r"client-without-bloodtest",
+    ClientsWithoutClientHeightViewSet,
+    basename="client-without-bloodtest",
+)
+router.register(
+    r"client-without-testreport",
+    ClientsWithoutTestReport,
+    basename="client-without-testreport",
+)
 
-router.register(r'internal-note', InternalNoteViewSet, basename='internal-note')
+router.register(r"internal-note", InternalNoteViewSet, basename="internal-note")
 
-router.register(r'office', OfficeViewSet, basename='office')
-router.register(r'agent', AgentViewSet, basename='agent')
+router.register(r"office", OfficeViewSet, basename="office")
+router.register(r"agent", AgentViewSet, basename="agent")
 
-router.register(r'moderations', ModerationViewSet, basename='moderation')
+router.register(r"moderations", ModerationViewSet, basename="moderation")
 
 urlpatterns = [
-
-    path('place-of-issue-choices/', PlaceOfIssueChoicesView.as_view(), name='place-of-issue-choices'),
-
-    path('report-default-values/', ReportDefaultValues.as_view()),
-
-    path('count-per-day/', ClientReportCountPerDay.as_view(), name='count-per-day'),
-
-    path('choices/', ChoicesInfo.as_view(), name='choices'),
-
-    re_path(r'^totp/create/$', TOTPCreateView.as_view(), name='totp-create'),
+    path(
+        "client-by/",
+        ClientByOfficeAgentViewSet.as_view({"get": "list"}, name="client-by"),
+        name="client-by",
+    ),
+    path(
+        "place-of-issue-choices/",
+        PlaceOfIssueChoicesView.as_view(),
+        name="place-of-issue-choices",
+    ),
+    path("report-default-values/", ReportDefaultValues.as_view()),
+    path("count-per-day/", ClientReportCountPerDay.as_view(), name="count-per-day"),
+    path("choices/", ChoicesInfo.as_view(), name="choices"),
+    re_path(r"^totp/create/$", TOTPCreateView.as_view(), name="totp-create"),
     # this is not token but otp
-    re_path(r'^totp/login/(?P<token>[0-9]{6})/$', TOTPVerifyView.as_view(), name='totp-login'),
+    re_path(
+        r"^totp/login/(?P<token>[0-9]{6})/$",
+        TOTPVerifyView.as_view(),
+        name="totp-login",
+    ),
 ]
 
 urlpatterns += [
-    path('all-counts/', AllCountsView.as_view()),
-    path('upgrade/', Upgrade.as_view())
+    path("all-counts/", AllCountsView.as_view()),
+    path("upgrade/", Upgrade.as_view()),
 ]
 
 urlpatterns += router.urls

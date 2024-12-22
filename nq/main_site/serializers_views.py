@@ -946,6 +946,34 @@ class ClientActionViewSet(ModelViewSet):
         ]
 
 
+class ClientByOfficeAgentViewSet(ModelViewSet):
+    queryset = Client.objects.all()
+    serializer_class = ClientSerializer
+    filter_backends = [CustomSearchFilter, DjangoFilterBackend]
+    filterset_fields = ["office", "agent"]
+
+    def get_queryset(self):
+
+        queryset = self.queryset
+        from_date = self.request.GET.get("fromDate")
+        to_date = self.request.GET.get("toDate")
+
+        if from_date:
+            queryset = queryset.filter(created__gte=from_date)
+
+        if to_date:
+            queryset = queryset.filter(created__lte=to_date)
+
+        return queryset
+
+    def get_permissions(self):
+        return [
+            permissions.IsAuthenticated(),
+            app_permissions.IsOtpVerified(),
+            app_permissions.IsAdmin(),
+        ]
+
+
 class ActionViewSet(ModelViewSet):
     queryset = Action.objects.all()
     serializer_class = ActionSerializer
