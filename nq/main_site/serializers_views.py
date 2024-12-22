@@ -8,7 +8,7 @@ from django.db.models import Exists, OuterRef, Count
 from django.db.models.fields import NOT_PROVIDED
 from django.db.models.functions import TruncDate
 from django.utils.translation import gettext_lazy as _
-from django_countries import countries
+
 from django_filters.rest_framework import DjangoFilterBackend
 from moderation.constants import MODERATION_STATUS_PENDING
 from rest_framework import filters
@@ -53,16 +53,19 @@ class ModerationViewSetMixin:
             if isinstance(
                 field_value, (date, datetime)
             ):  # Convert date and datetime fields
-                proposed_data[field_name] = (
-                    field_value.isoformat()
-                )  # Convert to string (ISO 8601)
+                proposed_data[field_name] = [
+                    field_value.isoformat(),
+                    getattr(instance, field_name).isoformat(),
+                ]
+                # Convert to string (ISO 8601)
             # Handle ForeignKey fields
             elif isinstance(
                 field_value, models.Model
             ):  # If it's a ForeignKey (or any model instance)
-                proposed_data[field_name] = (
-                    field_value.pk
-                )  # Serialize by using the primary key
+                proposed_data[field_name] = [
+                    field_value.pk,
+                    getattr(instance, field_name).pk,
+                ]  # Serialize by using the primary key
             # Handle ImageField/FileField
             elif isinstance(
                 field_value, InMemoryUploadedFile
@@ -81,7 +84,13 @@ class ModerationViewSetMixin:
                 # file_url = default_storage.url(temp_name)  # Get the file URL
 
                 # Use the generated URL in the proposed data
-                proposed_data[field_name] = temp_name
+                proposed_data[field_name] = [
+                    temp_name,
+                    getattr(instance, field_name).name,
+                ]
+
+            else:
+                proposed_data[field_name] = [field_value, getattr(instance, field_name)]
 
         # Create a Moderation entry
         content_type = ContentType.objects.get_for_model(instance)
@@ -117,6 +126,37 @@ class ModerationViewSet(ModelViewSet):
             )  # Extract the IDs of the latest entries
         )
         return Moderation.objects.filter(id__in=latest_moderations)
+
+    @rest_action(detail=False, methods=["get"], url_path="for-content-object")
+    def for_content_object(self, request):
+        """Retrieve all moderations for a specific content object."""
+        content_type_id = request.query_params.get("content_type_id")
+        object_id = request.query_params.get("object_id")
+
+        if not content_type_id or not object_id:
+            return Response(
+                {"error": "Both 'content_type_id' and 'object_id' are required."},
+                status=400,
+            )
+
+        try:
+            content_type = ContentType.objects.get(id=content_type_id)
+        except ContentType.DoesNotExist:
+            raise ValidationError({"detail": _("Invalid content_type_id provided")})
+
+        #####
+        queryset = Moderation.objects.filter(
+            content_type=content_type, object_id=object_id
+        )
+
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
     @rest_action(detail=True, methods=["post"])
     def approve(self, request, pk=None):
@@ -1084,7 +1124,7 @@ class ChoicesInfo(APIView):
         """
         Return a list of all users.
         """
-        nationality = countries.countries
+        nationality = COUNTRIES
         place_of_issue = {value: name for value, name in place_of_issue_CHOICES}
         marital_status = {value: name for value, name in marital_status_CHOICES}
         fittness = {value: name for value, name in fittness_CHOICES}

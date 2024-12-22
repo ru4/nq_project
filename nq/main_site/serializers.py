@@ -3,8 +3,6 @@ import json
 from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
 from django.core import serializers as djs
-from django_countries.serializers import CountryFieldMixin
-from moderation import moderation
 from rest_framework import serializers
 
 
@@ -53,45 +51,41 @@ class ModerationSerializer(serializers.ModelSerializer):
     def get_proposed_data(self, obj):
         model_class = obj.content_type.model_class()
         proposed_data = obj.proposed_data
-
-        # Fetch the original object instance
-        original_instance = model_class.objects.get(pk=obj.object_id)
+        # proposed_data = {key: values[0] for key, values in proposed_data.items()}
+        # proposed_data = {
+        #     key: values[0] if isinstance(values, (list, tuple)) else values
+        #     for key, values in proposed_data.items()
+        # }
 
         changes = {}
 
         # Iterate over proposed data fields and compare with the original data
-        for field, new_value in proposed_data.items():
+        for field, value in proposed_data.items():
             # Get the field definition
             field_obj = model_class._meta.get_field(field)
-            old_value = None
 
             # Get the original value for comparison if the original instance exists
-            if original_instance:
-                if isinstance(field_obj, (FileField, ImageField)):
-                    # Extract the file URL or None if no file is present
-                    file_obj = getattr(original_instance, field, None)
-                    old_value = file_obj.url if file_obj else None
-                    new_value = f"{settings.MEDIA_URL}{new_value}"
-
-                elif isinstance(field_obj, (DateField, DateTimeField)):
-                    # Format date to 'YYYY-MM-DD' for comparison
-                    old_value = getattr(original_instance, field, None)
-                    if old_value:
-                        old_value = old_value.strftime("%Y-%m-%d")  # Convert to string
-
-                else:
-                    old_value = getattr(original_instance, field, None)
+            if isinstance(field_obj, (FileField, ImageField)):
+                # Extract the file URL or None if no file is present
+                old_value = f"{settings.MEDIA_URL}{value[1]}"
+                new_value = f"{settings.MEDIA_URL}{value[0]}"
 
             # Handle ForeignKey fields
             if isinstance(field_obj, models.ForeignKey):
-                if old_value is not None:
-                    old_value = str(
-                        old_value
-                    )  # Convert ForeignKey to its string representation
-                if new_value is not None:
+                if value[1] is not None:
                     try:
                         related_instance = field_obj.related_model.objects.get(
-                            id=new_value
+                            id=value[1]
+                        )
+                        new_value = str(
+                            related_instance
+                        )  # Use the string representation of the new related instance
+                    except field_obj.related_model.DoesNotExist:
+                        new_value = None
+                if value[1] is not None:
+                    try:
+                        related_instance = field_obj.related_model.objects.get(
+                            id=value[0]
                         )
                         new_value = str(
                             related_instance
@@ -102,20 +96,15 @@ class ModerationSerializer(serializers.ModelSerializer):
             # Handle fields with choices
             elif hasattr(field_obj, "choices") and field_obj.choices:
                 choices_dict = dict(field_obj.choices)
-                old_value = (
-                    choices_dict.get(old_value, old_value)
-                    if old_value is not None
-                    else None
-                )
-                new_value = (
-                    choices_dict.get(new_value, new_value)
-                    if new_value is not None
-                    else None
-                )
+                old_value = choices_dict.get(value[1])
+                new_value = choices_dict.get(value[0])
 
+            else:
+                old_value = value[1] if value[1] is not None else None
+                new_value = value[0] if value[0] is not None else None
             # Add to the changes dictionary if there's a difference
             # Skip unchanged fields (including dates and any other fields)
-            if old_value == new_value:
+            if value[0] == value[1]:
                 continue
 
             # Get the field type
@@ -216,7 +205,7 @@ class UserSerializer(serializers.ModelSerializer):
         return True if device else False
 
 
-class ClientSerializer(CountryFieldMixin, serializers.ModelSerializer):
+class ClientSerializer(serializers.ModelSerializer):
     reports = serializers.StringRelatedField(many=True, read_only=True)
     heights = serializers.StringRelatedField(many=True, read_only=True)
     reports_count = serializers.SerializerMethodField(read_only=True)

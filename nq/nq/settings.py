@@ -47,7 +47,6 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework.authtoken",
     "main_site.apps.MainSiteConfig",
-    "django_countries",
     "corsheaders",
     "django_filters",
     "actstream",

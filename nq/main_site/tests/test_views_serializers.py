@@ -155,7 +155,9 @@ class TestClientViewSet(TestCase):
 
         # Check that the proposed data includes the updated photo (as an image file path or base64-encoded data)
         self.assertTrue(
-            moderation_instance.proposed_data["photo"].startswith("clients/fake_image")
+            moderation_instance.proposed_data["photo"][0].startswith(
+                "clients/fake_image"
+            )
         )
         # Expected photo path
 
