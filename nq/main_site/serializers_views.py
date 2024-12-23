@@ -8,6 +8,7 @@ from django.db.models import Exists, OuterRef, Count
 from django.db.models.fields import NOT_PROVIDED
 from django.db.models.functions import TruncDate
 from django.utils.translation import gettext_lazy as _
+from rest_framework.pagination import LimitOffsetPagination
 
 from django_filters.rest_framework import DjangoFilterBackend
 from moderation.constants import MODERATION_STATUS_PENDING
@@ -946,11 +947,28 @@ class ClientActionViewSet(ModelViewSet):
         ]
 
 
+# client statistics
 class ClientByOfficeAgentViewSet(ModelViewSet):
     queryset = Client.objects.all()
     serializer_class = ClientSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
     filterset_fields = ["office", "agent"]
+
+    # to set the pagination to 100 instead of the global 20
+    class CustomLimitPagination(LimitOffsetPagination):
+        default_limit = 100
+
+    pagination_class = CustomLimitPagination
+
+    def get_serializer(self, *args, **kwargs):
+        # Get the current offset from pagination
+        offset = 0
+        if self.paginator and self.request:
+            offset = self.paginator.get_offset(self.request)
+
+        kwargs["context"] = {"index_offset": offset + 1}  # Start from offset + 1
+        kwargs["many"] = True
+        return super().get_serializer(*args, **kwargs)
 
     def get_queryset(self):
 
