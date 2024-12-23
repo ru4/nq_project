@@ -950,7 +950,7 @@ class ClientActionViewSet(ModelViewSet):
 # client statistics
 class ClientByOfficeAgentViewSet(ModelViewSet):
     queryset = Client.objects.all()
-    serializer_class = ClientSerializer
+    serializer_class = ClientStatisticSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
     filterset_fields = ["office", "agent"]
 

@@ -206,8 +206,6 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class ClientSerializer(serializers.ModelSerializer):
-    index = serializers.SerializerMethodField()
-
     reports = serializers.StringRelatedField(many=True, read_only=True)
     heights = serializers.StringRelatedField(many=True, read_only=True)
     reports_count = serializers.SerializerMethodField(read_only=True)
@@ -269,6 +267,23 @@ class ClientSerializer(serializers.ModelSerializer):
 
     def get_reports_issues_count(self, obj):
         return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
+
+
+class ClientStatisticSerializer(serializers.ModelSerializer):
+    index = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Client
+        fields = [
+            "index",
+            "id",
+            "name",
+            "mobile",
+            "passport_no",
+            "dob",
+            "created",
+            "moderation_status",
+        ]
 
     def get_index(self, obj):
         if hasattr(self, "_index"):
