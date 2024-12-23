@@ -284,6 +284,7 @@ class ClientStatisticSerializer(serializers.ModelSerializer):
             "created",
             "moderation_status",
         ]
+        read_only = True  # Makes all fields read-only
 
     def get_index(self, obj):
         if hasattr(self, "_index"):
