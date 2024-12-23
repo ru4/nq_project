@@ -81,7 +81,7 @@ services:
     volumes:
       - ./backup/:/backup
       - ./backup/db:/db_backups
-    command: [ "copy", "--verbose", "--log-file=/backup/logs/rclone.log", "/db_backup", "DigitalOceanSaber:saberbackup/db_backups" ]
+    command: [ "copy", "--verbose", "--log-file=/backup/logs/rclone.log", "/db_backups", "DigitalOceanSaber:saberbackup/db_backups" ]
     environment:
       - RCLONE_CONFIG=/backup/rclone.conf
 
