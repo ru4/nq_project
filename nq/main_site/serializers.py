@@ -64,11 +64,13 @@ class ModerationSerializer(serializers.ModelSerializer):
             # Get the field definition
             field_obj = model_class._meta.get_field(field)
 
+            ## value[1] is the original value, value[0] is the proposed value
+
             # Get the original value for comparison if the original instance exists
             if isinstance(field_obj, (FileField, ImageField)):
                 # Extract the file URL or None if no file is present
-                old_value = f"{settings.MEDIA_URL}{value[1]}"
-                new_value = f"{settings.MEDIA_URL}{value[0]}"
+                old_value = f"{settings.MEDIA_URL}{value[1]}" if value[1] else None
+                new_value = f"{settings.MEDIA_URL}{value[0]}" if value[0] else None
 
             # Handle ForeignKey fields
             elif isinstance(field_obj, models.ForeignKey):
@@ -100,8 +102,8 @@ class ModerationSerializer(serializers.ModelSerializer):
                 new_value = choices_dict.get(value[0])
 
             else:
-                old_value = value[1] if value[1] is not None else None
-                new_value = value[0] if value[0] is not None else None
+                old_value = value[1] if value[1] else None
+                new_value = value[0] if value[0] else None
             # Add to the changes dictionary if there's a difference
             # Skip unchanged fields (including dates and any other fields)
             if value[0] == value[1]:
