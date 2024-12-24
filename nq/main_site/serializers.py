@@ -411,7 +411,10 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
         # First, get the default representation of the instance
         representation = super().to_representation(instance)
 
+        # Get client_data dictionary
         client_data = representation.get("client_data", {})
+
+        # Define the keys to exclude
         keys_to_exclude = [
             "reports",
             "created",
@@ -425,11 +428,25 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
             "status",
         ]
 
+        # Filter client_data
         filtered_client_data = {
             key: value
             for key, value in client_data.items()
             if key not in keys_to_exclude
         }
+
+        # Map the nationality code to the country name
+        country_dict = dict(
+            COUNTRIES
+        )  # Replace `YourModel` with your actual model name
+        nationality_code = filtered_client_data.get("nationality")
+
+        if nationality_code in country_dict:
+            filtered_client_data["nationality"] = country_dict[
+                nationality_code
+            ]  # Replace code with name
+
+        # Update the representation
         representation["client_data"] = filtered_client_data
 
         return representation
