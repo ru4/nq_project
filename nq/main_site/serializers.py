@@ -72,7 +72,7 @@ class ModerationSerializer(serializers.ModelSerializer):
 
             # Handle ForeignKey fields
             if isinstance(field_obj, models.ForeignKey):
-                if value[1] is not None:
+                if value[1] is not None or value[0] is not None:
                     try:
                         related_instance = field_obj.related_model.objects.get(
                             id=value[1]
@@ -82,7 +82,7 @@ class ModerationSerializer(serializers.ModelSerializer):
                         )  # Use the string representation of the new related instance
                     except field_obj.related_model.DoesNotExist:
                         new_value = None
-                if value[1] is not None:
+                if value[1] is not None or value[0] is not None:
                     try:
                         related_instance = field_obj.related_model.objects.get(
                             id=value[0]

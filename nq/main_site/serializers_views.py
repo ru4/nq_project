@@ -56,16 +56,20 @@ class ModerationViewSetMixin:
             ):  # Convert date and datetime fields
                 proposed_data[field_name] = [
                     field_value.isoformat(),
-                    getattr(instance, field_name).isoformat(),
+                    getattr(
+                        getattr(instance, field_name, None), "isoformat", lambda: None
+                    )(),
                 ]
                 # Convert to string (ISO 8601)
             # Handle ForeignKey fields
             elif isinstance(
                 field_value, models.Model
             ):  # If it's a ForeignKey (or any model instance)
+                # a = getattr(instance, field_name).pk
+
                 proposed_data[field_name] = [
                     field_value.pk,
-                    getattr(instance, field_name).pk,
+                    getattr(getattr(instance, field_name, None), "pk", None),
                 ]  # Serialize by using the primary key
             # Handle ImageField/FileField
             elif isinstance(
