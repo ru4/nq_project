@@ -441,8 +441,8 @@ class Moderation(models.Model):
             status="pending",  # Filter only pending moderation objects
         ).exclude(id=self.id).update(status="rejected")
 
-    # def __str__(self):
-    #     return self.content_object
+    def __str__(self):
+        return self.content_object
 
     class Meta:
         ordering = ["-id"]
