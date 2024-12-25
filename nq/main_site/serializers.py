@@ -51,11 +51,6 @@ class ModerationSerializer(serializers.ModelSerializer):
     def get_proposed_data(self, obj):
         model_class = obj.content_type.model_class()
         proposed_data = obj.proposed_data
-        # proposed_data = {key: values[0] for key, values in proposed_data.items()}
-        # proposed_data = {
-        #     key: values[0] if isinstance(values, (list, tuple)) else values
-        #     for key, values in proposed_data.items()
-        # }
 
         changes = {}
 
@@ -79,12 +74,11 @@ class ModerationSerializer(serializers.ModelSerializer):
                         related_instance = field_obj.related_model.objects.get(
                             id=value[1]
                         )
-                        new_value = str(
+                        old_value = str(
                             related_instance
                         )  # Use the string representation of the new related instance
                     except field_obj.related_model.DoesNotExist:
-                        new_value = None
-                if value[1] or value[0]:
+                        old_value = None
                     try:
                         related_instance = field_obj.related_model.objects.get(
                             id=value[0]
