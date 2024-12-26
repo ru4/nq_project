@@ -69,25 +69,22 @@ class ModerationSerializer(serializers.ModelSerializer):
 
             # Handle ForeignKey fields
             elif isinstance(field_obj, models.ForeignKey):
-                if value[1] or value[0]:
-                    try:
-                        related_instance = field_obj.related_model.objects.get(
-                            id=value[1]
-                        )
-                        old_value = str(
-                            related_instance
-                        )  # Use the string representation of the new related instance
-                    except field_obj.related_model.DoesNotExist:
-                        old_value = None
-                    try:
-                        related_instance = field_obj.related_model.objects.get(
-                            id=value[0]
-                        )
-                        new_value = str(
-                            related_instance
-                        )  # Use the string representation of the new related instance
-                    except field_obj.related_model.DoesNotExist:
-                        new_value = None
+
+                try:
+                    related_instance = field_obj.related_model.objects.get(id=value[1])
+                    old_value = str(
+                        related_instance
+                    )  # Use the string representation of the new related instance
+                except field_obj.related_model.DoesNotExist:
+                    old_value = None
+
+                try:
+                    related_instance = field_obj.related_model.objects.get(id=value[0])
+                    new_value = str(
+                        related_instance
+                    )  # Use the string representation of the new related instance
+                except field_obj.related_model.DoesNotExist:
+                    new_value = None
 
             # Handle fields with choices
             elif hasattr(field_obj, "choices") and field_obj.choices:
