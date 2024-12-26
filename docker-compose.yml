@@ -61,29 +61,6 @@ services:
     networks:
       - nq_net
 
-  ####################################################################################################
-  # to sync media
-  ####################################################################################################
-  rclone0:
-    image: rclone/rclone:latest
-    volumes:
-      - ./nq/media:/media
-      - ./backup:/backup
-    command: [ "copy", "--verbose", "--log-file=/backup/logs/rclone.log", "/media", "DigitalOceanSaber:saberbackup/media" ]
-    environment:
-      - RCLONE_CONFIG=/backup/rclone.conf
-  ####################################################################################################
-  # to sync db
-  ####################################################################################################
-  rclone1:
-    image: rclone/rclone:latest
-    volumes:
-      - ./backup/:/backup
-      - ./backup/db:/db_backups
-    command: [ "copy", "--verbose", "--log-file=/backup/logs/rclone.log", "/db_backups", "DigitalOceanSaber:saberbackup/db_backups" ]
-    environment:
-      - RCLONE_CONFIG=/backup/rclone.conf
-
 volumes:
   static_volume:
   db_volume:
