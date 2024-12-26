@@ -27,7 +27,7 @@ fi
 # Check if the command already exists in cron
 if ! crontab -l | grep -q "$COMMAND2"; then
   # Add the command to cron if it doesn't exist
-  crontab -l | { cat; echo "60 * * * * $COMMAND2"; } | crontab -
+  crontab -l | { cat; echo "40 * * * * $COMMAND2"; } | crontab -
 fi
 
 # Check if the command already exists in cron
