@@ -4,7 +4,7 @@
 WORK_DIR="/home/ubuntu/nq_project"
 
 #backup media files
-COMMAN1="rclone copy --verbose --log-file=/home/ubuntu/nq_project/backup/logs/rclone.log /home/ubuntu/nq_project/nq/media DigitalOceanSaber:saberbackup/media"
+COMMAND1="rclone copy --verbose --log-file=/home/ubuntu/nq_project/backup/logs/rclone.log /home/ubuntu/nq_project/nq/media DigitalOceanSaber:saberbackup/media"
 
 #backup db files
 COMMAND2="rclone copy --verbose --log-file=/home/ubuntu/nq_project/backup/logs/rclone.log /home/ubuntu/nq_project/backup/db DigitalOceanSaber:saberbackup/db_backups" 
