@@ -454,10 +454,7 @@ class Moderation(models.Model):
         ).exclude(id=self.id).update(status="rejected")
 
     def __str__(self):
-        try:
-            return self.content_object.name or self.content_object.id
-        except:
-            return "self.content_object.id"
+        return f"{self.content_object} - {self.content_object._meta.model_name}"
 
     class Meta:
         ordering = ["-id"]
