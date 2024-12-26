@@ -10,7 +10,7 @@ services:
     # restart: always
     volumes:
       - static_volume:/home/nq/static
-      - ext_media_volume:/home/nq/media
+      - ./nq/media:/home/nq/media
     ports:
       - 8000:8000
     env_file:
@@ -26,7 +26,7 @@ services:
     container_name: nq_nginx
     volumes:
       - static_volume:/usr/share/nginx/html/static
-      - ext_media_volume:/usr/share/nginx/html/media
+      - ./nq/media:/usr/share/nginx/html/media
       - ext_web_data:/usr/share/nginx/html
       - ./nginx/proxy.conf:/etc/nginx/proxy.conf:ro
       - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
@@ -67,12 +67,11 @@ services:
   rclone0:
     image: rclone/rclone:latest
     volumes:
-      - ext_media_volume:/media
+      - ./nq/media:/media
       - ./backup:/backup
     command: [ "copy", "--verbose", "--log-file=/backup/logs/rclone.log", "/media", "DigitalOceanSaber:saberbackup/media" ]
     environment:
       - RCLONE_CONFIG=/backup/rclone.conf
-
   ####################################################################################################
   # to sync db
   ####################################################################################################
@@ -89,9 +88,6 @@ volumes:
   static_volume:
   db_volume:
   portainer_data:
-
-  ext_media_volume:
-    external: true
 
   ext_web_data:
     external: true

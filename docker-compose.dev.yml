@@ -11,7 +11,7 @@ services:
     volumes:
       - ./nq:/home/nq
       - static_volume:/home/nq/static
-      - ext_media_volume:/home/nq/media
+      - ./nq/media:/home/nq/media
     ports:
       - 8000:8000
     env_file:
@@ -42,9 +42,6 @@ services:
 volumes:
   static_volume:
   db_volume:
-
-  ext_media_volume:
-    external: true
 
   ext_web_data:
     external: true
