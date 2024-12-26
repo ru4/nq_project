@@ -96,8 +96,8 @@ class ModerationSerializer(serializers.ModelSerializer):
                 new_value = choices_dict.get(value[0])
 
             else:
-                old_value = value[1] if value[1] else None
-                new_value = value[0] if value[0] else None
+                old_value = value[1]
+                new_value = value[0]
             # Add to the changes dictionary if there's a difference
             # Skip unchanged fields (including dates and any other fields)
             if value[0] == value[1]:

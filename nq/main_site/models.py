@@ -371,12 +371,22 @@ class Moderation(models.Model):
 
     created_by = models.ForeignKey(
         User,
-        related_name="%(class)s_reviewed_objs",
+        related_name="%(class)s_created_by_objs",
         on_delete=models.CASCADE,
         null=True,
         blank=True,
         db_index=True,
         verbose_name="أنشأه",
+    )
+
+    reviewed_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_reviewed_by_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="راجعه",
     )
 
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
@@ -388,7 +398,7 @@ class Moderation(models.Model):
         content_type = ContentType.objects.get_for_model(obj)
         return cls.objects.filter(content_type=content_type, object_id=obj.id)
 
-    def approve(self):
+    def approve(self, user):
         """Apply proposed changes and reset Client status."""
 
         # to remove the original data from the proposed data
@@ -413,6 +423,7 @@ class Moderation(models.Model):
 
             setattr(self.content_object, field, value)
 
+        self.reviewed_by = user
         self.content_object.moderation_status = 1  # Reset status after approval
         self.content_object.save()
 
@@ -426,7 +437,8 @@ class Moderation(models.Model):
         self.status = "approved"
         self.save()
 
-    def reject(self):
+    def reject(self, user):
+        self.reviewed_by = user
         self.content_object = self.content_object  # Retrieve the related object
         """Reject changes and reset Client status."""
         self.content_object.moderation_status = 1  # Reset status if rejected
@@ -442,7 +454,10 @@ class Moderation(models.Model):
         ).exclude(id=self.id).update(status="rejected")
 
     def __str__(self):
-        return self.content_object
+        try:
+            return self.content_object.name or self.content_object.id
+        except:
+            return "self.content_object.id"
 
     class Meta:
         ordering = ["-id"]

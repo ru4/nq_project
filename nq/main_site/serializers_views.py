@@ -168,7 +168,7 @@ class ModerationViewSet(ModelViewSet):
         moderation = self.get_object()
 
         with transaction.atomic():
-            moderation.approve()
+            moderation.approve(request.user)
             model_type = moderation.content_type.model_class().__name__.lower()
             action.send(
                 request.user,
@@ -182,7 +182,7 @@ class ModerationViewSet(ModelViewSet):
         moderation = self.get_object()
 
         with transaction.atomic():
-            moderation.reject()
+            moderation.reject(request.user)
             model_type = moderation.content_type.model_class().__name__.lower()
             action.send(
                 request.user,
