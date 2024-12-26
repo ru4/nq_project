@@ -41,39 +41,39 @@ class ModerationViewSetMixin:
 
     def perform_update(self, serializer):
         instance = self.get_object()
-
-        # Prepare proposed data and handle non-serializable fields (e.g., ForeignKey, Date/Datetime)
-        proposed_data = serializer.validated_data.copy()
+        proposed_data = {}
+        validated_data = serializer.validated_data
 
         # Exclude specific fields
         for field in self.excluded_fields:
             proposed_data.pop(field, None)
 
-        for field_name, field_value in proposed_data.items():
+        for field_name, new_value in validated_data.items():
             # Handle date and datetime fields
+            old_value = getattr(instance, field_name)
+            if new_value == old_value:
+                continue
+
             if isinstance(
-                field_value, (date, datetime)
+                new_value, (date, datetime)
             ):  # Convert date and datetime fields
                 proposed_data[field_name] = [
-                    field_value.isoformat(),
-                    getattr(
-                        getattr(instance, field_name, None), "isoformat", lambda: None
-                    )(),
+                    new_value.isoformat(),
+                    getattr(old_value, "isoformat", lambda: None)(),
                 ]
                 # Convert to string (ISO 8601)
             # Handle ForeignKey fields
             elif isinstance(
-                field_value, models.Model
+                new_value, models.Model
             ):  # If it's a ForeignKey (or any model instance)
-                # a = getattr(instance, field_name).pk
 
                 proposed_data[field_name] = [
-                    field_value.pk,
-                    getattr(getattr(instance, field_name, None), "pk", None),
+                    new_value.pk,
+                    getattr(old_value, "pk", None),
                 ]  # Serialize by using the primary key
             # Handle ImageField/FileField
             elif isinstance(
-                field_value, InMemoryUploadedFile
+                new_value, InMemoryUploadedFile
             ):  # If it's an uploaded file
                 # Backup the current file (original value)
                 # Create a temporary FileField to handle the file without altering the instance
@@ -84,18 +84,17 @@ class ModerationViewSetMixin:
 
                 # Use default storage to get the temporary file's URL
                 temp_name = default_storage.save(
-                    f"{upload_to}/{field_value.name}", field_value
+                    f"{upload_to}/{new_value.name}", new_value
                 )
-                # file_url = default_storage.url(temp_name)  # Get the file URL
 
                 # Use the generated URL in the proposed data
                 proposed_data[field_name] = [
                     temp_name,
-                    getattr(instance, field_name).name,
+                    old_value.name,
                 ]
 
             else:
-                proposed_data[field_name] = [field_value, getattr(instance, field_name)]
+                proposed_data[field_name] = [new_value, old_value]
 
         # Create a Moderation entry
         content_type = ContentType.objects.get_for_model(instance)
@@ -108,7 +107,6 @@ class ModerationViewSetMixin:
 
         # Set instance status to "under moderation"
         instance.moderation_status = 0
-        instance.modified_by = self.request.user
         instance.save()
 
         return instance

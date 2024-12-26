@@ -424,6 +424,7 @@ class Moderation(models.Model):
             setattr(self.content_object, field, value)
 
         self.reviewed_by = user
+        self.content_object.modified_by = self.created_by
         self.content_object.moderation_status = 1  # Reset status after approval
         self.content_object.save()
 

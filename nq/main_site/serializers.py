@@ -58,20 +58,27 @@ class ModerationSerializer(serializers.ModelSerializer):
         for field, value in proposed_data.items():
             # Get the field definition
             field_obj = model_class._meta.get_field(field)
+            old_value = value[1]
+            new_value = value[0]
 
             ## value[1] is the original value, value[0] is the proposed value
+
+            # Add to the changes dictionary if there's a difference
+            # Skip unchanged fields (including dates and any other fields)
+            if old_value == new_value:
+                continue
 
             # Get the original value for comparison if the original instance exists
             if isinstance(field_obj, (FileField, ImageField)):
                 # Extract the file URL or None if no file is present
-                old_value = f"{settings.MEDIA_URL}{value[1]}" if value[1] else None
-                new_value = f"{settings.MEDIA_URL}{value[0]}" if value[0] else None
+                old_value = f"{settings.MEDIA_URL}{old_value}" if old_value else None
+                new_value = f"{settings.MEDIA_URL}{new_value}" if new_value else None
 
             # Handle ForeignKey fields
             elif isinstance(field_obj, models.ForeignKey):
 
                 try:
-                    related_instance = field_obj.related_model.objects.get(id=value[1])
+                    related_instance = field_obj.related_model.objects.get(id=old_value)
                     old_value = str(
                         related_instance
                     )  # Use the string representation of the new related instance
@@ -79,7 +86,7 @@ class ModerationSerializer(serializers.ModelSerializer):
                     old_value = None
 
                 try:
-                    related_instance = field_obj.related_model.objects.get(id=value[0])
+                    related_instance = field_obj.related_model.objects.get(id=new_value)
                     new_value = str(
                         related_instance
                     )  # Use the string representation of the new related instance
@@ -89,16 +96,8 @@ class ModerationSerializer(serializers.ModelSerializer):
             # Handle fields with choices
             elif hasattr(field_obj, "choices") and field_obj.choices:
                 choices_dict = dict(field_obj.choices)
-                old_value = choices_dict.get(value[1])
-                new_value = choices_dict.get(value[0])
-
-            else:
-                old_value = value[1]
-                new_value = value[0]
-            # Add to the changes dictionary if there's a difference
-            # Skip unchanged fields (including dates and any other fields)
-            if value[0] == value[1]:
-                continue
+                old_value = choices_dict.get(old_value)
+                new_value = choices_dict.get(new_value)
 
             # Get the field type
             field_type = field_obj.get_internal_type()
