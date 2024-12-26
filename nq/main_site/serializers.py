@@ -74,6 +74,15 @@ class ModerationSerializer(serializers.ModelSerializer):
                 old_value = f"{settings.MEDIA_URL}{old_value}" if old_value else None
                 new_value = f"{settings.MEDIA_URL}{new_value}" if new_value else None
 
+                # Handle files in development
+                if settings.DEBUG:
+                    old_value = (
+                        f"http://localhost:8000{old_value}" if old_value else None
+                    )
+                    new_value = (
+                        f"http://localhost:8000{new_value}" if new_value else None
+                    )
+
             # Handle ForeignKey fields
             elif isinstance(field_obj, models.ForeignKey):
 
