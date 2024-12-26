@@ -573,7 +573,7 @@ class ReportSerializer(serializers.ModelSerializer):
 
 
 class InternalNoteSerializer(serializers.ModelSerializer):
-    created_by = serializers.CharField(read_only=True, source="by.username")
+    created_by = serializers.CharField(read_only=True, source="created_by.username")
 
     class Meta:
         model = InternalNote
