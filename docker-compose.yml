@@ -54,7 +54,6 @@ services:
       - 3306
     volumes:
       - db_volume:/var/lib/mysql
-      - ./backup/db:/db_backups
 
     env_file:
       - ./.env
