@@ -75,7 +75,8 @@ RUN mkdir -p $HOME/media/clients \
     && mkdir -p $HOME/media/attachment \
     && mkdir -p $HOME/static
 
-RUN chown -R nq:nq /home/nq/media
+RUN chown -R nq:nq $HOME/media
+RUN chmod -R u+rwX $HOME/media
 
 # Set work directory
 WORKDIR $HOME
