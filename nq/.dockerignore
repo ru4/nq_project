@@ -1,4 +1,5 @@
 /static
+/media
 *.pyc
 __pycache__/
 /.*
