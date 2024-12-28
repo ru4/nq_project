@@ -74,6 +74,9 @@ ENV HOME=/home/nq
 RUN mkdir -p $HOME/media/clients \
     && mkdir -p $HOME/media/attachment \
     && mkdir -p $HOME/static
+
+RUN chown -R nq:nq /home/nq/media
+
 # Set work directory
 WORKDIR $HOME
 
