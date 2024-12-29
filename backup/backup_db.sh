@@ -58,7 +58,21 @@ process_folder() {
     # If there are files, process them
     if [[ ${#ALL_FILES[@]} -gt 0 ]]; then
         # Move the oldest file older than AGE_LIMIT to DEST_DIR
-        OLD_FILES=($(find "$SRC_DIR" -type f -name '*.sql.gz' -not -newermt "$AGE_LIMIT" | sort))
+        OLD_FILES=()
+        for file in "${ALL_FILES[@]}"; do
+            # Extract the date from the filename (format db-YYYY-MM-DD-HHMMSS.sql.gz)
+            FILENAME=$(basename "$file")
+            FILE_DATE=$(echo "$FILENAME" | cut -d'-' -f2-4)  # Extract YYYY-MM-DD
+            FILE_TIMESTAMP=$(date -d "$FILE_DATE" +%s)
+            AGE_TIMESTAMP=$(date -d "$AGE_LIMIT" +%s)
+
+            # Compare timestamps
+            if [[ "$FILE_TIMESTAMP" -le "$AGE_TIMESTAMP" ]]; then
+                OLD_FILES+=("$file")
+            fi
+        done
+
+        # If there are old files, move the oldest one
         if [[ ${#OLD_FILES[@]} -gt 0 ]]; then
             OLDEST_FILE="${OLD_FILES[0]}"
             FILE_DATE=$(basename "$OLDEST_FILE" | cut -d'-' -f2-4)
@@ -80,11 +94,8 @@ process_folder() {
                 fi
             done
         fi
-
     fi
 }
-
-
 
 # Process Hourly -> Daily (delete everything but the latest 24 files in Hourly)
 process_folder "$HOURLY_DIR" "$DAILY_DIR" "$TODAY" "db-%s-%s.sql.gz" 24
