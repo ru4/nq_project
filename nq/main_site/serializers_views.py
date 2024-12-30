@@ -164,6 +164,10 @@ class ModerationViewSet(ModelViewSet):
     @rest_action(detail=True, methods=["post"])
     def approve(self, request, pk=None):
         moderation = self.get_object()
+        try:
+            target = moderation.content_object.report_client
+        except AttributeError:
+            target = moderation.content_object
 
         with transaction.atomic():
             moderation.approve(request.user)
@@ -171,13 +175,17 @@ class ModerationViewSet(ModelViewSet):
             action.send(
                 request.user,
                 verb=_("approved update on %s" % model_type),
-                target=moderation.content_object,
+                target=target,
             )
             return Response({"status": "approved"})
 
     @rest_action(detail=True, methods=["post"])
     def reject(self, request, pk=None):
         moderation = self.get_object()
+        try:
+            target = moderation.content_object.report_client
+        except AttributeError:
+            target = moderation.content_object
 
         with transaction.atomic():
             moderation.reject(request.user)
@@ -185,7 +193,7 @@ class ModerationViewSet(ModelViewSet):
             action.send(
                 request.user,
                 verb=_("rejected update on %s" % model_type),
-                target=moderation.content_object,
+                target=target,
             )
             return Response({"status": "rejected"})
 
