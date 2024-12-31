@@ -459,7 +459,7 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
     def _check_client_not_blocked(self, serializer):
         """Raise an error if the client is blocked."""
         if not self.isblocked(serializer):
-            raise serializers.ValidationError({"name": [_("العميل محظور")]})
+            raise serializers.ValidationError({"detail": [_("العميل محظور")]})
 
     def _check_passport_no_integrity(self, serializer):
         """Raise an error if passport number integrity is violated."""
