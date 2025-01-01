@@ -69,7 +69,8 @@ process_folder() {
     # Filter files based on the condition
     for file in "${ALL_FILES[@]}"; do
         FILENAME=$(basename "$file")
-        FILE_DATE=$(echo "$FILENAME" | cut -d'-' -f2-4) # Extract YYYY-MM-DD
+        # Extract the date (YYYY-MM-DD) properly
+        FILE_DATE=$(echo "$FILENAME" | cut -d'-' -f2-4 | cut -d'-' -f1-3) 
         if eval "$CONDITION"; then
             DAY_OF_WEEK=$(date --date="$FILE_DATE" +%A)
             NEW_FILE="$DEST_DIR/$(printf "$NAME_FORMAT" "$FILE_DATE" "$DAY_OF_WEEK")"
@@ -89,11 +90,11 @@ retain_latest_files "$DAILY_DIR" 7 # Keep only the latest 7 files in Daily
 process_folder "$DAILY_DIR" "$WEEKLY_DIR" "[[ \$(date --date=\"$FILE_DATE\" +%u) -eq 1 ]]" "db-%s-%s.sql.gz"
 retain_latest_files "$WEEKLY_DIR" 4 # Keep only the latest 4 files in Weekly
 
-# Process Weekly -> Monthly (only files for the first day of the month)
-process_folder "$DAILY_DIR" "$MONTHLY_DIR" "[[ \$(date --date=\"$FILE_DATE\" +%d) -eq 1 ]]" "db-%s-%s.sql.gz"
+# Process Daily -> Monthly (only files for the first day of the month)
+process_folder "$DAILY_DIR" "$MONTHLY_DIR" "[[ \$(date --date=\"$FILE_DATE\" +%d) -eq 01 ]]" "db-%s-%s.sql.gz"
 retain_latest_files "$MONTHLY_DIR" 12 # Keep only the latest 4 files in Monthly
 
-# Process Monthly -> Yearly (only files for the first day of January)
+# Process Daily -> Yearly (only files for the first day of January)
 process_folder "$DAILY_DIR" "$YEARLY_DIR" "[[ \$(date --date=\"$FILE_DATE\" +%m-%d) == '01-01' ]]" "db-%s-%s.sql.gz"
 retain_latest_files "$YEARLY_DIR" 10 # Keep only the latest 12 files in Yearly
 
