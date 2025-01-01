@@ -8,7 +8,6 @@ DATE=$(date +%F-%H%M%S)
 
 # Backup directory on the host
 BACKUP_DIR="db"
-
 HOURLY_DIR="$BACKUP_DIR/Hourly"
 DAILY_DIR="$BACKUP_DIR/Daily"
 WEEKLY_DIR="$BACKUP_DIR/Weekly"
@@ -42,7 +41,7 @@ gzip $BACKUP_FILENAME
 retain_latest_files() {
     TARGET_DIR="$1"
     RETAIN_COUNT="$2"
-
+    
     # Get all files in the TARGET_DIR sorted by modification time
     FILES=($(find "$TARGET_DIR" -type f -name '*.sql.gz' | sort))
     if [[ ${#FILES[@]} -gt $RETAIN_COUNT ]]; then
@@ -69,14 +68,21 @@ process_folder() {
     # Filter files based on the condition
     for file in "${ALL_FILES[@]}"; do
         FILENAME=$(basename "$file")
-        # Extract the date (YYYY-MM-DD) properly
-        FILE_DATE=$(echo "$FILENAME" | cut -d'-' -f2-4 | cut -d'-' -f1-3) 
-        if eval "$CONDITION"; then
+        # Extract the date (YYYY-MM-DD) from the filename format db-YYYY-MM-DD-DAY.sql.gz
+        FILE_DATE=$(echo "$FILENAME" | grep -o '[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}')
+        
+        echo "Processing file: $FILENAME | Extracted date: $FILE_DATE"
+        
+        if [ ! -z "$FILE_DATE" ] && eval "$CONDITION"; then
             DAY_OF_WEEK=$(date --date="$FILE_DATE" +%A)
             NEW_FILE="$DEST_DIR/$(printf "$NAME_FORMAT" "$FILE_DATE" "$DAY_OF_WEEK")"
+            
+            # Avoid duplicating files
             if [[ ! -f "$NEW_FILE" ]]; then
                 cp "$file" "$NEW_FILE"
                 echo "Copied $file to $NEW_FILE"
+            else
+                echo "File already exists: $NEW_FILE"
             fi
         fi
     done
@@ -87,16 +93,16 @@ process_folder "$HOURLY_DIR" "$DAILY_DIR" "true" "db-%s-%s.sql.gz"
 retain_latest_files "$DAILY_DIR" 7 # Keep only the latest 7 files in Daily
 
 # Process Daily -> Weekly (only files for Monday)
-process_folder "$DAILY_DIR" "$WEEKLY_DIR" "[[ \$(date --date=\"$FILE_DATE\" +%u) -eq 1 ]]" "db-%s-%s.sql.gz"
+process_folder "$DAILY_DIR" "$WEEKLY_DIR" "[[ \$(date --date=\"\$FILE_DATE\" +%u) -eq 1 ]]" "db-%s-%s.sql.gz"
 retain_latest_files "$WEEKLY_DIR" 4 # Keep only the latest 4 files in Weekly
 
 # Process Daily -> Monthly (only files for the first day of the month)
-process_folder "$DAILY_DIR" "$MONTHLY_DIR" "[[ \$(date --date=\"$FILE_DATE\" +%d) -eq 01 ]]" "db-%s-%s.sql.gz"
-retain_latest_files "$MONTHLY_DIR" 12 # Keep only the latest 4 files in Monthly
+process_folder "$DAILY_DIR" "$MONTHLY_DIR" "[[ \$(date --date=\"\$FILE_DATE\" +%d) -eq 01 ]]" "db-%s-%s.sql.gz"
+retain_latest_files "$MONTHLY_DIR" 12 # Keep only the latest 12 files in Monthly
 
 # Process Daily -> Yearly (only files for the first day of January)
-process_folder "$DAILY_DIR" "$YEARLY_DIR" "[[ \$(date --date=\"$FILE_DATE\" +%m-%d) == '01-01' ]]" "db-%s-%s.sql.gz"
-retain_latest_files "$YEARLY_DIR" 10 # Keep only the latest 12 files in Yearly
+process_folder "$DAILY_DIR" "$YEARLY_DIR" "[[ \$(date --date=\"\$FILE_DATE\" +%m-%d) == \"01-01\" ]]" "db-%s-%s.sql.gz"
+retain_latest_files "$YEARLY_DIR" 10 # Keep only the latest 10 files in Yearly
 
 # Retain only the latest 24 files in the Hourly directory
 retain_latest_files "$HOURLY_DIR" 24
