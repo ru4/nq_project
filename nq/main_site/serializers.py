@@ -216,6 +216,13 @@ class ClientSerializer(serializers.ModelSerializer):
     office_name = serializers.CharField(read_only=True, source="office.name")
     agent_name = serializers.CharField(read_only=True, source="agent.name")
 
+    marital_status_display = serializers.CharField(
+        source="get_marital_status_display", read_only=True
+    )
+    nationality_display = serializers.CharField(
+        source="get_nationality_display", read_only=True
+    )
+
     class Meta:
         model = Client
         fields = [
@@ -250,6 +257,8 @@ class ClientSerializer(serializers.ModelSerializer):
             "office_name",
             "agent_name",
             "moderation_status",
+            "marital_status_display",
+            "nationality_display",
         ]
         read_only_fields = [
             "moderation_status",
