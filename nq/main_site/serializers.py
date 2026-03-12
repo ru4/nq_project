@@ -133,6 +133,7 @@ class ActionSerializer(serializers.ModelSerializer):
     )
     target_url = serializers.SerializerMethodField()
     timesince = serializers.SerializerMethodField(read_only=True)
+    data = serializers.SerializerMethodField()
 
     class Meta:
         model = Action
@@ -147,10 +148,17 @@ class ActionSerializer(serializers.ModelSerializer):
             "timesince",
             "timestamp",
             "target_url",
+            "data",
         )
 
     def get_timesince(self, obj):
         return obj.timesince()
+
+    def get_data(self, obj):
+        # This converts the string to an object before it ever leaves Django
+        if isinstance(obj.data, str):
+            return json.loads(obj.data)
+        return obj.data
 
     def get_target_url(self, obj):
         if isinstance(

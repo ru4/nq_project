@@ -199,6 +199,12 @@ ADMINS = [
     ("SaberLab", "sabertests.com@gmail.com"),
 ]
 
+
+ACTSTREAM_SETTINGS = {
+    "USE_JSONFIELD": True,
+}
+
+
 # LOGGING = {
 #     'version': 1,
 #     'disable_existing_loggers': False,

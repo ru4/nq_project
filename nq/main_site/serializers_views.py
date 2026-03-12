@@ -176,6 +176,8 @@ class ModerationViewSet(ModelViewSet):
                 request.user,
                 verb=_("approved update on %s" % model_type),
                 target=target,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
             return Response({"status": "approved"})
 
@@ -194,6 +196,8 @@ class ModerationViewSet(ModelViewSet):
                 request.user,
                 verb=_("rejected update on %s" % model_type),
                 target=target,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
             return Response({"status": "rejected"})
 
@@ -260,7 +264,12 @@ class Logout(APIView):
 
         device.confirmed = False
         device.save()
-        action.send(user, verb=_("logged out"))
+        action.send(
+            user,
+            verb=_("logged out"),
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
+        )
 
         return Response(dict(detail="logged out!"), status=HTTP_200_OK)
 
@@ -329,7 +338,12 @@ class ObtainAuthToken(APIView):
 
         device.confirmed = False
         device.save()
-        action.send(user, verb=_("logged in"))
+        action.send(
+            user,
+            verb=_("logged in"),
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
+        )
         update_last_login(None, user)
         return Response(
             {"token": token.key, "user": {"username": user.username, "role": user.role}}
@@ -340,7 +354,12 @@ class CustomSearchFilter(filters.SearchFilter):
     def get_search_fields(self, view, request):
         q = request.query_params.get("search")
         if q:
-            action.send(request.user, verb=_("searched for %s" % q))
+            action.send(
+                request.user,
+                verb=_("searched for %s" % q),
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
 
         return super().get_search_fields(view, request)
 
@@ -406,7 +425,12 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
         truncated_passports = ", ".join(map(str, passport_numbers[:15]))
         if len(passport_numbers) > 15:
             truncated_passports += "..."
-        action.send(user, verb=_("searched for %s" % truncated_passports))
+        action.send(
+            user,
+            verb=_("searched for %s" % truncated_passports),
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
+        )
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -470,7 +494,13 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
         """Create the client within an atomic transaction."""
         with transaction.atomic():
             client = serializer.save(created_by=self.request.user)
-            action.send(self.request.user, verb=_("created client"), target=client)
+            action.send(
+                self.request.user,
+                verb=_("created client"),
+                target=client,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
             return client
 
     def _handle_integrity_error(self, error):
@@ -494,7 +524,13 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
             # Update all related TestsIssueReport instances
             TestsIssueReport.objects.filter(report__in=reports).update(status=0)
 
-            action.send(self.request.user, verb=_("blocked client"), target=instance)
+            action.send(
+                self.request.user,
+                verb=_("blocked client"),
+                target=instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
             return Response({"detail": _("تم حظر العميل!")})
 
     @rest_action(detail=True, methods=["post"])
@@ -505,7 +541,13 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
         # instance.notes = ''
         with transaction.atomic():
             instance.save()
-            action.send(self.request.user, verb=_("unblocked client"), target=instance)
+            action.send(
+                self.request.user,
+                verb=_("unblocked client"),
+                target=instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
 
             return Response({"detail": _("تم الغاء حظر العميل!")})
 
@@ -578,12 +620,20 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
                 self.request.user,
                 verb=_("add initial office details to client"),
                 target=instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
 
     def _moderated_update(self, serializer, instance):
         """Perform a moderated update."""
         with transaction.atomic():
-            action.send(self.request.user, verb=_("updated client"), target=instance)
+            action.send(
+                self.request.user,
+                verb=_("updated client"),
+                target=instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
             super().perform_update(serializer)
 
     def passport_no_integrity_check(self, serializer):
@@ -654,6 +704,8 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
                 verb=_("took blood sample"),
                 action_object=instance,
                 target=instance.client,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
             return instance
 
@@ -669,6 +721,8 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
                 verb=_("updated height"),
                 action_object=instance,
                 target=instance.client,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
             return instance
 
@@ -742,6 +796,8 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
                 verb=_("created test"),
                 action_object=test,
                 target=test.report_client,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
         return test
 
@@ -768,6 +824,8 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
                 verb=_("updated test"),
                 action_object=instance,
                 target=instance.report_client,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
 
         # Call the super method to handle the actual update logic (moderation)
@@ -813,6 +871,8 @@ class TestsIssueReportViewSet(ModelViewSet):
             issue,
             verb=_("report was viewed from %s" % ip),
             target=issue.report.report_client,
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
         )
 
         serializer = IssueOutSerializer(issue)
@@ -833,6 +893,8 @@ class TestsIssueReportViewSet(ModelViewSet):
             verb=_("viewed report"),
             action_object=issue,
             target=issue.report.report_client,
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
         )
 
         serializer = self.get_serializer(issue)
@@ -915,6 +977,8 @@ class TestsIssueReportViewSet(ModelViewSet):
                 verb=_("created report"),
                 action_object=report,
                 target=report.report.report_client,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
             return report
 
@@ -926,6 +990,8 @@ class TestsIssueReportViewSet(ModelViewSet):
                 verb=_("updated report"),
                 action_object=instance,
                 target=instance.report.report_client,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
             return instance
 
@@ -1061,6 +1127,10 @@ class InternalNoteViewSet(ModelViewSet):
                     request.user,
                     verb="reactivate task: [%s]" % instance.note,
                     target=instance.client,
+                    useragent=self.request.META.get(
+                        "HTTP_USER_AGENT", "Unknown Device"
+                    ),
+                    userip=self.request.META.get("REMOTE_ADDR"),
                 )
                 instance.client.has_active_internal_note = True
             else:
@@ -1068,6 +1138,10 @@ class InternalNoteViewSet(ModelViewSet):
                     request.user,
                     verb="completed task: [%s]" % instance.note,
                     target=instance.client,
+                    useragent=self.request.META.get(
+                        "HTTP_USER_AGENT", "Unknown Device"
+                    ),
+                    userip=self.request.META.get("REMOTE_ADDR"),
                 )
                 active_notes = (
                     instance.client.internal_notes.filter(status=1)
@@ -1091,6 +1165,8 @@ class InternalNoteViewSet(ModelViewSet):
                 self.request.user,
                 verb="created task: [%s]" % instance.note,
                 target=instance.client,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
 
             return super().perform_create(serializer)
@@ -1115,7 +1191,13 @@ class UserViewSet(ModelViewSet):
             user = serializer.save()
             user.set_password(password)
             user.save()
-            action.send(self.request.user, verb=_("created user"), target=user)
+            action.send(
+                self.request.user,
+                verb=_("created user"),
+                target=user,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
 
             return super().perform_create(serializer)
 
@@ -1137,7 +1219,11 @@ class UserViewSet(ModelViewSet):
         with transaction.atomic():
             serializer.save()
             action.send(
-                self.request.user, verb=_("updated user"), target=serializer.instance
+                self.request.user,
+                verb=_("updated user"),
+                target=serializer.instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
             )
 
             return super().perform_update(serializer)
@@ -1151,7 +1237,13 @@ class UserViewSet(ModelViewSet):
                 with transaction.atomic():
                     device.delete()
                     action.send(
-                        request.user, verb=_("reset two steps auth"), target=instance
+                        request.user,
+                        verb=_("reset two steps auth"),
+                        target=instance,
+                        useragent=self.request.META.get(
+                            "HTTP_USER_AGENT", "Unknown Device"
+                        ),
+                        userip=self.request.META.get("REMOTE_ADDR"),
                     )
 
             return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
@@ -1225,9 +1317,21 @@ class OfficeViewSet(ModelViewSet):
         instance.status = status
         instance.save()
         if status == 1:
-            action.send(self.request.user, verb=_("enabled office"), target=instance)
+            action.send(
+                self.request.user,
+                verb=_("enabled office"),
+                target=instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
         else:
-            action.send(self.request.user, verb=_("disabled office"), target=instance)
+            action.send(
+                self.request.user,
+                verb=_("disabled office"),
+                target=instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
 
         return Response({"detail": _("تم تغيير حالة المكتب!")})
 
@@ -1269,12 +1373,24 @@ class OfficeViewSet(ModelViewSet):
     def perform_create(self, serializer):
         # Assign the currently authenticated user to the created_by field
         instance = serializer.save(created_by=self.request.user)
-        action.send(self.request.user, verb=_("created office"), target=instance)
+        action.send(
+            self.request.user,
+            verb=_("created office"),
+            target=instance,
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
+        )
 
     def perform_update(self, serializer):
         # Assign the currently authenticated user to the modified_by field
         instance = serializer.save(modified_by=self.request.user)
-        action.send(self.request.user, verb=_("updated office"), target=instance)
+        action.send(
+            self.request.user,
+            verb=_("updated office"),
+            target=instance,
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
+        )
 
 
 class AgentViewSet(ModelViewSet):
@@ -1291,9 +1407,21 @@ class AgentViewSet(ModelViewSet):
         instance.status = status
         instance.save()
         if status == 1:
-            action.send(self.request.user, verb=_("enabled agent"), target=instance)
+            action.send(
+                self.request.user,
+                verb=_("enabled agent"),
+                target=instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
         else:
-            action.send(self.request.user, verb=_("disabled agent"), target=instance)
+            action.send(
+                self.request.user,
+                verb=_("disabled agent"),
+                target=instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
 
         return Response({"detail": _("تم تغيير حالة المندوب!")})
 
@@ -1337,12 +1465,24 @@ class AgentViewSet(ModelViewSet):
         # Assign the currently authenticated user to the created_by field
 
         instance = serializer.save(created_by=self.request.user)
-        action.send(self.request.user, verb=_("created agent"), target=instance)
+        action.send(
+            self.request.user,
+            verb=_("created agent"),
+            target=instance,
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
+        )
 
     def perform_update(self, serializer):
         # Assign the currently authenticated user to the modified_by field
         instance = serializer.save(modified_by=self.request.user)
-        action.send(self.request.user, verb=_("updated agent"), target=instance)
+        action.send(
+            self.request.user,
+            verb=_("updated agent"),
+            target=instance,
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
+        )
 
 
 class Upgrade(APIView):
