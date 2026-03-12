@@ -72,6 +72,7 @@ ENV HOME=/home/nq
 # Create the appropriate directories
 
 RUN mkdir -p $HOME/media/clients \
+    && mkdir -p $HOME/media/passports \
     && mkdir -p $HOME/media/attachment \
     && mkdir -p $HOME/static
 

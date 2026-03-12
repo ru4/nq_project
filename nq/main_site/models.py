@@ -631,6 +631,9 @@ class Client(models.Model):
         upload_to="clients", null=True, blank=True, verbose_name="الصورة"
     )
 
+    passport = models.ImageField(
+        upload_to="passports", null=True, blank=True, verbose_name="صورة الجواز"
+    )
     # height = models.IntegerField(null=True, blank=True)
 
     status = models.SmallIntegerField(

@@ -349,7 +349,8 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
     serializer_class = ClientSerializer
     filter_backends = [CustomSearchFilter]
     search_fields = ["name", "normalized_name", "=passport_no"]
-
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser]  # ← add this
+        
     def list(self, request, *args, **kwargs):
         self.serializer_class = ClientListSerializer
         search_param = request.query_params.get("search", None)

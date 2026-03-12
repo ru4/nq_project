@@ -254,6 +254,7 @@ class ClientSerializer(serializers.ModelSerializer):
             "reports_issues_count",
             "last_report_date",
             "photo",
+            "passport",
             "application_no",
             "letter_no",
             "letter_date",
