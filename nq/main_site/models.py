@@ -983,7 +983,7 @@ class Report(models.Model):
             if Report.objects.filter(report_uid=self.report_uid).exists():
                 return self.save()
 
-        super().save()
+        super().save(*args, **kwargs)  # <-- pass through args and kwargs
 
 
 ##reports issue for a client test
@@ -1106,3 +1106,24 @@ def update_client_height(sender, instance, created, **kwargs):
     if instance.client:
         instance.client.height = instance.height
         instance.client.save()
+
+
+from django.db import transaction
+
+
+@receiver(post_save, sender=Moderation)
+def auto_approve_client_moderation(sender, instance, created, **kwargs):
+    if not created:
+        return
+    if instance.status != "pending":
+        return
+
+    user = instance.created_by
+    if user and user.role == User.DOCTOR:
+
+        def do_approve():
+            moderation = Moderation.objects.get(pk=instance.pk)
+            with transaction.atomic():
+                moderation.approve(user)
+
+        transaction.on_commit(do_approve)

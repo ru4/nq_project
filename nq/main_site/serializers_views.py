@@ -337,8 +337,8 @@ class CustomSearchFilter(filters.SearchFilter):
             action.send(
                 request.user,
                 verb=_("searched for %s" % q),
-                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("REMOTE_ADDR"),
+                useragent=request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=request.META.get("REMOTE_ADDR"),
             )
 
         return super().get_search_fields(view, request)
@@ -349,8 +349,7 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
     serializer_class = ClientSerializer
     filter_backends = [CustomSearchFilter]
     search_fields = ["name", "normalized_name", "=passport_no"]
-    parser_classes = [parsers.MultiPartParser, parsers.FormParser]  # ← add this
-        
+
     def list(self, request, *args, **kwargs):
         self.serializer_class = ClientListSerializer
         search_param = request.query_params.get("search", None)
@@ -426,13 +425,18 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
         instance.delete()
 
     def get_permissions(self):
-        if self.action == "create" or self.action == "update":
+        if self.action == "create":
             return [
                 permissions.IsAuthenticated(),
                 app_permissions.IsRECEPTIONIST(),
                 app_permissions.IsOtpVerified(),
             ]
-
+        elif self.action == "update":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsDOCTOR(),
+                app_permissions.IsOtpVerified(),
+            ]
         elif self.action == "block":
             return [
                 permissions.IsAuthenticated(),
@@ -809,8 +813,8 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
                 userip=self.request.META.get("REMOTE_ADDR"),
             )
 
-        # Call the super method to handle the actual update logic (moderation)
-        super().perform_update(serializer)
+            # Call the super method to handle the actual update logic (moderation)
+            super().perform_update(serializer)
 
 
 class TestsIssueReportViewSet(ModelViewSet):
