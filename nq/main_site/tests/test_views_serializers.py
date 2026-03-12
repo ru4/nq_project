@@ -15,6 +15,11 @@ from PIL import Image
 
 from django.core.files.storage import default_storage
 from django.conf import settings
+from datetime import timedelta
+from django.utils import timezone
+from rest_framework.authtoken.models import Token
+from unittest.mock import patch
+from main_site.authentication import is_token_expired, TOKEN_EXPIRY_HOURS
 
 
 def create_fake_image():
@@ -58,7 +63,8 @@ class TestTOTPVerifyView(TestCase):
     def test_verify_totp_device(self):
         otp = totp(self.device.bin_key)
 
-        url = reverse("totp-login", kwargs={"token": otp})
+        # Zero-pad to 6 digits to match (?P<token>[0-9]{6}) pattern
+        url = reverse("totp-login", kwargs={"token": str(otp).zfill(6)})
 
         response = self.client.post(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -214,6 +220,95 @@ class TestClientViewSet(TestCase):
             ).count(),
             0,
         )
+
+
+class TestObtainAuthToken(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            username="tokenuser", password="testpassword"
+        )
+        self.device, _ = TOTPDevice.objects.get_or_create(
+            user=self.user, confirmed=True, key=random_hex()
+        )
+        self.url = reverse("api_token_auth")  # adjust to your actual URL name
+
+    def test_login_creates_token(self):
+        response = self.client.post(
+            self.url, {"username": "tokenuser", "password": "testpassword"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("token", response.data)
+
+    def test_login_without_device_returns_is_add_device(self):
+        user_no_device = User.objects.create_user(
+            username="nodeviceuser", password="testpassword"
+        )
+        response = self.client.post(
+            self.url, {"username": "nodeviceuser", "password": "testpassword"}
+        )
+        self.assertEqual(response.data.get("is_add_device"), 1)
+        self.assertIn("token", response.data)
+
+    def test_login_refreshes_expired_token(self):
+        # Create an old token (9 hours ago)
+        old_token, _ = Token.objects.get_or_create(user=self.user)
+        Token.objects.filter(pk=old_token.pk).update(
+            created=timezone.now() - timedelta(hours=9)
+        )
+        old_key = old_token.key
+
+        response = self.client.post(
+            self.url, {"username": "tokenuser", "password": "testpassword"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # Token key should be different since old one was expired and replaced
+        self.assertNotEqual(response.data["token"], old_key)
+
+    def test_login_reuses_valid_token(self):
+        # Create a fresh token (1 hour ago)
+        existing_token, _ = Token.objects.get_or_create(user=self.user)
+        Token.objects.filter(pk=existing_token.pk).update(
+            created=timezone.now() - timedelta(hours=1)
+        )
+
+        response = self.client.post(
+            self.url, {"username": "tokenuser", "password": "testpassword"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["token"], existing_token.key)
+
+    def test_expired_token_rejected_on_authenticated_request(self):
+        token, _ = Token.objects.get_or_create(user=self.user)
+        Token.objects.filter(pk=token.pk).update(
+            created=timezone.now() - timedelta(hours=9)
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        # Hit any authenticated endpoint
+        url = reverse("totp-create")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_valid_token_accepted_on_authenticated_request(self):
+        token, _ = Token.objects.get_or_create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        url = reverse("totp-create")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_is_token_expired_helper_true(self):
+        token, _ = Token.objects.get_or_create(user=self.user)
+        Token.objects.filter(pk=token.pk).update(
+            created=timezone.now() - timedelta(hours=TOKEN_EXPIRY_HOURS + 1)
+        )
+        token.refresh_from_db()
+        self.assertTrue(is_token_expired(token))
+
+    def test_is_token_expired_helper_false(self):
+        token, _ = Token.objects.get_or_create(user=self.user)
+        self.assertFalse(is_token_expired(token))
 
 
 class TestReportViewSet(TestCase):

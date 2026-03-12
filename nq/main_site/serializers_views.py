@@ -34,6 +34,7 @@ from django.core.files.storage import default_storage
 from . import permissions as app_permissions
 from .serializers import *
 from .utilis import get_user_totp_device
+from .authentication import is_token_expired  # add this import at the top
 
 
 class ModerationViewSetMixin:
@@ -274,7 +275,7 @@ class Logout(APIView):
         return Response(dict(detail="logged out!"), status=HTTP_200_OK)
 
 
-class ObtainAuthToken(APIView):
+class ObtainAuthToken(views.APIView):
     throttle_classes = ()
     permission_classes = ()
     parser_classes = (
@@ -284,31 +285,6 @@ class ObtainAuthToken(APIView):
     )
     renderer_classes = (renderers.JSONRenderer,)
     serializer_class = AuthTokenSerializer
-
-    if coreapi_schema.is_enabled():
-        schema = ManualSchema(
-            fields=[
-                coreapi.Field(
-                    name="username",
-                    required=True,
-                    location="form",
-                    schema=coreschema.String(
-                        title="Username",
-                        description="Valid username for authentication",
-                    ),
-                ),
-                coreapi.Field(
-                    name="password",
-                    required=True,
-                    location="form",
-                    schema=coreschema.String(
-                        title="Password",
-                        description="Valid password for authentication",
-                    ),
-                ),
-            ],
-            encoding="application/json",
-        )
 
     def get_serializer_context(self):
         return {"request": self.request, "format": self.format_kwarg, "view": self}
@@ -321,9 +297,14 @@ class ObtainAuthToken(APIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data["user"]
-        token, created = Token.objects.get_or_create(user=user)
 
-        # to inforce otp login
+        # Delete expired token and create a fresh one on login
+        token, created = Token.objects.get_or_create(user=user)
+        if not created and is_token_expired(token):
+            token.delete()
+            token = Token.objects.create(user=user)
+
+        # enforce otp login
         device = get_user_totp_device(self, user)
         if not device:
             return Response(
@@ -334,7 +315,6 @@ class ObtainAuthToken(APIView):
                     "is_add_device": 1,
                 }
             )
-            # raise ValidationError({"detail": _("يجب اضافة جهاز اولا!"), 'add_device': 1})
 
         device.confirmed = False
         device.save()
