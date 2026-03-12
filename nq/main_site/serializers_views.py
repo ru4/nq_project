@@ -425,18 +425,13 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
         instance.delete()
 
     def get_permissions(self):
-        if self.action == "create":
+        if self.action == "create" or self.action == "update":
             return [
                 permissions.IsAuthenticated(),
                 app_permissions.IsRECEPTIONIST(),
                 app_permissions.IsOtpVerified(),
             ]
-        elif self.action == "update":
-            return [
-                permissions.IsAuthenticated(),
-                app_permissions.IsDOCTOR(),
-                app_permissions.IsOtpVerified(),
-            ]
+
         elif self.action == "block":
             return [
                 permissions.IsAuthenticated(),
