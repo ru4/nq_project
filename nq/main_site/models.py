@@ -572,7 +572,12 @@ class Client(models.Model):
     letter_no = models.CharField(
         max_length=100, blank=True, null=True, verbose_name="رقم الخطاب"
     )
-    letter_date = models.DateField(blank=True, null=True, verbose_name="تاريخ الخطاب")
+    letter_date = models.DateField(
+        blank=True,
+        null=True,
+        verbose_name="تاريخ الخطاب",
+        validators=[validators.validate_date_not_in_future],
+    )
 
     created = models.DateTimeField(
         auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء"
@@ -613,7 +618,10 @@ class Client(models.Model):
     passport_no = models.CharField(
         max_length=20, unique=True, db_index=True, verbose_name="رقم الجواز"
     )
-    date_of_issue = models.DateField(verbose_name="تاريخ الاصدار")
+    date_of_issue = models.DateField(
+        verbose_name="تاريخ الاصدار",
+        validators=[validators.validate_date_not_in_future],
+    )
     place_of_issue = models.CharField(max_length=100, verbose_name="محل الاصدار")
     nationality = models.CharField(
         max_length=2, choices=COUNTRIES, blank=True, null=True, default="YE"
@@ -662,7 +670,10 @@ class Client(models.Model):
     )
 
     last_report_date = models.DateField(
-        null=True, blank=True, verbose_name="تاريخ اخر فحص"
+        null=True,
+        blank=True,
+        verbose_name="تاريخ اخر فحص",
+        validators=[validators.validate_date_not_in_future],
     )
     height = models.IntegerField(null=True, blank=True, verbose_name="الطول")
     has_active_internal_note = models.BooleanField(
@@ -819,7 +830,10 @@ class Report(models.Model):
         verbose_name="العينة",
     )
 
-    report_date = models.DateField(verbose_name="تاريخ الفحص")
+    report_date = models.DateField(
+        verbose_name="تاريخ الفحص",
+        validators=[validators.validate_date_not_in_future],
+    )
 
     status = models.SmallIntegerField(
         choices=status_CHOICES,
