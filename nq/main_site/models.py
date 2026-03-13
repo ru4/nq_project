@@ -3,7 +3,7 @@ from random import randint
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.contrib.contenttypes.models import ContentType
-from django.core.validators import FileExtensionValidator
+from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.db import models
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
@@ -726,7 +726,7 @@ class ClientHeight(models.Model):  # blood sample
         db_index=True,
     )
 
-    height = models.IntegerField()
+    height = models.IntegerField(validators=[MinValueValidator(150)])
 
     blood_test_uid = models.CharField(max_length=500, blank=True, null=True)
 
