@@ -31,6 +31,10 @@ from django.db.models import Max, Q
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.core.files.storage import default_storage
 
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+
+
 from . import permissions as app_permissions
 from .serializers import *
 from .utilis import get_user_totp_device
@@ -1170,6 +1174,8 @@ class UserViewSet(ModelViewSet):
         with transaction.atomic():
             user = serializer.save()
             user.set_password(password)
+            user.must_change_password = True
+
             user.save()
             action.send(
                 self.request.user,
@@ -1236,6 +1242,44 @@ class UserViewSet(ModelViewSet):
             app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
+
+
+class ChangePasswordView(APIView):
+    skip_password_change_check = True
+    permission_classes = [permissions.IsAuthenticated, app_permissions.IsOtpVerified]
+
+    def post(self, request):
+        user = request.user
+        password = request.data.get("password")
+        password2 = request.data.get("password2")
+
+        if not password or password != password2:
+            raise ValidationError({"password": [_("كلمة السر غير متطابقة")]})
+
+        # Run the same validators Django uses everywhere
+        try:
+            validate_password(password, user=user)
+        except DjangoValidationError as e:
+            raise ValidationError({"password": list(e.messages)})
+
+        if user.check_password(password):
+            raise ValidationError(
+                {"password": [_("لا يمكن استخدام كلمة المرور الحالية")]}
+            )
+
+        with transaction.atomic():
+            user.set_password(password)
+            user.must_change_password = False
+            user.save()
+            action.send(
+                request.user,
+                verb=_("changed password"),
+                target=user,
+                useragent=request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=request.META.get("REMOTE_ADDR"),
+            )
+
+        return Response({"detail": _("تم تغيير كلمة السر بنجاح")})
 
 
 class ChoicesInfo(APIView):

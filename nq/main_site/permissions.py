@@ -8,6 +8,7 @@ class IsOtpVerified(permissions.BasePermission):
     """
     If user has verified TOTP device, require TOTP OTP.
     """
+
     message = "You do not have permission to perform this action until you verify your OTP device."
 
     def has_permission(self, request, view):
@@ -21,6 +22,7 @@ class IsAdmin(permissions.BasePermission):
     """
     If user has verified TOTP device, require TOTP OTP.
     """
+
     message = "You do not have permission to perform this action."
 
     def has_permission(self, request, view):
@@ -36,6 +38,7 @@ class IsRECEPTIONIST(permissions.BasePermission):
     """
     If user has verified TOTP device, require TOTP OTP.
     """
+
     message = "You do not have permission to perform this action."
 
     def has_permission(self, request, view):
@@ -47,10 +50,12 @@ class IsRECEPTIONIST(permissions.BasePermission):
         else:
             return False
 
+
 class IsDOCTOR(permissions.BasePermission):
     """
     If user has verified TOTP device, require TOTP OTP.
     """
+
     message = "You do not have permission to perform this action."
 
     def has_permission(self, request, view):
@@ -67,6 +72,7 @@ class IsLAB(permissions.BasePermission):
     """
     If user has verified TOTP device, require TOTP OTP.
     """
+
     message = "You do not have permission to perform this action."
 
     def has_permission(self, request, view):
@@ -77,14 +83,27 @@ class IsLAB(permissions.BasePermission):
             return True
         else:
             return False
-        
 
 
 class IsLABOrDOCTOR(permissions.BasePermission):
     """
     Allows access only to users with LAB or RECEPTIONIST roles.
     """
+
     message = "You do not have permission to perform this action."
 
     def has_permission(self, request, view):
-        return request.user.role in [User.LAP, User.DOCTOR, User.ADMIN] 
+        return request.user.role in [User.LAP, User.DOCTOR, User.ADMIN]
+
+
+class IsPasswordChangeRequired(permissions.BasePermission):
+    message = {"detail": "يجب تغيير كلمة السر", "must_change_password": True}
+
+    def has_permission(self, request, view):
+        # Let the password-change endpoint through
+        if getattr(view, "skip_password_change_check", False):
+            return True
+        user = request.user
+        if not user.is_authenticated:
+            return True  # let IsAuthenticated handle it
+        return not getattr(user, "must_change_password", False)

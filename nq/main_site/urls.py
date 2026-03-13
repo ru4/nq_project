@@ -53,10 +53,13 @@ urlpatterns = [
         TOTPVerifyView.as_view(),
         name="totp-login",
     ),
+    path(
+        "users/change-password/", ChangePasswordView.as_view(), name="change-password"
+    ),
 ]
 
 urlpatterns += [
-    path("all-counts/", AllCountsView.as_view()),
+    path("all-counts/", AllCountsView.as_view(), name="all-counts"),
     path("upgrade/", Upgrade.as_view()),
 ]
 
