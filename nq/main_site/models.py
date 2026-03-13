@@ -7,7 +7,7 @@ from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
-from main_site import utilis
+from main_site import utilis, validators
 
 # Create your models here.
 from rest_framework.authtoken.models import Token
@@ -603,7 +603,12 @@ class Client(models.Model):
     normalized_name = models.CharField(max_length=500, null=True, blank=True)
     # dob = models.DateField()
     age = models.SmallIntegerField(null=True, blank=True, verbose_name="العمر")
-    dob = models.DateField(null=True, blank=True, verbose_name="تاريخ الميلاد")
+    dob = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name="تاريخ الميلاد",
+        validators=[validators.validate_age_between_21_and_60],
+    )
 
     passport_no = models.CharField(
         max_length=20, unique=True, db_index=True, verbose_name="رقم الجواز"
