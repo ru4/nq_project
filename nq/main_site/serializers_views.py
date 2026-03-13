@@ -1509,22 +1509,89 @@ class AgentViewSet(ModelViewSet):
         )
 
 
-class Upgrade(APIView):
-    def get(self, request):
-        # reports = Report.objects.filter(client_data__isnull=True)
-        # for report in reports:
-        #     client = report.report_client
-        #     report.client_data = ClientSerializer(client).data
-        #     if not report.b_sugar:
-        #         report.b_sugar = "97"
-        #
-        #     report_prev_status = report.moderated_object.status
-        #     report.save()
-        #     if report_prev_status != MODERATION_STATUS_PENDING:
-        #         report.moderated_object.approve(by=report.created_by,
-        #                                         reason='Added initial office details!')
+class OccupationViewSet(ModelViewSet):
+    queryset = Occupation.objects.all()
+    serializer_class = OccupationSerializer
 
-        return Response("ok")
+    filter_backends = (filters.SearchFilter,)
+    search_fields = ["name"]
+
+    @rest_action(detail=True, methods=["post"])
+    def change_status(self, request, *args, **kwargs):
+        status = request.data.get("status")
+        instance = self.get_object()
+        instance.status = status
+        instance.save()
+        if status == 1:
+            action.send(
+                self.request.user,
+                verb=_("enabled occupation"),
+                target=instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
+        else:
+            action.send(
+                self.request.user,
+                verb=_("disabled occupation"),
+                target=instance,
+                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+                userip=self.request.META.get("REMOTE_ADDR"),
+            )
+
+        return Response({"detail": _("تم تغيير حالة المهنة!")})
+
+    @rest_action(detail=False, methods=["get"])
+    def active(self, request):
+        queryset = self.queryset.filter(status=1)
+        queryset = self.filter_queryset(queryset)
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def get_permissions(self):
+        if self.action in ("update", "create", "list"):
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsOtpVerified(),
+                app_permissions.IsAdmin(),
+            ]
+        elif self.action == "active":
+            return [
+                permissions.IsAuthenticated(),
+                app_permissions.IsOtpVerified(),
+                app_permissions.IsRECEPTIONIST(),
+            ]
+        return [
+            permissions.IsAuthenticated(),
+            app_permissions.IsOtpVerified(),
+            app_permissions.IsAdmin(),
+        ]
+
+    def perform_create(self, serializer):
+        instance = serializer.save(created_by=self.request.user)
+        action.send(
+            self.request.user,
+            verb=_("created occupation"),
+            target=instance,
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
+        )
+
+    def perform_update(self, serializer):
+        instance = serializer.save(modified_by=self.request.user)
+        action.send(
+            self.request.user,
+            verb=_("updated occupation"),
+            target=instance,
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=self.request.META.get("REMOTE_ADDR"),
+        )
 
 
 class PlaceOfIssueChoicesView(APIView):

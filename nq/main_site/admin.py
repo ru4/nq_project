@@ -12,6 +12,7 @@ admin.site.register(Client)
 admin.site.register(Office)
 admin.site.register(Agent)
 admin.site.register(Moderation)
+admin.site.register(Occupation)
 
 admin.site.register(ClientHeight)
 

@@ -16,6 +16,7 @@ from main_site.models import (
     Report,
     TestsIssueReport,
     InternalNote,
+    Occupation,
 )
 
 from main_site.serializers import ClientSerializer
@@ -95,13 +96,16 @@ def create_doctor_user(username="doctor", password="Doctor@1234"):
 
 
 def create_client(**kwargs):
+    occupation, _ = Occupation.objects.get_or_create(
+        name="مهندس", defaults={"status": 1}
+    )
     defaults = {
         "name": "Test Client",
         "passport_no": "123456789",
         "date_of_issue": "2022-01-01",
         "place_of_issue": "Sanna",
         "nationality": "YE",
-        "occupation": "Engineer",
+        "occupation_ref": occupation,
         "moderation_status": 1,
     }
     defaults.update(kwargs)
@@ -131,6 +135,9 @@ def create_issue_report(report, **kwargs):
     client_data = ClientSerializer(client).data
     # IssueOutSerializer needs these keys explicitly
     client_data["office_name"] = client.office.name if client.office else ""
+    client_data["occupation_name"] = (
+        client.occupation_ref.name if client.occupation_ref else ""
+    )
     defaults = {
         "report": report,
         "status": 1,
@@ -160,6 +167,9 @@ class TestClientViewSetPermissions(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_receptionist_can_create_client(self):
+        occupation, _ = Occupation.objects.get_or_create(
+            name="مهندس", defaults={"status": 1}
+        )
         self.client.force_authenticate(user=self.receptionist)
         data = {
             "name": "New Client",
@@ -167,12 +177,15 @@ class TestClientViewSetPermissions(TestCase):
             "date_of_issue": "2022-01-01",
             "place_of_issue": "Sanna",
             "nationality": "YE",
-            "occupation": "Doctor",
+            "occupation_ref": occupation.pk,
         }
         response = self.client.post(reverse("client-list"), data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_admin_can_create_client(self):
+        occupation, _ = Occupation.objects.get_or_create(
+            name="مهندس", defaults={"status": 1}
+        )
         self.client.force_authenticate(user=self.admin)
         data = {
             "name": "Admin Client",
@@ -180,7 +193,7 @@ class TestClientViewSetPermissions(TestCase):
             "date_of_issue": "2022-01-01",
             "place_of_issue": "Sanna",
             "nationality": "YE",
-            "occupation": "Engineer",
+            "occupation_ref": occupation.pk,
         }
         response = self.client.post(reverse("client-list"), data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -193,13 +206,16 @@ class TestClientViewSetCreate(TestCase):
         self.client.force_authenticate(user=self.receptionist)
 
     def test_create_client_success(self):
+        occupation, _ = Occupation.objects.get_or_create(
+            name="مهندس", defaults={"status": 1}
+        )
         data = {
             "name": "New Client",
             "passport_no": "111111111",
             "date_of_issue": "2022-01-01",
             "place_of_issue": "Sanna",
             "nationality": "YE",
-            "occupation": "Engineer",
+            "occupation_ref": occupation.pk,
         }
         response = self.client.post(reverse("client-list"), data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -207,13 +223,16 @@ class TestClientViewSetCreate(TestCase):
 
     def test_create_duplicate_passport_fails(self):
         create_client(passport_no="DUPLICATE1")
+        occupation, _ = Occupation.objects.get_or_create(
+            name="مهندس", defaults={"status": 1}
+        )
         data = {
             "name": "Another Client",
             "passport_no": "DUPLICATE1",
             "date_of_issue": "2022-01-01",
             "place_of_issue": "Sanna",
             "nationality": "YE",
-            "occupation": "Engineer",
+            "occupation_ref": occupation.pk,
         }
         response = self.client.post(reverse("client-list"), data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -221,26 +240,32 @@ class TestClientViewSetCreate(TestCase):
 
     def test_create_blocked_client_by_name_fails(self):
         create_client(name="Blocked Person", passport_no="BLOCKED1", status=0)
+        occupation, _ = Occupation.objects.get_or_create(
+            name="مهندس", defaults={"status": 1}
+        )
         data = {
             "name": "Blocked Person",
             "passport_no": "NEWPASSPORT1",
             "date_of_issue": "2022-01-01",
             "place_of_issue": "Sanna",
             "nationality": "YE",
-            "occupation": "Engineer",
+            "occupation_ref": occupation.pk,
         }
         response = self.client.post(reverse("client-list"), data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_create_blocked_client_by_passport_fails(self):
         create_client(passport_no="BLOCKEDPP1", status=0)
+        occupation, _ = Occupation.objects.get_or_create(
+            name="مهندس", defaults={"status": 1}
+        )
         data = {
             "name": "Someone Else",
             "passport_no": "BLOCKEDPP1",
             "date_of_issue": "2022-01-01",
             "place_of_issue": "Sanna",
             "nationality": "YE",
-            "occupation": "Engineer",
+            "occupation_ref": occupation.pk,
         }
         response = self.client.post(reverse("client-list"), data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -344,6 +369,9 @@ class TestClientViewSetUpdate(TestCase):
         self.client_instance = create_client(passport_no="UPDATE001")
         self.office = Office.objects.create(name="Test Office")
         self.agent = Agent.objects.create(name="Test Agent")
+        self.occupation, _ = Occupation.objects.get_or_create(
+            name="مهندس", defaults={"status": 1}
+        )
 
     def test_update_creates_moderation_entry(self):
         url = reverse("client-detail", kwargs={"pk": self.client_instance.pk})
@@ -353,7 +381,7 @@ class TestClientViewSetUpdate(TestCase):
             "date_of_issue": "2023-01-01",
             "place_of_issue": "Aden",
             "nationality": "YE",
-            "occupation": "Manager",
+            "occupation_ref": self.occupation.pk,
         }
         response = self.client.put(url, data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -392,7 +420,7 @@ class TestClientViewSetUpdate(TestCase):
             "date_of_issue": "2023-01-01",
             "place_of_issue": "Aden",
             "nationality": "YE",
-            "occupation": "Manager",
+            "occupation_ref": self.occupation.pk,
         }
         self.client.put(url, data)
         self.client_instance.refresh_from_db()
@@ -1354,3 +1382,184 @@ class TestChangePasswordView(TestCase):
         view.skip_password_change_check = True
 
         self.assertTrue(permission.has_permission(request, view))
+
+
+# ── Occupation ────────────────────────────────────────────────────────────────────
+
+
+class TestOccupationViewSet(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.admin = create_admin_user()
+        self.receptionist = create_receptionist_user()
+        self.client.force_authenticate(user=self.admin)
+        self.occupation = Occupation.objects.create(name="مهندس", status=1)
+
+    # ── Create ────────────────────────────────────────────────────────────────
+
+    def test_admin_can_create_occupation(self):
+        response = self.client.post(reverse("occupation-list"), {"name": "طبيب"})
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(Occupation.objects.filter(name="طبيب").exists())
+
+    def test_non_admin_cannot_create_occupation(self):
+        self.client.force_authenticate(user=self.receptionist)
+        response = self.client.post(reverse("occupation-list"), {"name": "طبيب"})
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_create_occupation_missing_name(self):
+        response = self.client.post(reverse("occupation-list"), {})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("name", response.data)
+
+    # ── Read ──────────────────────────────────────────────────────────────────
+
+    def test_admin_can_list_occupations(self):
+        response = self.client.get(reverse("occupation-list"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_non_admin_cannot_list_occupations(self):
+        self.client.force_authenticate(user=self.receptionist)
+        response = self.client.get(reverse("occupation-list"))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_retrieve_occupation(self):
+        response = self.client.get(
+            reverse("occupation-detail", kwargs={"pk": self.occupation.pk})
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["name"], "مهندس")
+
+    def test_search_occupation_by_name(self):
+        Occupation.objects.create(name="محاسب", status=1)
+        response = self.client.get(reverse("occupation-list") + "?search=محاسب")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["results"][0]["name"], "محاسب")
+
+    # ── Update ────────────────────────────────────────────────────────────────
+
+    def test_admin_can_update_occupation(self):
+        response = self.client.put(
+            reverse("occupation-detail", kwargs={"pk": self.occupation.pk}),
+            {"name": "مهندس معماري"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.occupation.refresh_from_db()
+        self.assertEqual(self.occupation.name, "مهندس معماري")
+
+    def test_non_admin_cannot_update_occupation(self):
+        self.client.force_authenticate(user=self.receptionist)
+        response = self.client.put(
+            reverse("occupation-detail", kwargs={"pk": self.occupation.pk}),
+            {"name": "مهندس معماري"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    # ── Status ────────────────────────────────────────────────────────────────
+
+    def test_change_occupation_status_to_disabled(self):
+        url = (
+            reverse("occupation-detail", kwargs={"pk": self.occupation.pk})
+            + "change_status/"
+        )
+        response = self.client.post(url, {"status": 0})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.occupation.refresh_from_db()
+        self.assertEqual(self.occupation.status, 0)
+
+    def test_change_occupation_status_to_enabled(self):
+        self.occupation.status = 0
+        self.occupation.save()
+        url = (
+            reverse("occupation-detail", kwargs={"pk": self.occupation.pk})
+            + "change_status/"
+        )
+        response = self.client.post(url, {"status": 1})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.occupation.refresh_from_db()
+        self.assertEqual(self.occupation.status, 1)
+
+    def test_active_occupations_list(self):
+        self.client.force_authenticate(user=self.receptionist)
+        Occupation.objects.create(name="محامي", status=0)
+        url = reverse("occupation-list") + "active/"
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        for occupation in response.data["results"]:
+            self.assertEqual(occupation["status"], 1)
+
+    def test_active_occupations_excludes_disabled(self):
+        self.client.force_authenticate(user=self.receptionist)
+        disabled = Occupation.objects.create(name="معطل", status=0)
+        url = reverse("occupation-list") + "active/"
+        response = self.client.get(url)
+        ids = [o["id"] for o in response.data["results"]]
+        self.assertNotIn(disabled.id, ids)
+
+    # ── Unauthenticated ───────────────────────────────────────────────────────
+
+    def test_unauthenticated_cannot_access(self):
+        self.client.force_authenticate(user=None)
+        response = self.client.get(reverse("occupation-list"))
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class TestClientOccupationRequired(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.receptionist = create_receptionist_user()
+        self.client.force_authenticate(user=self.receptionist)
+        self.occupation = Occupation.objects.create(name="مهندس", status=1)
+
+    def test_create_client_with_occupation_success(self):
+        data = {
+            "name": "Test Client",
+            "passport_no": "OCC001",
+            "date_of_issue": "2022-01-01",
+            "place_of_issue": "Sanna",
+            "nationality": "YE",
+            "occupation_ref": self.occupation.pk,
+        }
+        response = self.client.post(reverse("client-list"), data)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        client = Client.objects.get(passport_no="OCC001")
+        self.assertEqual(client.occupation_ref, self.occupation)
+
+    def test_create_client_without_occupation_fails(self):
+        data = {
+            "name": "Test Client",
+            "passport_no": "OCC002",
+            "date_of_issue": "2022-01-01",
+            "place_of_issue": "Sanna",
+            "nationality": "YE",
+        }
+        response = self.client.post(reverse("client-list"), data)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("occupation_ref", response.data)
+
+    def test_update_client_occupation(self):
+        client_instance = create_client(
+            passport_no="OCC004", occupation_ref=self.occupation
+        )
+        new_occupation = Occupation.objects.create(name="طبيب", status=1)
+        url = reverse("client-detail", kwargs={"pk": client_instance.pk})
+        data = {
+            "name": client_instance.name,
+            "passport_no": "OCC004",
+            "date_of_issue": "2022-01-01",
+            "place_of_issue": "Sanna",
+            "nationality": "YE",
+            "occupation_ref": new_occupation.pk,
+        }
+        response = self.client.put(url, data)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_client_serializer_returns_occupation_data(self):
+        client_instance = create_client(
+            passport_no="OCC005", occupation_ref=self.occupation
+        )
+        url = reverse("client-detail", kwargs={"pk": client_instance.pk})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("occupation_ref", response.data)
+        self.assertEqual(response.data["occupation_ref"], self.occupation.pk)

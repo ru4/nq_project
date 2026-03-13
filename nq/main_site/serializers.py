@@ -223,12 +223,21 @@ class ClientSerializer(serializers.ModelSerializer):
 
     office_name = serializers.CharField(read_only=True, source="office.name")
     agent_name = serializers.CharField(read_only=True, source="agent.name")
+    occupation_name = serializers.CharField(
+        read_only=True, source="occupation_ref.name"
+    )
 
     marital_status_display = serializers.CharField(
         source="get_marital_status_display", read_only=True
     )
     nationality_display = serializers.CharField(
         source="get_nationality_display", read_only=True
+    )
+
+    occupation_ref = serializers.PrimaryKeyRelatedField(
+        queryset=Occupation.objects.all(),
+        required=True,
+        error_messages={"required": "هذا الحقل مطلوب.", "null": "هذا الحقل مطلوب."},
     )
 
     class Meta:
@@ -262,6 +271,8 @@ class ClientSerializer(serializers.ModelSerializer):
             "notes",
             "has_active_internal_note",
             "office",
+            "occupation_ref",
+            "occupation_name",
             "agent",
             "office_name",
             "agent_name",
@@ -318,6 +329,9 @@ class ClientListSerializer(serializers.ModelSerializer):
 
     office_name = serializers.CharField(read_only=True, source="office.name")
     agent_name = serializers.CharField(read_only=True, source="agent.name")
+    occupation_name = serializers.CharField(
+        read_only=True, source="occupation_ref.name"
+    )
 
     class Meta:
         model = Client
@@ -346,6 +360,8 @@ class ClientListSerializer(serializers.ModelSerializer):
             "agent",
             "office_name",
             "agent_name",
+            "occupation_ref",
+            "occupation_name",
             "last_report_date",
             "moderation_status",
         ]
@@ -478,6 +494,7 @@ class IssueOutSerializer(serializers.ModelSerializer):
     client_mobile = serializers.SerializerMethodField(read_only=True)
     report_date = serializers.SerializerMethodField(read_only=True)
     office_name = serializers.SerializerMethodField(read_only=True)
+    occupation_name = serializers.SerializerMethodField(read_only=True)
     application_no_out = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
@@ -488,6 +505,7 @@ class IssueOutSerializer(serializers.ModelSerializer):
             "client_mobile",
             "report_date",
             "office_name",
+            "occupation_name",
             "application_no_out",
         ]
 
@@ -500,19 +518,18 @@ class IssueOutSerializer(serializers.ModelSerializer):
         return ""
 
     def get_client_mobile(self, obj):
-        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
         return obj.client_data["mobile"]
 
     def get_report_date(self, obj):
-        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
         return obj.report.report_date
 
     def get_office_name(self, obj):
-        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
         return obj.client_data["office_name"]
 
+    def get_occupation_name(self, obj):
+        return obj.client_data["occupation_name"]
+
     def get_application_no_out(self, obj):
-        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
         return self.mask_number(obj.client_data["application_no"])
 
     def mask_number(self, num):
@@ -607,4 +624,10 @@ class OfficeSerializer(serializers.ModelSerializer):
 class AgentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Agent
+        fields = ["id", "name", "status"]
+
+
+class OccupationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Occupation
         fields = ["id", "name", "status"]

@@ -557,6 +557,51 @@ class Office(models.Model):
         verbose_name_plural = "مكاتب"
 
 
+class Occupation(models.Model):
+    name = models.CharField(max_length=100, verbose_name="المهنة")
+
+    created = models.DateTimeField(
+        auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء"
+    )
+    modified = models.DateTimeField(auto_now=True, verbose_name="تاريخ التعديل")
+
+    created_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_reviewed_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="أنشأه",
+    )
+
+    modified_by = models.ForeignKey(
+        User,
+        related_name="%(class)s_edited_objs",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="عدله",
+    )
+
+    status = models.SmallIntegerField(
+        choices=status_CHOICES,
+        default=1,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="الحالة",
+    )
+
+    class Meta:
+        verbose_name = "مهنة"
+        verbose_name_plural = "المهن"
+
+    def __str__(self):
+        return self.name
+
+
 class Client(models.Model):
     office = models.ForeignKey(
         Office, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="المكتب"
@@ -635,7 +680,18 @@ class Client(models.Model):
         blank=True,
         verbose_name="الحالة الاجتماعية",
     )
-    occupation = models.CharField(max_length=100, verbose_name="المهنة")
+    occupation = models.CharField(
+        max_length=100, blank=True, null=True, verbose_name="المهنة"
+    )
+
+    occupation_ref = models.ForeignKey(
+        Occupation,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=False,
+        related_name="clients",
+        verbose_name="المهنة",
+    )
 
     # mobile = fields.PhoneNumberField(null=True, blank=True)
     mobile = models.CharField(
