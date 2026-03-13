@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #206bc4;
+            color: white;
+            padding: 24px 32px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .header p {
+            margin: 6px 0 0;
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        .body {
+            padding: 32px;
+        }
+
+        .body p {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .info-table tr {
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-table tr:last-child {
+            border-bottom: none;
+        }
+
+        .info-table td {
+            padding: 12px 8px;
+            color: #333;
+        }
+
+        .info-table td:first-child {
+            font-weight: bold;
+            color: #206bc4;
+            width: 40%;
+            white-space: nowrap;
+        }
+
+        .footer {
+            background-color: #f8f8f8;
+            padding: 16px 32px;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 تسجيل دخول جديد</h1>
+            <p>تم تسجيل دخول مستخدم إلى النظام</p>
+        </div>
+        <div class="body">
+            <p>تم تسجيل دخول ناجح بالتفاصيل التالية:</p>
+            <table class="info-table">
+                <tr>
+                    <td>👤 اسم المستخدم</td>
+                    <td>{{ username }}</td>
+                </tr>
+                <tr>
+                    <td>📧 البريد الإلكتروني</td>
+                    <td>{{ email }}</td>
+                </tr>
+                <tr>
+                    <td>🎭 الدور</td>
+                    <td>{{ role }}</td>
+                </tr>
+                <tr>
+                    <td>🕐 وقت الدخول</td>
+                    <td>{{ login_time }}</td>
+                </tr>
+                <tr>
+                    <td>🌍 عنوان IP</td>
+                    <td>{{ ip_address }}</td>
+                </tr>
+                <tr>
+                    <td>💻 الجهاز / المتصفح</td>
+                    <td>{{ user_agent }}</td>
+                </tr>
+                <tr>
+                    <td>🔑 حالة التوكن</td>
+                    <td>{{ token_status }}</td>
+                </tr>
+            </table>
+        </div>
+        <div class="footer">
+            هذا البريد تم إرساله تلقائياً من النظام — يرجى عدم الرد عليه
+        </div>
+    </div>
+</body>
+
+</html>

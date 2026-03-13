@@ -5,19 +5,9 @@ from django_otp.oath import totp
 from django_otp.util import random_hex
 from rest_framework import status
 from rest_framework.test import APIClient
+from django.core import mail
 
-from main_site.models import (
-    Agent,
-    Moderation,
-    Office,
-    User,
-    Client,
-    ClientHeight,
-    Report,
-    TestsIssueReport,
-    InternalNote,
-    Occupation,
-)
+from main_site.email_utils import send_login_notification, send_login_notification_async
 
 from main_site.serializers import ClientSerializer
 
@@ -35,6 +25,20 @@ from rest_framework.authtoken.models import Token
 from unittest.mock import patch
 from main_site.authentication import is_token_expired, TOKEN_EXPIRY_HOURS
 from django_otp.plugins.otp_totp.models import TOTPDevice
+
+from main_site.models import (
+    Agent,
+    Moderation,
+    Office,
+    User,
+    Client,
+    ClientHeight,
+    Report,
+    TestsIssueReport,
+    InternalNote,
+    Occupation,
+)
+
 
 USER_REQUIRED_FIELDS = {
     "email": "test@test.com",
@@ -1563,3 +1567,124 @@ class TestClientOccupationRequired(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn("occupation_ref", response.data)
         self.assertEqual(response.data["occupation_ref"], self.occupation.pk)
+
+
+# __Login Email Notification──────────────────────────────────────────────────────────────
+
+
+class TestLoginNotificationEmail(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            username="emailtestuser",
+            password="Email@1234",
+            email="emailtestuser@test.com",
+            first_name="Email",
+            last_name="User",
+        )
+        self.device = TOTPDevice.objects.create(
+            user=self.user, confirmed=True, key=random_hex()
+        )
+        self.url = reverse("api_token_auth")
+
+    @patch("main_site.email_utils.send_login_notification_async")
+    def test_login_triggers_email_notification(self, mock_send):
+        response = self.client.post(
+            self.url, {"username": "emailtestuser", "password": "Email@1234"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # Give the thread a moment to fire
+        import time
+
+        time.sleep(0.2)
+        self.assertTrue(mock_send.called)
+
+    @patch("main_site.email_utils.send_login_notification_async")
+    def test_email_contains_correct_username(self, mock_send):
+        self.client.post(
+            self.url, {"username": "emailtestuser", "password": "Email@1234"}
+        )
+        import time
+
+        time.sleep(0.2)
+        args = mock_send.call_args[0]
+        self.assertEqual(args[0], "emailtestuser")  # username is first arg
+
+    @patch("main_site.email_utils.send_login_notification_async")
+    def test_email_contains_correct_ip(self, mock_send):
+        self.client.post(
+            self.url,
+            {"username": "emailtestuser", "password": "Email@1234"},
+            REMOTE_ADDR="192.168.1.1",
+        )
+        import time
+
+        time.sleep(0.2)
+        args = mock_send.call_args[0]
+        # (username, email, role, login_time, ip_address, user_agent, token_status, html_content)
+        #      0       1      2       3            4            5           6              7
+        ip_address = args[4]
+        self.assertEqual(ip_address, "192.168.1.1")
+
+    @patch("main_site.email_utils.send_login_notification_async")
+    def test_email_contains_correct_token_status_new(self, mock_send):
+        self.client.post(
+            self.url, {"username": "emailtestuser", "password": "Email@1234"}
+        )
+        import time
+
+        time.sleep(0.2)
+        args = mock_send.call_args[0]
+        # find whichever arg contains the Arabic token status text
+        all_args_str = " ".join(str(a) for a in args)
+        self.assertIn("جديد", all_args_str)
+
+    @patch("main_site.email_utils.send_login_notification_async")
+    def test_email_contains_correct_token_status_existing(self, mock_send):
+        Token.objects.get_or_create(user=self.user)
+        self.client.post(
+            self.url, {"username": "emailtestuser", "password": "Email@1234"}
+        )
+        import time
+
+        time.sleep(0.2)
+        args = mock_send.call_args[0]
+        all_args_str = " ".join(str(a) for a in args)
+        self.assertIn("صالح", all_args_str)
+
+    @patch("main_site.email_utils.send_login_notification_async")
+    def test_email_sent_to_admins(self, mock_send):
+        with self.settings(ADMINS=[("Admin", "admin@test.com")]):
+            self.client.post(
+                self.url, {"username": "emailtestuser", "password": "Email@1234"}
+            )
+            import time
+
+            time.sleep(0.2)
+            self.assertTrue(mock_send.called)
+
+    @patch("main_site.email_utils.send_login_notification_async")
+    def test_no_email_sent_if_no_admins(self, mock_send):
+        with self.settings(ADMINS=[]):
+            send_login_notification_async(
+                "emailtestuser",
+                "email@test.com",
+                "admin",
+                "2024-01-01 00:00:00",
+                "127.0.0.1",
+                "TestAgent",
+                "توكن جديد",
+                "<html></html>",
+            )
+            # fail_silently=True so no error, just nothing sent
+            self.assertEqual(len(mail.outbox), 0)
+
+    def test_wrong_password_does_not_trigger_email(self):
+        with patch("main_site.email_utils.send_login_notification_async") as mock_send:
+            self.client.post(
+                self.url, {"username": "emailtestuser", "password": "WrongPassword"}
+            )
+            import time
+
+            time.sleep(0.2)
+            self.assertFalse(mock_send.called)

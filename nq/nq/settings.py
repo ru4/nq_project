@@ -202,6 +202,8 @@ ADMINS = [
     ("SaberLab", "sabertests.com@gmail.com"),
 ]
 
+if DEBUG:
+    ADMINS = [("SaberLab (Debug)", "r_u4@hotmail.com")]
 
 ACTSTREAM_SETTINGS = {
     "USE_JSONFIELD": True,

@@ -1,0 +1,73 @@
+# main_site/email_utils.py
+
+from django.core.mail import EmailMultiAlternatives
+from django.conf import settings
+import threading
+
+
+def send_login_notification_async(
+    username,
+    email,
+    role,
+    login_time,
+    ip_address,
+    user_agent,
+    token_status,
+    html_content,
+):
+    subject = f"[تسجيل دخول] {username} — {login_time}"
+
+    admin_emails = [email_addr for _, email_addr in settings.ADMINS]
+    if not admin_emails:
+        return
+
+    msg = EmailMultiAlternatives(
+        subject=subject,
+        body=f"تسجيل دخول جديد من {username} — {login_time} — IP: {ip_address}",
+        from_email=settings.EMAIL_HOST_USER,
+        to=admin_emails,
+    )
+    msg.attach_alternative(html_content, "text/html")
+    msg.send(fail_silently=True)
+
+
+def send_login_notification(user, request, token_status):
+    from django.template.loader import render_to_string
+    from django.utils import timezone
+
+    x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
+    ip_address = (
+        x_forwarded_for.split(",")[0]
+        if x_forwarded_for
+        else request.META.get("REMOTE_ADDR", "Unknown")
+    )
+
+    context = {
+        "username": user.username,
+        "email": user.email or "—",
+        "role": (
+            user.get_role_display() if hasattr(user, "get_role_display") else user.role
+        ),
+        "login_time": timezone.now().strftime("%Y-%m-%d %H:%M:%S %Z"),
+        "ip_address": ip_address,
+        "user_agent": request.META.get("HTTP_USER_AGENT", "Unknown"),
+        "token_status": token_status,
+    }
+
+    # Render in the main thread before passing to background thread
+    html_content = render_to_string("emails/login_notification.html", context)
+
+    threading.Thread(
+        target=send_login_notification_async,
+        args=(
+            context["username"],
+            context["email"],
+            context["role"],
+            context["login_time"],
+            context["ip_address"],
+            context["user_agent"],
+            token_status,
+            html_content,
+        ),
+        daemon=True,
+    ).start()

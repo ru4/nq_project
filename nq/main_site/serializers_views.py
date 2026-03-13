@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, date
 import time
 
+from .email_utils import send_login_notification
+
 from actstream import action
 from django.contrib.auth.models import update_last_login
 from django.db import transaction, IntegrityError
@@ -302,13 +304,16 @@ class ObtainAuthToken(views.APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data["user"]
 
-        # Delete expired token and create a fresh one on login
         token, created = Token.objects.get_or_create(user=user)
         if not created and is_token_expired(token):
             token.delete()
             token = Token.objects.create(user=user)
+            token_status = "توكن جديد (انتهى القديم)"
+        elif created:
+            token_status = "توكن جديد"
+        else:
+            token_status = "توكن موجود وصالح"
 
-        # enforce otp login
         device = get_user_totp_device(self, user)
         if not device:
             return Response(
@@ -322,6 +327,7 @@ class ObtainAuthToken(views.APIView):
 
         device.confirmed = False
         device.save()
+
         action.send(
             user,
             verb=_("logged in"),
@@ -329,6 +335,10 @@ class ObtainAuthToken(views.APIView):
             userip=self.request.META.get("REMOTE_ADDR"),
         )
         update_last_login(None, user)
+
+        # Send email in background so it doesn't block the response
+        send_login_notification(user, request, token_status)
+
         return Response(
             {"token": token.key, "user": {"username": user.username, "role": user.role}}
         )
