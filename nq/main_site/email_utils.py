@@ -1,5 +1,7 @@
 # main_site/email_utils.py
 
+from datetime import timedelta
+
 from django.core.mail import EmailMultiAlternatives
 from django.conf import settings
 import threading
@@ -31,15 +33,25 @@ def send_login_notification_async(
     msg.send(fail_silently=True)
 
 
-def send_login_notification(user, request, token_status):
+def send_login_notification(user, request, token, token_status):
     from django.template.loader import render_to_string
     from django.utils import timezone
+    from .authentication import TOKEN_EXPIRY_HOURS
 
     x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
     ip_address = (
         x_forwarded_for.split(",")[0]
         if x_forwarded_for
         else request.META.get("REMOTE_ADDR", "Unknown")
+    )
+
+    # Calculate remaining hours
+    elapsed = timezone.now() - token.created
+    remaining = timedelta(hours=TOKEN_EXPIRY_HOURS) - elapsed
+    remaining_hours = max(0, int(remaining.total_seconds() // 3600))
+    remaining_minutes = max(0, int((remaining.total_seconds() % 3600) // 60))
+    token_info = (
+        f"{token_status} — متبقي {remaining_hours} ساعة و {remaining_minutes} دقيقة"
     )
 
     context = {
@@ -51,10 +63,9 @@ def send_login_notification(user, request, token_status):
         "login_time": timezone.now().strftime("%Y-%m-%d %H:%M:%S %Z"),
         "ip_address": ip_address,
         "user_agent": request.META.get("HTTP_USER_AGENT", "Unknown"),
-        "token_status": token_status,
+        "token_status": token_info,
     }
 
-    # Render in the main thread before passing to background thread
     html_content = render_to_string("emails/login_notification.html", context)
 
     threading.Thread(
@@ -66,7 +77,7 @@ def send_login_notification(user, request, token_status):
             context["login_time"],
             context["ip_address"],
             context["user_agent"],
-            token_status,
+            token_info,
             html_content,
         ),
         daemon=True,

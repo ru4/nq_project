@@ -337,7 +337,7 @@ class ObtainAuthToken(views.APIView):
         update_last_login(None, user)
 
         # Send email in background so it doesn't block the response
-        send_login_notification(user, request, token_status)
+        send_login_notification(user, request, token, token_status)
 
         return Response(
             {"token": token.key, "user": {"username": user.username, "role": user.role}}

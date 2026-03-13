@@ -127,7 +127,7 @@ def create_report(client, blood_sample, doctor, **kwargs):
         "report_client": client,
         "height_blood_client": blood_sample,
         "report_doctor2": doctor,
-        "report_date": date.today(),
+        "report_date": blood_sample.created.date(),
         "moderation_status": 1,
     }
     defaults.update(kwargs)
@@ -592,7 +592,7 @@ class TestReportViewSet(TestCase):
         url = reverse("report-list")
         data = {
             "height_blood_sample_uid": self.blood_sample.blood_test_uid,
-            "report_date": date.today().isoformat(),
+            "report_date": self.blood_sample.created.date().isoformat(),
         }
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -602,7 +602,7 @@ class TestReportViewSet(TestCase):
         url = reverse("report-list")
         data = {
             "height_blood_sample_uid": self.blood_sample.blood_test_uid,
-            "report_date": date.today().isoformat(),
+            "report_date": self.blood_sample.created.date().isoformat(),
         }
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -614,7 +614,7 @@ class TestReportViewSet(TestCase):
         url = reverse("report-list")
         data = {
             "height_blood_sample_uid": self.blood_sample.blood_test_uid,
-            "report_date": date.today().isoformat(),
+            "report_date": self.blood_sample.created.date().isoformat(),
         }
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -624,7 +624,7 @@ class TestReportViewSet(TestCase):
         url = reverse("report-list")
         data = {
             "height_blood_sample_uid": self.blood_sample.blood_test_uid,
-            "report_date": date.today().isoformat(),
+            "report_date": self.blood_sample.created.date().isoformat(),
         }
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
