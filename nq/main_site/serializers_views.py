@@ -879,7 +879,7 @@ class TestsIssueReportViewSet(ModelViewSet):
 
         serializer = self.get_serializer(issue)
         data = serializer.data
-        del data["client_data"]["photo"]
+        # del data["client_data"]["photo"]
         return Response(data)
 
     def get_permissions(self):

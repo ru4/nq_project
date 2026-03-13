@@ -496,8 +496,8 @@ class IssueOutSerializer(serializers.ModelSerializer):
         return obj.client_data["name"]
 
     def get_client_photo(self, obj):
-        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
-        return obj.client_data["photo"]
+        # return obj.client_data["photo"]
+        return ""
 
     def get_client_mobile(self, obj):
         # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
