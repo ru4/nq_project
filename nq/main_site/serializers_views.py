@@ -1226,6 +1226,8 @@ class UserViewSet(ModelViewSet):
 
     def partial_update(self, request, *args, **kwargs):
         reset2fa = request.data.get("reset2fa")
+        must_change_password = request.data.get("must_change_password")
+
         instance = self.get_object()
         if reset2fa:
             device = get_user_totp_device(self, instance)
@@ -1243,6 +1245,21 @@ class UserViewSet(ModelViewSet):
                     )
 
             return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
+
+        elif must_change_password:
+            with transaction.atomic():
+                instance.must_change_password = True
+                instance.save()
+                action.send(
+                    request.user,
+                    verb=_("forced password change"),
+                    target=instance,
+                    useragent=self.request.META.get(
+                        "HTTP_USER_AGENT", "Unknown Device"
+                    ),
+                    userip=self.request.META.get("REMOTE_ADDR"),
+                )
+            return Response({"detail": _("تم تفعيل إجبار تغيير كلمة المرور!")})
         else:
             return super().partial_update(request, *args, **kwargs)
 

@@ -197,6 +197,7 @@ class UserSerializer(serializers.ModelSerializer):
             "last_login",
             "date_joined",
             "name",
+            "must_change_password",
         )
         extra_kwargs = {
             "first_name": {"required": True},
