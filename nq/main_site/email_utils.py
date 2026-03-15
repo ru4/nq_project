@@ -24,17 +24,19 @@ def send_login_notification_async(
     subject = f"[تسجيل دخول] {username} — {login_time}"
 
     # Only send to the "Alert" admin
-    admin_emails = [
-        email_addr for name, email_addr in settings.ADMINS if name == "Alert"
+    notification_emails = [
+        email_addr
+        for name, email_addr in settings.NOTIFICATION_EMAILS
+        if name == "Alert"
     ]
-    if not admin_emails:
+    if not notification_emails:
         return
 
     msg = EmailMultiAlternatives(
         subject=subject,
         body=f"تسجيل دخول جديد من {username} — {login_time} — IP: {ip_address}",
         from_email=settings.EMAIL_HOST_USER,
-        to=admin_emails,
+        to=notification_emails,
     )
     msg.attach_alternative(html_content, "text/html")
     msg.send(fail_silently=True)

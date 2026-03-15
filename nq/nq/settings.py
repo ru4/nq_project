@@ -207,12 +207,17 @@ EMAIL_HOST_USER = "sabertests.com@gmail.com"
 EMAIL_HOST_PASSWORD = "test"
 
 ADMINS = [
+    ("Rami", "r_u4@hotmail.com"),
+]
+
+
+NOTIFICATION_EMAILS = [
     ("SaberLab", "sabertests.com@gmail.com"),
     ("Alert", "alerts@saberhospital.com"),
 ]
-
 if DEBUG:
     ADMINS = [("Alert", "r_u4@hotmail.com")]
+    NOTIFICATION_EMAILS = [("Alert", "r_u4@hotmail.com")]
 
 ACTSTREAM_SETTINGS = {
     "USE_JSONFIELD": True,

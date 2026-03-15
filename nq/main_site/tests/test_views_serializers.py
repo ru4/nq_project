@@ -1654,7 +1654,7 @@ class TestLoginNotificationEmail(TestCase):
 
     @patch("main_site.email_utils.send_login_notification_async")
     def test_email_sent_to_admins(self, mock_send):
-        with self.settings(ADMINS=[("Admin", "admin@test.com")]):
+        with self.settings(NOTIFICATION_EMAILS=[("Admin", "admin@test.com")]):
             self.client.post(
                 self.url, {"username": "emailtestuser", "password": "Email@1234"}
             )
@@ -1665,7 +1665,7 @@ class TestLoginNotificationEmail(TestCase):
 
     @patch("main_site.email_utils.send_login_notification_async")
     def test_no_email_sent_if_no_admins(self, mock_send):
-        with self.settings(ADMINS=[]):
+        with self.settings(NOTIFICATION_EMAILS=[]):
             send_login_notification_async(
                 "emailtestuser",
                 "email@test.com",
