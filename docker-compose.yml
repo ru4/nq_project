@@ -26,7 +26,8 @@ services:
     container_name: nq_nginx
     volumes:
       - static_volume:/usr/share/nginx/html/static
-      - ./nq/media:/usr/share/nginx/html/media
+      # remove so nginx  only serve media via X-Accel-Redirect from Django
+      # - ./nq/media:/usr/share/nginx/html/media
       - ext_web_data:/usr/share/nginx/html/web
       - ./nginx/proxy.conf:/etc/nginx/proxy.conf:ro
       - ./nginx/conf.d/nq.conf:/etc/nginx/conf.d/nq.conf:ro
