@@ -7,6 +7,8 @@ from django.conf import settings
 import threading
 from django.utils import timezone
 import pytz
+from .utilis import get_client_ip, get_token_status
+from django.template.loader import render_to_string
 
 
 def send_login_notification_async(
@@ -39,28 +41,14 @@ def send_login_notification_async(
 
 
 def send_login_notification(user, request, token, token_status):
-    from django.template.loader import render_to_string
-    from .authentication import TOKEN_EXPIRY_HOURS
 
     aden_tz = pytz.timezone("Asia/Aden")
 
-    x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-    ip_address = (
-        x_forwarded_for.split(",")[0]
-        if x_forwarded_for
-        else request.META.get("REMOTE_ADDR", "Unknown")
-    )
+    ip_address = get_client_ip(request)
 
     now = timezone.now().astimezone(aden_tz)
 
-    # Calculate remaining hours
-    elapsed = timezone.now() - token.created
-    remaining = timedelta(hours=TOKEN_EXPIRY_HOURS) - elapsed
-    remaining_hours = max(0, int(remaining.total_seconds() // 3600))
-    remaining_minutes = max(0, int((remaining.total_seconds() % 3600) // 60))
-    token_info = (
-        f"{token_status} — متبقي {remaining_hours} ساعة و {remaining_minutes} دقيقة"
-    )
+    token_info = get_token_status(token, token_status)
 
     context = {
         "username": user.username,

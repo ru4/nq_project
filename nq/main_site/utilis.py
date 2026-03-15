@@ -6,7 +6,27 @@ from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from moderation import moderation
 from moderation.constants import MODERATION_STATUS_PENDING
+from django.utils import timezone
+from .authentication import TOKEN_EXPIRY_HOURS
+from datetime import timedelta
 
+
+def get_token_status(token, token_status_label):
+
+    elapsed = timezone.now() - token.created
+    remaining = timedelta(hours=TOKEN_EXPIRY_HOURS) - elapsed
+    remaining_hours = max(0, int(remaining.total_seconds() // 3600))
+    remaining_minutes = max(0, int((remaining.total_seconds() % 3600) // 60))
+    return f"{token_status_label} — متبقي {remaining_hours} ساعة و {remaining_minutes} دقيقة"
+
+
+def get_client_ip(request):
+    x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
+    return (
+        x_forwarded_for.split(",")[0].strip()
+        if x_forwarded_for
+        else request.META.get("REMOTE_ADDR", "Unknown")
+    )
 
 
 def get_user_totp_device(self, user, confirmed=None):
@@ -25,17 +45,17 @@ def normalize_arabic(text):
 
 
 def de_normalize(text):
-    alifs = '[إأٱآا]'
-    alifReg = '[إأٱآا]'
+    alifs = "[إأٱآا]"
+    alifReg = "[إأٱآا]"
     # -------------------------------------
-    alifMaqsura = '[يى]'
-    alifMaqsuraReg = '[يى]'
+    alifMaqsura = "[يى]"
+    alifMaqsuraReg = "[يى]"
     # -------------------------------------
-    taMarbutas = 'ة'
-    taMarbutasReg = '[هة]'
+    taMarbutas = "ة"
+    taMarbutasReg = "[هة]"
     # -------------------------------------
-    hamzas = '[ؤئء]'
-    hamzasReg = '[ؤئءوي]'
+    hamzas = "[ؤئء]"
+    hamzasReg = "[ؤئءوي]"
     # Applying deNormalization
     text = re.sub(alifs, alifReg, text)
     text = re.sub(alifMaqsura, alifMaqsuraReg, text)
@@ -45,7 +65,8 @@ def de_normalize(text):
 
 
 def de_noise(text):
-    noise = re.compile(""" ّ    | # Tashdid
+    noise = re.compile(
+        """ ّ    | # Tashdid
                              َ    | # Fatha
                              ً    | # Tanwin Fath
                              ُ    | # Damma
@@ -54,6 +75,8 @@ def de_noise(text):
                              ٍ    | # Tanwin Kasr
                              ْ    | # Sukun
                              ـ     # Tatwil/Kashida
-                         """, re.VERBOSE)
-    text = re.sub(noise, '', text)
+                         """,
+        re.VERBOSE,
+    )
+    text = re.sub(noise, "", text)
     return text
