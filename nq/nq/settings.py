@@ -208,10 +208,11 @@ EMAIL_HOST_PASSWORD = "test"
 
 ADMINS = [
     ("SaberLab", "sabertests.com@gmail.com"),
+    ("Alert", "alerts@saberhospital.com"),
 ]
 
 if DEBUG:
-    ADMINS = [("SaberLab (Debug)", "r_u4@hotmail.com")]
+    ADMINS = [("Alert", "r_u4@hotmail.com")]
 
 ACTSTREAM_SETTINGS = {
     "USE_JSONFIELD": True,

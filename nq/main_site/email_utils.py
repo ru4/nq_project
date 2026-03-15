@@ -21,7 +21,10 @@ def send_login_notification_async(
 ):
     subject = f"[تسجيل دخول] {username} — {login_time}"
 
-    admin_emails = [email_addr for _, email_addr in settings.ADMINS]
+    # Only send to the "Alert" admin
+    admin_emails = [
+        email_addr for name, email_addr in settings.ADMINS if name == "Alert"
+    ]
     if not admin_emails:
         return
 
@@ -65,7 +68,7 @@ def send_login_notification(user, request, token, token_status):
         "role": (
             user.get_role_display() if hasattr(user, "get_role_display") else user.role
         ),
-        "login_time": now.strftime("%Y-%m-%d %H:%M:%S (توقيت عدن)"),
+        "login_time": now.strftime("%Y-%m-%d %H:%M:%S"),
         "ip_address": ip_address,
         "user_agent": request.META.get("HTTP_USER_AGENT", "Unknown"),
         "token_status": token_info,
