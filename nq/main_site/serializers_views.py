@@ -56,9 +56,17 @@ class ModerationViewSetMixin:
             proposed_data.pop(field, None)
 
         for field_name, new_value in validated_data.items():
-            # Handle date and datetime fields
             old_value = getattr(instance, field_name)
-            if new_value == old_value:
+
+            # Convert ImageFieldFile to string for comparison and storage
+            if hasattr(old_value, "name") and isinstance(
+                old_value, models.fields.files.FieldFile
+            ):
+                old_value_comparable = old_value.name
+            else:
+                old_value_comparable = old_value
+
+            if new_value == old_value_comparable:
                 continue
 
             if isinstance(
@@ -97,7 +105,7 @@ class ModerationViewSetMixin:
                 # Use the generated URL in the proposed data
                 proposed_data[field_name] = [
                     temp_name,
-                    old_value.name,
+                    old_value.name if old_value else "",
                 ]
 
             else:
@@ -1195,8 +1203,6 @@ class UserViewSet(ModelViewSet):
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
                 userip=get_client_ip(self.request),
             ),
-
-            return super().perform_create(serializer)
 
     def perform_update(self, serializer):
         password = serializer.validated_data.pop("password", None)
