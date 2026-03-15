@@ -184,8 +184,9 @@ class ModerationViewSet(ModelViewSet):
                 verb=_("approved update on %s" % model_type),
                 target=target,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
             return Response({"status": "approved"})
 
     @rest_action(detail=True, methods=["post"])
@@ -204,8 +205,9 @@ class ModerationViewSet(ModelViewSet):
                 verb=_("rejected update on %s" % model_type),
                 target=target,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
             return Response({"status": "rejected"})
 
 
@@ -275,8 +277,8 @@ class Logout(APIView):
             user,
             verb=_("logged out"),
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
 
         return Response(dict(detail="logged out!"), status=HTTP_200_OK)
 
@@ -332,8 +334,9 @@ class ObtainAuthToken(views.APIView):
             user,
             verb=_("logged in"),
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
+
         update_last_login(None, user)
 
         # Send email in background so it doesn't block the response
@@ -423,8 +426,8 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
             user,
             verb=_("searched for %s" % truncated_passports),
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -493,8 +496,9 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
                 verb=_("created client"),
                 target=client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
             return client
 
     def _handle_integrity_error(self, error):
@@ -523,8 +527,9 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
                 verb=_("blocked client"),
                 target=instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
             return Response({"detail": _("تم حظر العميل!")})
 
     @rest_action(detail=True, methods=["post"])
@@ -540,8 +545,8 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
                 verb=_("unblocked client"),
                 target=instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
 
             return Response({"detail": _("تم الغاء حظر العميل!")})
 
@@ -615,8 +620,8 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
                 verb=_("add initial office details to client"),
                 target=instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
 
     def _moderated_update(self, serializer, instance):
         """Perform a moderated update."""
@@ -626,8 +631,9 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
                 verb=_("updated client"),
                 target=instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
             super().perform_update(serializer)
 
     def passport_no_integrity_check(self, serializer):
@@ -699,8 +705,9 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
                 action_object=instance,
                 target=instance.client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
             return instance
 
     def perform_update(self, serializer):
@@ -716,8 +723,9 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
                 action_object=instance,
                 target=instance.client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
             return instance
 
 
@@ -819,8 +827,8 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
                 action_object=instance,
                 target=instance.report_client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
 
             # Call the super method to handle the actual update logic (moderation)
             super().perform_update(serializer)
@@ -866,8 +874,8 @@ class TestsIssueReportViewSet(ModelViewSet):
             verb=_("report was viewed from %s" % ip),
             target=issue.report.report_client,
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
 
         serializer = IssueOutSerializer(issue)
         return Response(serializer.data)
@@ -888,8 +896,8 @@ class TestsIssueReportViewSet(ModelViewSet):
             action_object=issue,
             target=issue.report.report_client,
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
 
         serializer = self.get_serializer(issue)
         data = serializer.data
@@ -972,8 +980,9 @@ class TestsIssueReportViewSet(ModelViewSet):
                 action_object=report,
                 target=report.report.report_client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
             return report
 
     def perform_update(self, serializer):
@@ -985,8 +994,9 @@ class TestsIssueReportViewSet(ModelViewSet):
                 action_object=instance,
                 target=instance.report.report_client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
             return instance
 
 
@@ -1124,8 +1134,9 @@ class InternalNoteViewSet(ModelViewSet):
                     useragent=self.request.META.get(
                         "HTTP_USER_AGENT", "Unknown Device"
                     ),
-                    userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-                )
+                    userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+                ),
+
                 instance.client.has_active_internal_note = True
             else:
                 action.send(
@@ -1135,8 +1146,9 @@ class InternalNoteViewSet(ModelViewSet):
                     useragent=self.request.META.get(
                         "HTTP_USER_AGENT", "Unknown Device"
                     ),
-                    userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-                )
+                    userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+                ),
+
                 active_notes = (
                     instance.client.internal_notes.filter(status=1)
                     .exclude(pk=instance.pk)
@@ -1160,8 +1172,8 @@ class InternalNoteViewSet(ModelViewSet):
                 verb="created task: [%s]" % instance.note,
                 target=instance.client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
 
             return super().perform_create(serializer)
 
@@ -1192,8 +1204,8 @@ class UserViewSet(ModelViewSet):
                 verb=_("created user"),
                 target=user,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
 
             return super().perform_create(serializer)
 
@@ -1219,8 +1231,8 @@ class UserViewSet(ModelViewSet):
                 verb=_("updated user"),
                 target=serializer.instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
 
             return super().perform_update(serializer)
 
@@ -1241,8 +1253,8 @@ class UserViewSet(ModelViewSet):
                         useragent=self.request.META.get(
                             "HTTP_USER_AGENT", "Unknown Device"
                         ),
-                        userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-                    )
+                        userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+                    ),
 
             return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
 
@@ -1257,8 +1269,9 @@ class UserViewSet(ModelViewSet):
                     useragent=self.request.META.get(
                         "HTTP_USER_AGENT", "Unknown Device"
                     ),
-                    userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-                )
+                    userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+                ),
+
             return Response({"detail": _("تم تفعيل إجبار تغيير كلمة المرور!")})
         else:
             return super().partial_update(request, *args, **kwargs)
@@ -1373,16 +1386,17 @@ class OfficeViewSet(ModelViewSet):
                 verb=_("enabled office"),
                 target=instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
         else:
             action.send(
                 self.request.user,
                 verb=_("disabled office"),
                 target=instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
 
         return Response({"detail": _("تم تغيير حالة المكتب!")})
 
@@ -1429,8 +1443,8 @@ class OfficeViewSet(ModelViewSet):
             verb=_("created office"),
             target=instance,
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
 
     def perform_update(self, serializer):
         # Assign the currently authenticated user to the modified_by field
@@ -1440,8 +1454,8 @@ class OfficeViewSet(ModelViewSet):
             verb=_("updated office"),
             target=instance,
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
 
 
 class AgentViewSet(ModelViewSet):
@@ -1463,16 +1477,17 @@ class AgentViewSet(ModelViewSet):
                 verb=_("enabled agent"),
                 target=instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
         else:
             action.send(
                 self.request.user,
                 verb=_("disabled agent"),
                 target=instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
 
         return Response({"detail": _("تم تغيير حالة المندوب!")})
 
@@ -1521,8 +1536,8 @@ class AgentViewSet(ModelViewSet):
             verb=_("created agent"),
             target=instance,
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
 
     def perform_update(self, serializer):
         # Assign the currently authenticated user to the modified_by field
@@ -1532,8 +1547,8 @@ class AgentViewSet(ModelViewSet):
             verb=_("updated agent"),
             target=instance,
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
 
 
 class OccupationViewSet(ModelViewSet):
@@ -1555,16 +1570,17 @@ class OccupationViewSet(ModelViewSet):
                 verb=_("enabled occupation"),
                 target=instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
+
         else:
             action.send(
                 self.request.user,
                 verb=_("disabled occupation"),
                 target=instance,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-            )
+                userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+            ),
 
         return Response({"detail": _("تم تغيير حالة المهنة!")})
 
@@ -1607,8 +1623,8 @@ class OccupationViewSet(ModelViewSet):
             verb=_("created occupation"),
             target=instance,
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
 
     def perform_update(self, serializer):
         instance = serializer.save(modified_by=self.request.user)
@@ -1617,8 +1633,8 @@ class OccupationViewSet(ModelViewSet):
             verb=_("updated occupation"),
             target=instance,
             useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=self.request.META.get("HTTP_X_FORWARDED_FOR")),
-        )
+            userip=self.request.META.get("HTTP_X_FORWARDED_FOR"),
+        ),
 
 
 class PlaceOfIssueChoicesView(APIView):
