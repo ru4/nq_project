@@ -528,7 +528,10 @@ class IssueOutSerializer(serializers.ModelSerializer):
         return obj.client_data["office_name"]
 
     def get_occupation_name(self, obj):
-        return obj.client_data["occupation_name"]
+        try:
+            return obj.client_data["occupation_name"]
+        except KeyError:
+            return obj.client_data["occupation"]
 
     def get_application_no_out(self, obj):
         return self.mask_number(obj.client_data["application_no"])
