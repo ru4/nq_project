@@ -15,9 +15,9 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from main_site import urls as main_site_urls
-from main_site.serializers_views import ObtainAuthToken, Logout  # <-- Here
+from main_site.serializers_views import ObtainAuthToken, Logout, ProtectedMediaView
 
 from django.conf import settings
 from django.conf.urls.static import static
@@ -29,6 +29,14 @@ urlpatterns = [
     ),  # <-- And here
     path("logout/", Logout.as_view(), name="log_out"),  # <-- And here
     path("api/", include(main_site_urls)),
+]
+
+urlpatterns += [
+    re_path(
+        r"^media/(?P<file_path>.+)$",
+        ProtectedMediaView.as_view(),
+        name="protected-media",
+    ),
 ]
 
 if settings.DEBUG:

@@ -41,6 +41,18 @@ from . import permissions as app_permissions
 from .serializers import *
 from .utilis import get_client_ip, get_user_totp_device
 from .authentication import is_token_expired  # add this import at the top
+from django.http import HttpResponse
+
+
+class ProtectedMediaView(APIView):
+    permission_classes = [permissions.IsAuthenticated, app_permissions.IsOtpVerified]
+
+    def get(self, request, file_path):
+        # Tell nginx to serve the file internally
+        response = HttpResponse()
+        response["X-Accel-Redirect"] = f"/protected-media/{file_path}"
+        response["Content-Type"] = ""  # let nginx set the correct content type
+        return response
 
 
 class ModerationViewSetMixin:

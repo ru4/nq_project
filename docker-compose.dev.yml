@@ -6,14 +6,12 @@ services:
     image: nq_web
     container_name: nq_web
     command: python -m debugpy --listen 0.0.0.0:5678 manage.py runserver 0.0.0.0:8000
-    # tty: true
-    # restart: always
     volumes:
       - ./nq:/home/nq
       - static_volume:/home/nq/static
       - ./nq/media:/home/nq/media
     ports:
-      - 8000:8000
+      - 5678:5678 # keep debugpy port, remove 8000 since nginx will handle it
     env_file:
       - ./.env
     environment:
@@ -23,13 +21,25 @@ services:
     depends_on:
       - db
 
+  nginx:
+    image: nginx
+    container_name: nq_nginx_local
+    ports:
+      - 8000:80 # access via localhost:8000 like before
+    volumes:
+      - ./nq/media:/usr/share/nginx/html/media
+      - ./nginx/conf.d/local.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - nq_net
+    depends_on:
+      - web
+
   db:
     build:
       context: ./db
       dockerfile: Dockerfile
     container_name: db
     restart: always
-    #    command: --default-authentication-plugin=mysql_native_password
     expose:
       - 3306
     volumes:
@@ -42,6 +52,7 @@ services:
 volumes:
   static_volume:
   db_volume:
+  portainer_data:
 
   ext_web_data:
     external: true
