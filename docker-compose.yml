@@ -27,7 +27,7 @@ services:
     volumes:
       - static_volume:/usr/share/nginx/html/static
       - ./nq/media:/usr/share/nginx/html/media
-      - ext_web_data:/usr/share/nginx/html
+      - ext_web_data:/usr/share/nginx/html/web
       - ./nginx/proxy.conf:/etc/nginx/proxy.conf:ro
       - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
 
