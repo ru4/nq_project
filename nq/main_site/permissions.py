@@ -45,6 +45,9 @@ class IsRECEPTIONIST(permissions.BasePermission):
         """Returns the permission based on the type of action"""
         if request.user.role == User.ADMIN:
             return True
+        if request.user.role == User.DOCTOR:
+            return True
+
         elif request.user.role == User.RECEPTIONIST:
             return True
         else:
@@ -62,6 +65,7 @@ class IsDOCTOR(permissions.BasePermission):
         """Returns the permission based on the type of action"""
         if request.user.role == User.ADMIN:
             return True
+
         elif request.user.role == User.DOCTOR:
             return True
         else:
