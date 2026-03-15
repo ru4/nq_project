@@ -5,6 +5,8 @@ from datetime import timedelta
 from django.core.mail import EmailMultiAlternatives
 from django.conf import settings
 import threading
+from django.utils import timezone
+import pytz
 
 
 def send_login_notification_async(
@@ -35,8 +37,9 @@ def send_login_notification_async(
 
 def send_login_notification(user, request, token, token_status):
     from django.template.loader import render_to_string
-    from django.utils import timezone
     from .authentication import TOKEN_EXPIRY_HOURS
+
+    aden_tz = pytz.timezone("Asia/Aden")
 
     x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
     ip_address = (
@@ -44,6 +47,8 @@ def send_login_notification(user, request, token, token_status):
         if x_forwarded_for
         else request.META.get("REMOTE_ADDR", "Unknown")
     )
+
+    now = timezone.now().astimezone(aden_tz)
 
     # Calculate remaining hours
     elapsed = timezone.now() - token.created
@@ -60,7 +65,7 @@ def send_login_notification(user, request, token, token_status):
         "role": (
             user.get_role_display() if hasattr(user, "get_role_display") else user.role
         ),
-        "login_time": timezone.now().strftime("%Y-%m-%d %H:%M:%S %Z"),
+        "login_time": now.strftime("%Y-%m-%d %H:%M:%S (توقيت عدن)"),
         "ip_address": ip_address,
         "user_agent": request.META.get("HTTP_USER_AGENT", "Unknown"),
         "token_status": token_info,
