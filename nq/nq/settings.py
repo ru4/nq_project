@@ -18,7 +18,11 @@ from django.utils.translation import gettext_lazy as _
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SITR_URL = "https://sabertests.com/reports/"
+SITR_URL = "https://sabertests.com/"
+REPORT_URL = "https://sabertests.com/reports/"
+REPORT_EN_URL = "https://sabertests.com/en/reports/"
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 SITE_ID = 1

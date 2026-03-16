@@ -430,7 +430,7 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
         return json.loads(data)[0]["fields"]
 
     def get_qr_code(self, obj):
-        data = "%s%s" % (settings.SITR_URL, str(obj.issue_uid))
+        data = "%s%s" % (settings.REPORT_URL, str(obj.issue_uid))
         return data
 
     def get_doctor(self, obj):
