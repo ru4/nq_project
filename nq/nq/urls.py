@@ -16,6 +16,7 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include, re_path
+from django.conf.urls.i18n import i18n_patterns
 from main_site import urls as main_site_urls
 from main_site.serializers_views import ObtainAuthToken, Logout, ProtectedMediaView
 
@@ -23,11 +24,10 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
+    path("i18n/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),
-    path(
-        "api-token-auth/", ObtainAuthToken.as_view(), name="api_token_auth"
-    ),  # <-- And here
-    path("logout/", Logout.as_view(), name="log_out"),  # <-- And here
+    path("api-token-auth/", ObtainAuthToken.as_view(), name="api_token_auth"),
+    path("logout/", Logout.as_view(), name="log_out"),
     path("api/", include(main_site_urls)),
 ]
 
