@@ -1563,7 +1563,7 @@ class OccupationViewSet(ModelViewSet):
     serializer_class = OccupationSerializer
 
     filter_backends = (filters.SearchFilter,)
-    search_fields = ["name"]
+    search_fields = ["name", "name_en"]  # Allow searching by the occupation name
 
     @rest_action(detail=True, methods=["post"])
     def change_status(self, request, *args, **kwargs):

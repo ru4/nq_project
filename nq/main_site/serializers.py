@@ -634,4 +634,4 @@ class AgentSerializer(serializers.ModelSerializer):
 class OccupationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Occupation
-        fields = ["id", "name", "status"]
+        fields = ["id", "name", "name_en", "status"]

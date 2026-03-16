@@ -559,6 +559,9 @@ class Office(models.Model):
 
 class Occupation(models.Model):
     name = models.CharField(max_length=100, verbose_name="المهنة")
+    name_en = models.CharField(
+        max_length=100, null=True, blank=True, verbose_name="Occupation"
+    )
 
     created = models.DateTimeField(
         auto_now_add=True, db_index=True, verbose_name="تاريخ الانشاء"
