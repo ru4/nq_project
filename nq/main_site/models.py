@@ -330,14 +330,14 @@ class User(AbstractUser):
     ADMIN = 1
     STAFF = 2
     RECEPTIONIST = 3
-    LAP = 4
+    LAB = 4
     DOCTOR = 5
 
     ROLE_CHOICES = (
         (ADMIN, _("ADMIN")),
         (STAFF, _("STAFF")),
         (RECEPTIONIST, _("RECEPTIONIST")),
-        (LAP, _("LAB")),
+        (LAB, _("LAB")),
         (DOCTOR, _("DOCTOR")),
     )
     role = models.PositiveSmallIntegerField(

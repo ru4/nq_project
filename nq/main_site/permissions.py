@@ -83,7 +83,7 @@ class IsLAB(permissions.BasePermission):
         """Returns the permission based on the type of action"""
         if request.user.role == User.ADMIN:
             return True
-        elif request.user.role == User.LAP:
+        elif request.user.role == User.LAB:
             return True
         else:
             return False
@@ -97,7 +97,7 @@ class IsLABOrDOCTOR(permissions.BasePermission):
     message = "You do not have permission to perform this action."
 
     def has_permission(self, request, view):
-        return request.user.role in [User.LAP, User.DOCTOR, User.ADMIN]
+        return request.user.role in [User.LAB, User.DOCTOR, User.ADMIN]
 
 
 class IsPasswordChangeRequired(permissions.BasePermission):

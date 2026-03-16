@@ -515,7 +515,7 @@ class TestClientHeightViewSet(TestCase):
         self.lab_user = User.objects.create_user(
             username="labuser",
             password="Lab@1234",
-            role=User.LAP,
+            role=User.LAB,
             email="lab@test.com",
             first_name="Lab",
             last_name="User",
