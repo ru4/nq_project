@@ -45,7 +45,8 @@ from django.http import HttpResponse
 
 
 class ProtectedMediaView(APIView):
-    permission_classes = [permissions.IsAuthenticated, app_permissions.IsOtpVerified]
+    # permission_classes = [permissions.IsAuthenticated, app_permissions.IsOtpVerified]
+    permission_classes = [permissions.AllowAny]  # explicitly public
 
     def get(self, request, file_path):
         # Tell nginx to serve the file internally
