@@ -220,7 +220,6 @@ NOTIFICATION_EMAILS = [
     ("Alert", "alerts@saberhospital.com"),
 ]
 if DEBUG:
-    ADMINS = [("Alert", "r_u4@hotmail.com")]
     NOTIFICATION_EMAILS = [("Alert", "r_u4@hotmail.com")]
 
 ACTSTREAM_SETTINGS = {
