@@ -3,6 +3,7 @@
 .vscode
 
 /nq/media/
+/nq/minio_data/
 /nq/static/
 
 /backup/db/*

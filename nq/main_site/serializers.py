@@ -8,7 +8,7 @@ from rest_framework import serializers
 
 from .models import *
 from .models import Client
-from .utilis import get_user_totp_device
+from .utilis import get_signed_url, get_user_totp_device
 from django.db.models.fields.files import FileField, ImageField
 from django.db.models.fields import DateField, DateTimeField
 
@@ -71,17 +71,13 @@ class ModerationSerializer(serializers.ModelSerializer):
             # Get the original value for comparison if the original instance exists
             if isinstance(field_obj, (FileField, ImageField)):
                 # Extract the file URL or None if no file is present
-                old_value = f"{settings.MEDIA_URL}{old_value}" if old_value else None
-                new_value = f"{settings.MEDIA_URL}{new_value}" if new_value else None
+                old_value = old_value if old_value else None
+                new_value = new_value if new_value else None
 
                 # Handle files in development
                 if settings.DEBUG:
-                    old_value = (
-                        f"http://localhost:8000{old_value}" if old_value else None
-                    )
-                    new_value = (
-                        f"http://localhost:8000{new_value}" if new_value else None
-                    )
+                    old_value = get_signed_url(old_value) if old_value else None
+                    new_value = get_signed_url(new_value) if new_value else None
 
             # Handle ForeignKey fields
             elif isinstance(field_obj, models.ForeignKey):
@@ -481,7 +477,9 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
             filtered_client_data["nationality"] = country_dict[
                 nationality_code
             ]  # Replace code with name
-
+        filtered_client_data["photo"] = get_signed_url(
+            filtered_client_data.get("photo")
+        )
         # Update the representation
         representation["client_data"] = filtered_client_data
 

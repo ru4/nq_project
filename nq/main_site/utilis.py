@@ -10,6 +10,27 @@ from django.utils import timezone
 from .authentication import TOKEN_EXPIRY_HOURS
 from datetime import timedelta
 
+from storages.backends.s3boto3 import S3Boto3Storage
+
+
+def get_signed_url(file_name):
+    """Generate a pre-signed URL for a given file name."""
+    if not file_name:
+        return None
+
+    # remove leading /media/ if present
+    if file_name.startswith("/media/"):
+        file_name = file_name[len("/media/") :]
+    elif file_name.startswith("media/"):
+        file_name = file_name[len("media/") :]
+
+    # if it's already a full URL, return as is
+    if file_name.startswith("http"):
+        return file_name
+
+    storage = S3Boto3Storage()
+    return storage.url(file_name)
+
 
 def get_token_status(token, token_status_label):
 

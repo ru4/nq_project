@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     # 'moderation',
     "django_otp",
     "django_otp.plugins.otp_totp",
+    "storages",
 ]
 
 MIDDLEWARE = [
@@ -225,6 +226,31 @@ if DEBUG:
 ACTSTREAM_SETTINGS = {
     "USE_JSONFIELD": True,
 }
+
+
+# MinIO
+AWS_S3_ENDPOINT_URL = "https://media.sabertests.com"  # for production
+
+if DEBUG:
+    AWS_S3_ENDPOINT_URL = "http://localhost:9000"  # for local development
+
+
+AWS_QUERYSTRING_AUTH = True
+
+AWS_ACCESS_KEY_ID = os.environ.get("MINIO_ROOT_USER")
+AWS_SECRET_ACCESS_KEY = os.environ.get("MINIO_ROOT_PASSWORD")
+
+
+DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
+
+AWS_STORAGE_BUCKET_NAME = "media"
+AWS_S3_ADDRESSING_STYLE = "path"
+
+
+# This is the key security setting — keeps the bucket private
+AWS_DEFAULT_ACL = "private"
+AWS_QUERYSTRING_AUTH = True  # enables pre-signed URLs
+AWS_QUERYSTRING_EXPIRE = 3600  # URL expires in 1 hour (seconds)
 
 
 # LOGGING = {

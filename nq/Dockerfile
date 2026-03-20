@@ -74,7 +74,8 @@ ENV HOME=/home/nq
 RUN mkdir -p $HOME/media/clients \
     && mkdir -p $HOME/media/passports \
     && mkdir -p $HOME/media/attachment \
-    && mkdir -p $HOME/static
+    && mkdir -p $HOME/static\
+    && mkdir -p $HOME/minio_data/media
 
 RUN chown -R nq:nq $HOME/media
 RUN chmod -R u+rwX $HOME/media

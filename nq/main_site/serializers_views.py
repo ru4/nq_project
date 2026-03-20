@@ -981,6 +981,12 @@ class TestsIssueReportViewSet(ModelViewSet):
         with transaction.atomic():
             report_client_data = ClientSerializer(client).data
 
+            # to avoid storing signed url in the report, we will store the file name and get the url when needed
+            report_client_data["photo"] = client.photo.name if client.photo else None
+            report_client_data["passport"] = (
+                client.passport.name if client.passport else None
+            )
+
             report = serializer.save(
                 created_by=self.request.user, client_data=report_client_data
             )
