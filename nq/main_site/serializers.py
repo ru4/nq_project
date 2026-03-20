@@ -71,13 +71,8 @@ class ModerationSerializer(serializers.ModelSerializer):
             # Get the original value for comparison if the original instance exists
             if isinstance(field_obj, (FileField, ImageField)):
                 # Extract the file URL or None if no file is present
-                old_value = old_value if old_value else None
-                new_value = new_value if new_value else None
-
-                # Handle files in development
-                if settings.DEBUG:
-                    old_value = get_signed_url(old_value) if old_value else None
-                    new_value = get_signed_url(new_value) if new_value else None
+                old_value = get_signed_url(old_value) if old_value else None
+                new_value = get_signed_url(new_value) if new_value else None
 
             # Handle ForeignKey fields
             elif isinstance(field_obj, models.ForeignKey):
