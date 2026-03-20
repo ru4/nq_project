@@ -157,7 +157,7 @@ LOCALE_PATHS = [
 
 STATIC_URL = "static/"
 
-MEDIA_URL = "https://api.sabertests.com/media/"
+MEDIA_URL = "https://media.sabertests.com/media/"
 if DEBUG:
     MEDIA_URL = "media/"
 
@@ -232,7 +232,7 @@ ACTSTREAM_SETTINGS = {
 AWS_S3_ENDPOINT_URL = "https://media.sabertests.com"  # for production
 
 if DEBUG:
-    AWS_S3_ENDPOINT_URL = "http://localhost:9000"  # for local development
+    AWS_S3_ENDPOINT_URL = "http://minio:9000"  # for local development
 
 
 AWS_QUERYSTRING_AUTH = True
