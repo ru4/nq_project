@@ -37,6 +37,7 @@ services:
       - "443:443/tcp"
     depends_on:
       - web
+      - minio
     restart: always
     networks:
       - nq_net
