@@ -23,7 +23,8 @@ def get_signed_url(file_name):
         file_name = file_name[len("/media/") :]
     elif file_name.startswith("media/"):
         file_name = file_name[len("media/") :]
-
+    elif file_name.startswith("https://api.sabertests.com/media/"):
+        file_name = file_name[len("https://api.sabertests.com/media/") :]
     # if it's already a full URL, return as is
     if file_name.startswith("http"):
         return file_name

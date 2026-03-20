@@ -43,7 +43,7 @@ from .utilis import get_client_ip, get_user_totp_device
 from .authentication import is_token_expired  # add this import at the top
 from django.http import HttpResponse
 
-
+#not nedeeded anymore since we are using signed urls
 class ProtectedMediaView(APIView):
     # permission_classes = [permissions.IsAuthenticated, app_permissions.IsOtpVerified]
     permission_classes = [permissions.AllowAny]  # explicitly public
