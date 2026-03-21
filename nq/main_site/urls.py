@@ -63,4 +63,12 @@ urlpatterns += [
     path("all-counts/", AllCountsView.as_view(), name="all-counts"),
 ]
 
+urlpatterns += [
+    path("all-counts/", AllCountsView.as_view(), name="all-counts"),
+    path("extra-counts/", ExtraCountsView.as_view(), name="extra-counts"),
+    path("active-notes/", ActiveNotesView.as_view(), name="active-notes"),
+    path("top-offices/", TopOfficesView.as_view(), name="top-offices"),
+    path("reports-by-office/", ReportsByOfficeView.as_view(), name="reports-by-office"),
+    path("blood-test-stats/", BloodTestStatsView.as_view(), name="blood-test-stats"),
+]
 urlpatterns += router.urls

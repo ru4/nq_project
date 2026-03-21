@@ -654,9 +654,11 @@ class Client(models.Model):
         verbose_name="عدله",
     )
 
-    name = models.CharField(max_length=500, verbose_name="الاسم", null=True, blank=True)
+    name = models.CharField(
+        max_length=500, verbose_name="الاسم", null=False, blank=True
+    )
     name_en = models.CharField(
-        max_length=500, verbose_name="name in english", null=True, blank=True
+        max_length=500, verbose_name="name in english", null=False, blank=True
     )
 
     normalized_name = models.CharField(max_length=500, null=True, blank=True)

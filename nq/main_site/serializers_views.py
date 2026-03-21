@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta, date
-import time
 
 from .email_utils import send_login_notification
 
@@ -19,16 +18,13 @@ from rest_framework import parsers, renderers
 from rest_framework import status
 from rest_framework import views, permissions
 from rest_framework.authtoken.serializers import AuthTokenSerializer
-from rest_framework.compat import coreapi, coreschema
 from rest_framework.decorators import action as rest_action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
-from rest_framework.schemas import ManualSchema
-from rest_framework.schemas import coreapi as coreapi_schema
 from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
-from django.db.models import Max, Q
+from django.db.models import Max
 
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.core.files.storage import default_storage
@@ -40,8 +36,11 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from . import permissions as app_permissions
 from .serializers import *
 from .utilis import get_client_ip, get_user_totp_device
-from .authentication import is_token_expired  # add this import at the top
+from .authentication import is_token_expired
 from django.http import HttpResponse
+
+from django.db.models import Count, Q
+from datetime import datetime
 
 
 # not nedeeded anymore since we are using signed urls
@@ -1759,6 +1758,103 @@ class ClientReportCountPerDay(APIView):
         return Response(response_data)
 
 
+class ExtraCountsView(APIView):
+    def get(self, request):
+        counts = {
+            "pending_moderation": Client.objects.filter(moderation_status=0).count(),
+            "active_notes": InternalNote.objects.filter(status=1).count(),
+            "blocked_clients": Client.objects.filter(status=0).count(),
+            "unfit": Report.objects.filter(result=1).count(),
+            "fit": Report.objects.filter(result=0).count(),
+        }
+        return Response(counts)
+
+
+class ActiveNotesView(APIView):
+    permission_classes = [
+        permissions.IsAuthenticated,
+        app_permissions.IsOtpVerified,
+        app_permissions.IsAdmin,
+    ]
+
+    def get(self, request):
+        notes = (
+            InternalNote.objects.filter(status=1)
+            .select_related("client")
+            .order_by("-created")[:20]
+        )
+        data = [
+            {
+                "id": note.id,
+                "note": note.note,
+                "client": note.client.id,
+                "client_name": note.client.name or note.client.name_en,
+                "client_passport": note.client.passport_no,
+            }
+            for note in notes
+        ]
+        return Response(data)
+
+
+class TopOfficesView(APIView):
+    permission_classes = [
+        permissions.IsAuthenticated,
+        app_permissions.IsOtpVerified,
+        app_permissions.IsAdmin,
+    ]
+
+    def get(self, request):
+        from django.utils.timezone import now
+
+        first_day = now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+        offices = (
+            Office.objects.filter(client__created__gte=first_day)
+            .annotate(client_count=Count("client"))
+            .order_by("-client_count")[:10]
+        )
+        data = [
+            {"id": office.id, "name": office.name, "client_count": office.client_count}
+            for office in offices
+        ]
+        return Response(data)
+
+
+class ReportsByOfficeView(APIView):
+    permission_classes = [
+        permissions.IsAuthenticated,
+        app_permissions.IsOtpVerified,
+        app_permissions.IsAdmin,
+    ]
+
+    def get(self, request):
+        offices = (
+            Office.objects.filter(client__reports__isnull=False)
+            .annotate(count=Count("client__reports", distinct=True))
+            .order_by("-count")[:10]
+        )
+        data = [{"name": office.name, "count": office.count} for office in offices]
+        return Response(data)
+
+
+class BloodTestStatsView(APIView):
+    permission_classes = [
+        permissions.IsAuthenticated,
+        app_permissions.IsOtpVerified,
+        app_permissions.IsAdmin,
+    ]
+
+    def get(self, request):
+        stats = Report.objects.aggregate(
+            hiv=Count("id", filter=Q(hiv=1)),
+            hbsag=Count("id", filter=Q(hbsag=1)),
+            hcv=Count("id", filter=Q(hcv=1)),
+            vdrl=Count("id", filter=Q(vdrl=1)),
+            mps=Count("id", filter=Q(mps=1)),
+        )
+        return Response(stats)
+
+
 class ClientsWithoutClientHeightViewSet(ModelViewSet):
     serializer_class = ClientListSerializer
 
@@ -1785,3 +1881,6 @@ class ClientsWithoutTestReport(ModelViewSet):
             )
             .filter(no_reports=True)
         )
+
+
+#########END OF DASHBOARD ANALYTICS VIEWS#########
