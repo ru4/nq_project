@@ -237,6 +237,7 @@ class ClientSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "name",
+            "name_en",
             "height",
             "normalized_name",
             "mobile",
@@ -289,6 +290,16 @@ class ClientSerializer(serializers.ModelSerializer):
     def get_reports_issues_count(self, obj):
         return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
 
+    def validate(self, data):
+        name = data.get("name") or getattr(self.instance, "name", None)
+        name_en = data.get("name_en") or getattr(self.instance, "name_en", None)
+
+        if not name and not name_en:
+            raise serializers.ValidationError(
+                {"name": ["يجب إدخال الاسم بالعربي أو الإنجليزي على الأقل"]},
+            )
+        return data
+
 
 class ClientStatisticSerializer(serializers.ModelSerializer):
     index = serializers.SerializerMethodField()
@@ -299,6 +310,7 @@ class ClientStatisticSerializer(serializers.ModelSerializer):
             "index",
             "id",
             "name",
+            "name_en",
             "mobile",
             "passport_no",
             "dob",
@@ -330,6 +342,7 @@ class ClientListSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "name",
+            "name_en",
             "normalized_name",
             "mobile",
             "passport_no",
@@ -384,7 +397,7 @@ class ClientHeightSerializer(serializers.ModelSerializer):
     def get_client_name(self, obj):
         if obj.client:
             return (
-                obj.client.name
+                obj.client.name if obj.client.name else obj.client.name_en
             )  # Assuming 'name' is the field representing the client's name in your Client model
         return "N.A."
 
@@ -414,6 +427,7 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
             "created",
             "status",
             "client_data",
+            "is_english",
         ]
 
     def get_report_data(self, obj):
@@ -435,13 +449,12 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
         return obj.created.date()
 
     def to_representation(self, instance):
-        # First, get the default representation of the instance
         representation = super().to_representation(instance)
-
-        # Get client_data dictionary
         client_data = representation.get("client_data", {})
+        # check if english was requested
+        request = self.context.get("request")
+        is_english = request and request.GET.get("is_english") == "true"
 
-        # Define the keys to exclude
         keys_to_exclude = [
             "reports",
             "created",
@@ -455,27 +468,53 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
             "status",
         ]
 
-        # Filter client_data
         filtered_client_data = {
             key: value
             for key, value in client_data.items()
             if key not in keys_to_exclude
         }
 
-        # Map the nationality code to the country name
-        country_dict = dict(
-            COUNTRIES
-        )  # Replace `YourModel` with your actual model name
+        # Map nationality code to country name
+        country_dict = dict(COUNTRIES)
         nationality_code = filtered_client_data.get("nationality")
-
         if nationality_code in country_dict:
-            filtered_client_data["nationality"] = country_dict[
-                nationality_code
-            ]  # Replace code with name
+            filtered_client_data["nationality"] = country_dict[nationality_code]
+
+        # Map marital status code to display name
+        marital_status_dict = dict(marital_status_CHOICES)
+        marital_status_code = filtered_client_data.get("marital_status")
+        if (
+            marital_status_code is not None
+            and marital_status_code in marital_status_dict
+        ):
+            filtered_client_data["marital_status"] = marital_status_dict[
+                marital_status_code
+            ]
+
+        # Map place of issue code to display name
+        place_of_issue_dict = dict(place_of_issue_CHOICES)
+        place_of_issue_code = filtered_client_data.get("place_of_issue")
+        if place_of_issue_code in place_of_issue_dict:
+            filtered_client_data["place_of_issue"] = place_of_issue_dict[
+                place_of_issue_code
+            ]
+
+        # resolve english occupation name if requested
+        if is_english:
+            occupation_ref_id = filtered_client_data.get("occupation_ref")
+            if occupation_ref_id:
+                try:
+                    occupation = Occupation.objects.get(pk=occupation_ref_id)
+                    filtered_client_data["occupation_name"] = (
+                        occupation.name_en or occupation.name
+                    )
+                except Occupation.DoesNotExist:
+                    pass
+
         filtered_client_data["photo"] = get_signed_url(
             filtered_client_data.get("photo")
         )
-        # Update the representation
+
         representation["client_data"] = filtered_client_data
 
         return representation
@@ -539,7 +578,7 @@ class IssueListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = TestsIssueReport
-        fields = ["id", "issue_uid", "created", "random_pin", "status"]
+        fields = ["id", "issue_uid", "created", "random_pin", "status", "is_english"]
 
     def get_created(self, obj):
         return obj.created.date()

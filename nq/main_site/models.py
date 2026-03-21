@@ -654,7 +654,11 @@ class Client(models.Model):
         verbose_name="عدله",
     )
 
-    name = models.CharField(max_length=500, verbose_name="الاسم")
+    name = models.CharField(max_length=500, verbose_name="الاسم", null=True, blank=True)
+    name_en = models.CharField(
+        max_length=500, verbose_name="name in english", null=True, blank=True
+    )
+
     normalized_name = models.CharField(max_length=500, null=True, blank=True)
     # dob = models.DateField()
     age = models.SmallIntegerField(null=True, blank=True, verbose_name="العمر")
@@ -753,7 +757,7 @@ class Client(models.Model):
         super().save()
 
     def __str__(self):
-        return "%s" % self.name
+        return "%s" % self.name if self.name else self.name_en
 
 
 # height and blood taking
@@ -1104,6 +1108,8 @@ class TestsIssueReport(models.Model):
     )
 
     client_data = models.JSONField(blank=True, null=True)
+
+    is_english = models.BooleanField(default=False, verbose_name="تقرير انجليزي")
 
     class Meta:
         ordering = ["-created"]

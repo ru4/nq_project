@@ -9,7 +9,7 @@ from django.db import transaction, IntegrityError
 from django.db.models import Exists, OuterRef, Count
 from django.db.models.fields import NOT_PROVIDED
 from django.db.models.functions import TruncDate
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import activate, gettext_lazy as _
 from rest_framework.pagination import LimitOffsetPagination
 
 from django_filters.rest_framework import DjangoFilterBackend
@@ -43,7 +43,8 @@ from .utilis import get_client_ip, get_user_totp_device
 from .authentication import is_token_expired  # add this import at the top
 from django.http import HttpResponse
 
-#not nedeeded anymore since we are using signed urls
+
+# not nedeeded anymore since we are using signed urls
 class ProtectedMediaView(APIView):
     # permission_classes = [permissions.IsAuthenticated, app_permissions.IsOtpVerified]
     permission_classes = [permissions.AllowAny]  # explicitly public
@@ -386,7 +387,7 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
     queryset = Client.objects.all()
     serializer_class = ClientSerializer
     filter_backends = [CustomSearchFilter]
-    search_fields = ["name", "normalized_name", "=passport_no"]
+    search_fields = ["name", "name_en", "normalized_name", "=passport_no"]
 
     def list(self, request, *args, **kwargs):
         self.serializer_class = ClientListSerializer
@@ -894,6 +895,12 @@ class TestsIssueReportViewSet(ModelViewSet):
         # do your customization here
         pin = self.request.GET.get("pin")
         issue_uid = self.kwargs.get("issue_uid")
+        is_english = self.request.GET.get("is_english") == "true"
+
+        if is_english:
+            activate("en")
+        else:
+            activate("ar")
 
         try:
             issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
@@ -927,6 +934,12 @@ class TestsIssueReportViewSet(ModelViewSet):
 
     def check_all_client_details(self, client):
 
+        if not all([client.photo, client.mobile, client.dob]):
+            return False
+        return True
+
+    def check_all_client_office_details(self, client):
+
         if not client or not all(
             [
                 client.application_no,
@@ -936,8 +949,6 @@ class TestsIssueReportViewSet(ModelViewSet):
                 client.agent,
             ]
         ):
-            return False
-        if not all([client.photo, client.mobile]):
             return False
         return True
 
@@ -961,11 +972,16 @@ class TestsIssueReportViewSet(ModelViewSet):
         # Check if the associated client has all required fields non-empty
         report = serializer.validated_data["report"]
         client = report.report_client
+        is_english = serializer.validated_data.get("is_english", False)
+
         if client.status == 0:
             raise ValidationError({"detail": "لا يمكنك انشاء تقرير لعميل محظور!"})
 
         if not self.check_all_client_details(client):
             raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
+
+        if not is_english and not self.check_all_client_office_details(client):
+            raise ValidationError({"detail": "يجب اكمال بيانات المكتب والوكيل اولا!"})
 
         if not self.check_client_reviews_approved(client):
             raise ValidationError({"detail": "يجب مراجعة التعديلات على العميل اولا!"})

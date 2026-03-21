@@ -584,7 +584,7 @@ class TestReportViewSet(TestCase):
             office=self.office,
             agent=self.agent,
             mobile="1234567890",
-            photo=create_fake_image(),  # add this
+            photo=create_fake_image(),
         )
         self.blood_sample = create_blood_sample(self.client_instance)
 
@@ -658,9 +658,11 @@ class TestTestsIssueReportViewSet(TestCase):
             application_no="APP001",
             letter_no="LET001",
             letter_date="2024-01-01",
+            dob="2020-01-01",
             office=self.office,
             agent=self.agent,
             mobile="1234567890",
+            photo=create_fake_image(),  # add this
         )
         self.blood_sample = create_blood_sample(self.client_instance)
         self.report = create_report(
@@ -717,6 +719,115 @@ class TestTestsIssueReportViewSet(TestCase):
         )
         response = self.client.post(url, {"pin": issue.random_pin})
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    # ── English Report ────────────────────────────────────────────────────────
+
+    def test_create_english_issue_report_success(self):
+        url = reverse("report-issue-list")
+        response = self.client.post(
+            url,
+            {
+                "report": self.report.pk,
+                "is_english": True,
+            },
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        issue = TestsIssueReport.objects.get(pk=response.data["id"])
+        self.assertTrue(issue.is_english)
+
+    def test_create_arabic_issue_report_is_not_english_by_default(self):
+        url = reverse("report-issue-list")
+        response = self.client.post(url, {"report": self.report.pk})
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        issue = TestsIssueReport.objects.get(pk=response.data["id"])
+        self.assertFalse(issue.is_english)
+
+    def test_english_report_skips_office_details_check(self):
+        client_no_office = create_client(
+            passport_no="NOOFFICEEN",
+            mobile="1234567890",
+            dob="2000-01-01",
+            photo=create_fake_image(),
+        )
+        blood_sample = create_blood_sample(client_no_office)
+        report = create_report(client_no_office, blood_sample, self.doctor)
+        url = reverse("report-issue-list")
+        response = self.client.post(
+            url,
+            {
+                "report": report.pk,
+                "is_english": True,
+            },
+        )
+        self.assertNotEqual(
+            response.data.get("detail"), "يجب اكمال بيانات المكتب والوكيل اولا!"
+        )
+
+    def test_arabic_report_fails_without_office_details(self):
+        client_no_office = create_client(
+            passport_no="NOOFFICEAR",
+            mobile="1234567890",
+            dob="2000-01-01",
+            photo=create_fake_image(),
+            # no office, agent, application_no, letter_no, letter_date
+        )
+        blood_sample = create_blood_sample(client_no_office)
+        report = create_report(client_no_office, blood_sample, self.doctor)
+        url = reverse("report-issue-list")
+        response = self.client.post(
+            url,
+            {
+                "report": report.pk,
+                "is_english": False,
+            },
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.data.get("detail"), "يجب اكمال بيانات المكتب والوكيل اولا!"
+        )
+
+    def test_retrieve_english_report_returns_english_occupation(self):
+        occupation = Occupation.objects.create(
+            name="مهندس", name_en="Engineer", status=1
+        )
+        self.client_instance.occupation_ref = occupation
+        self.client_instance.save()
+        issue = create_issue_report(self.report)
+        url = (
+            reverse("report-issue-detail", kwargs={"issue_uid": issue.issue_uid})
+            + f"?pin={issue.random_pin}&is_english=true"
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["client_data"]["occupation_name"], "Engineer")
+
+    def test_retrieve_arabic_report_returns_arabic_occupation(self):
+        occupation = Occupation.objects.create(
+            name="مهندس", name_en="Engineer", status=1
+        )
+        self.client_instance.occupation_ref = occupation
+        self.client_instance.save()
+        issue = create_issue_report(self.report)
+        url = (
+            reverse("report-issue-detail", kwargs={"issue_uid": issue.issue_uid})
+            + f"?pin={issue.random_pin}&is_english=false"
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["client_data"]["occupation_name"], "مهندس")
+
+    def test_retrieve_english_report_falls_back_to_arabic_if_no_english_name(self):
+        occupation = Occupation.objects.create(name="مهندس", name_en=None, status=1)
+        self.client_instance.occupation_ref = occupation
+        self.client_instance.save()
+        issue = create_issue_report(self.report)
+        url = (
+            reverse("report-issue-detail", kwargs={"issue_uid": issue.issue_uid})
+            + f"?pin={issue.random_pin}&is_english=true"
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["client_data"]["occupation_name"], "مهندس")
 
 
 # ── InternalNote ──────────────────────────────────────────────────────────────

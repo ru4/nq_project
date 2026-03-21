@@ -253,6 +253,12 @@ AWS_QUERYSTRING_AUTH = True  # enables pre-signed URLs
 AWS_QUERYSTRING_EXPIRE = 3600  # URL expires in 1 hour (seconds)
 
 
+import sys
+
+if "test" in sys.argv:
+    DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
+    MEDIA_ROOT = "/tmp/test_media/"
+
 # LOGGING = {
 #     'version': 1,
 #     'disable_existing_loggers': False,
