@@ -241,7 +241,7 @@ AWS_ACCESS_KEY_ID = os.environ.get("MINIO_ROOT_USER")
 AWS_SECRET_ACCESS_KEY = os.environ.get("MINIO_ROOT_PASSWORD")
 
 
-DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
+DEFAULT_FILE_STORAGE = "main_site.storage.CachedS3Storage"
 
 AWS_STORAGE_BUCKET_NAME = "media"
 AWS_S3_ADDRESSING_STYLE = "path"

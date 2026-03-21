@@ -10,8 +10,7 @@ from django.utils import timezone
 from .authentication import TOKEN_EXPIRY_HOURS
 from datetime import timedelta
 
-from storages.backends.s3boto3 import S3Boto3Storage
-from django.core.cache import cache
+from main_site.storage import CachedS3Storage
 
 
 def get_signed_url(file_name):
@@ -30,17 +29,8 @@ def get_signed_url(file_name):
     if file_name.startswith("http"):
         return file_name
 
-    cache_key = f"signed_url_{file_name}"
-    cached_url = cache.get(cache_key)
-    if cached_url:
-        return cached_url
-    
-    storage = S3Boto3Storage()
-    url = storage.url(file_name)
-
-    cache.set(cache_key, url, timeout=55 * 60)  # 55 minutes
-
-    return url
+    storage = CachedS3Storage()
+    return storage.url(file_name)
 
 
 def get_token_status(token, token_status_label):
