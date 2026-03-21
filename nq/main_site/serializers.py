@@ -523,6 +523,7 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
 # view the report result externally
 class IssueOutSerializer(serializers.ModelSerializer):
     client_name = serializers.SerializerMethodField(read_only=True)
+    client_name_en = serializers.SerializerMethodField(read_only=True)
     client_photo = serializers.SerializerMethodField(read_only=True)
     client_mobile = serializers.SerializerMethodField(read_only=True)
     report_date = serializers.SerializerMethodField(read_only=True)
@@ -534,17 +535,21 @@ class IssueOutSerializer(serializers.ModelSerializer):
         model = TestsIssueReport
         fields = [
             "client_name",
+            "client_name_en",
             "client_photo",
             "client_mobile",
             "report_date",
             "office_name",
             "occupation_name",
             "application_no_out",
+            "is_english",
         ]
 
     def get_client_name(self, obj):
-        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
-        return obj.client_data["name"]
+        return obj.client_data.get("name", "")
+
+    def get_client_name_en(self, obj):
+        return obj.client_data.get("name_en", "")
 
     def get_client_photo(self, obj):
         # return obj.client_data["photo"]
@@ -557,16 +562,16 @@ class IssueOutSerializer(serializers.ModelSerializer):
         return obj.report.report_date
 
     def get_office_name(self, obj):
-        return obj.client_data["office_name"]
+        return obj.client_data.get("office_name", "")
 
     def get_occupation_name(self, obj):
         try:
-            return obj.client_data["occupation_name"]
+            return obj.client_data.get("occupation_name", "")
         except KeyError:
-            return obj.client_data["occupation"]
+            return obj.client_data.get("occupation", "")
 
     def get_application_no_out(self, obj):
-        return self.mask_number(obj.client_data["application_no"])
+        return self.mask_number(obj.client_data.get("application_no") or "")
 
     def mask_number(self, num):
         num_str = str(num)
