@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.urls import path, include, re_path
 from django.conf.urls.i18n import i18n_patterns
 from main_site import urls as main_site_urls
-from main_site.serializers_views import ObtainAuthToken, Logout, ProtectedMediaView
+from main_site.serializers_views import ObtainAuthToken, Logout
 
 from django.conf import settings
 from django.conf.urls.static import static
