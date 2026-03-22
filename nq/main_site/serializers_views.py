@@ -1781,6 +1781,7 @@ class ClientsByPlaceOfIssueView(APIView):
     def get(self, request):
         data = (
             Client.objects.exclude(place_of_issue="")
+            .exclude(status=0)
             .exclude(place_of_issue__isnull=True)
             .values("place_of_issue")
             .annotate(count=Count("id"))
