@@ -16,10 +16,12 @@ class ExpiringTokenAuthentication(TokenAuthentication):
     def authenticate_credentials(self, key):
         user, token = super().authenticate_credentials(key)
 
-        if is_token_expired(token):
-            token.delete()
-            raise AuthenticationFailed(
-                _("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجددًا")
-            )
+        if not user.is_superuser:
+
+            if is_token_expired(token):
+                token.delete()
+                raise AuthenticationFailed(
+                    _("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجددًا")
+                )
 
         return user, token

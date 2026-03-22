@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, date
 
 from .email_utils import send_login_notification
+from rest_framework.generics import ListAPIView
 
 from actstream import action
 from django.contrib.auth.models import update_last_login
@@ -1770,6 +1771,42 @@ class ExtraCountsView(APIView):
         return Response(counts)
 
 
+class ClientsByPlaceOfIssueView(APIView):
+    permission_classes = [
+        permissions.IsAuthenticated,
+        app_permissions.IsOtpVerified,
+        app_permissions.IsAdmin,
+    ]
+
+    def get(self, request):
+        data = (
+            Client.objects.exclude(place_of_issue="")
+            .exclude(place_of_issue__isnull=True)
+            .values("place_of_issue")
+            .annotate(count=Count("id"))
+            .order_by("-count")
+        )
+        return Response(list(data))
+
+
+class TopOccupationsView(APIView):
+    permission_classes = [
+        permissions.IsAuthenticated,
+        app_permissions.IsOtpVerified,
+        app_permissions.IsAdmin,
+    ]
+
+    def get(self, request):
+        data = (
+            Occupation.objects.filter(clients__isnull=False)
+            .annotate(client_count=Count("clients"))
+            .order_by("-client_count")[:20]
+        )
+        return Response(
+            [{"id": o.id, "name": o.name, "client_count": o.client_count} for o in data]
+        )
+
+
 class ActiveNotesView(APIView):
     permission_classes = [
         permissions.IsAuthenticated,
@@ -1855,7 +1892,7 @@ class BloodTestStatsView(APIView):
         return Response(stats)
 
 
-class ClientsWithoutClientHeightViewSet(ModelViewSet):
+class ClientsWithoutClientHeightViewSet(ListAPIView):
     serializer_class = ClientListSerializer
 
     def get_queryset(self):
@@ -1868,7 +1905,7 @@ class ClientsWithoutClientHeightViewSet(ModelViewSet):
         )
 
 
-class ClientsWithoutTestReport(ModelViewSet):
+class ClientsWithoutTestReport(ListAPIView):
     serializer_class = ClientListSerializer
 
     def get_queryset(self):

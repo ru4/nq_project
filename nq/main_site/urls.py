@@ -14,16 +14,7 @@ router.register(r"report", ReportViewSet, basename="report")
 router.register(r"report-issue", TestsIssueReportViewSet, basename="report-issue")
 router.register(r"user", UserViewSet, basename="user")
 router.register(r"activity", ActionViewSet, basename="activity")
-router.register(
-    r"client-without-bloodtest",
-    ClientsWithoutClientHeightViewSet,
-    basename="client-without-bloodtest",
-)
-router.register(
-    r"client-without-testreport",
-    ClientsWithoutTestReport,
-    basename="client-without-testreport",
-)
+
 
 router.register(r"internal-note", InternalNoteViewSet, basename="internal-note")
 
@@ -64,11 +55,27 @@ urlpatterns += [
 ]
 
 urlpatterns += [
+    path(
+        "client-without-bloodtest/",
+        ClientsWithoutClientHeightViewSet.as_view(),
+        name="client-without-bloodtest",
+    ),
+    path(
+        "client-without-testreport/",
+        ClientsWithoutTestReport.as_view(),
+        name="client-without-testreport",
+    ),
     path("all-counts/", AllCountsView.as_view(), name="all-counts"),
     path("extra-counts/", ExtraCountsView.as_view(), name="extra-counts"),
     path("active-notes/", ActiveNotesView.as_view(), name="active-notes"),
     path("top-offices/", TopOfficesView.as_view(), name="top-offices"),
     path("reports-by-office/", ReportsByOfficeView.as_view(), name="reports-by-office"),
     path("blood-test-stats/", BloodTestStatsView.as_view(), name="blood-test-stats"),
+    path(
+        "clients-by-place/",
+        ClientsByPlaceOfIssueView.as_view(),
+        name="clients-by-place",
+    ),
+    path("top-occupations/", TopOccupationsView.as_view(), name="top-occupations"),
 ]
 urlpatterns += router.urls
