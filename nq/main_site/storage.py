@@ -7,10 +7,8 @@ class CachedS3Storage(S3Boto3Storage):
         cache_key = f"signed_url_{name}"
         cached_url = cache.get(cache_key)
         if cached_url:
-            print(f"CACHE HIT: {name}")   # ← add this
             return cached_url
         
-        print(f"CACHE MISS: {name}")       # ← add this
         url = super().url(name, parameters=parameters, expire=expire, http_method=http_method)
         cache.set(cache_key, url, timeout=55 * 60)
         return url
