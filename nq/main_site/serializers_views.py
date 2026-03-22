@@ -43,20 +43,6 @@ from django.http import HttpResponse
 from django.db.models import Count, Q
 from datetime import datetime
 
-
-# not nedeeded anymore since we are using signed urls
-class ProtectedMediaView(APIView):
-    # permission_classes = [permissions.IsAuthenticated, app_permissions.IsOtpVerified]
-    permission_classes = [permissions.AllowAny]  # explicitly public
-
-    def get(self, request, file_path):
-        # Tell nginx to serve the file internally
-        response = HttpResponse()
-        response["X-Accel-Redirect"] = f"/protected-media/{file_path}"
-        response["Content-Type"] = ""  # let nginx set the correct content type
-        return response
-
-
 class ModerationViewSetMixin:
     excluded_fields = []
 

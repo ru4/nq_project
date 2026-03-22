@@ -30,14 +30,3 @@ urlpatterns = [
     path("logout/", Logout.as_view(), name="log_out"),
     path("api/", include(main_site_urls)),
 ]
-
-urlpatterns += [
-    re_path(
-        r"^media/(?P<file_path>.+)$",
-        ProtectedMediaView.as_view(),
-        name="protected-media",
-    ),
-]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
