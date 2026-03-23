@@ -252,11 +252,30 @@ AWS_QUERYSTRING_AUTH = True  # enables pre-signed URLs
 AWS_QUERYSTRING_EXPIRE = 3600  # URL expires in 1 hour (seconds)
 
 
+# For testing, use in-memory SQLite database and local file storage
 import sys
 
 if "test" in sys.argv:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": ":memory:",
+        }
+    }
+
+    # skip running migrations entirely — just create tables directly from models
+    class DisableMigrations:
+        def __contains__(self, item):
+            return True
+
+        def __getitem__(self, item):
+            return None
+
+    MIGRATION_MODULES = DisableMigrations()
+
     DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
     MEDIA_ROOT = "/tmp/test_media/"
+
 
 # LOGGING = {
 #     'version': 1,
