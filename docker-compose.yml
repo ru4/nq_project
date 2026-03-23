@@ -19,10 +19,10 @@ services:
     networks:
       - nq_net
     depends_on:
-      - minio:
-          condition: service_healthy
-      - db:
-          condition: service_healthy
+      minio:
+        condition: service_healthy
+      db:
+        condition: service_healthy
 
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:8000/api/choices/" ]
@@ -46,8 +46,8 @@ services:
       - "443:443/udp"
       - "443:443/tcp"
     depends_on:
-      - web:
-          condition: service_healthy
+      web:
+        condition: service_healthy
 
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost/api/choices/" ]
