@@ -29,8 +29,12 @@ def get_signed_url(file_name):
     if file_name.startswith("http"):
         return file_name
 
-    storage = CachedS3Storage()
-    return storage.url(file_name)
+    try:
+        storage = CachedS3Storage()
+        return storage.url(file_name)
+
+    except Exception:
+        return file_name
 
 
 def get_token_status(token, token_status_label):
