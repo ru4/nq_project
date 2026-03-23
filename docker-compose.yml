@@ -19,7 +19,17 @@ services:
     networks:
       - nq_net
     depends_on:
-      - db
+      - minio:
+          condition: service_healthy
+      - db:
+          condition: service_healthy
+
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/api/choices/" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
 
   nginx:
     image: nginx
@@ -36,8 +46,15 @@ services:
       - "443:443/udp"
       - "443:443/tcp"
     depends_on:
-      - web
-      - minio
+      - web:
+          condition: service_healthy
+
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost/api/choices/" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
     restart: always
     networks:
       - nq_net
@@ -60,6 +77,13 @@ services:
     networks:
       - nq_net
 
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
   minio:
     image: quay.io/minio/minio:latest
     container_name: minio
@@ -74,6 +98,13 @@ services:
     restart: unless-stopped
     networks:
       - nq_net
+
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
 
 volumes:
   static_volume:

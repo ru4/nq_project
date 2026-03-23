@@ -47,8 +47,10 @@ jobs:
             echo "⏳ Building and starting containers..."
             docker compose up -d --build
 
-            echo "✅ Checking containers are running..."
-            docker compose ps | grep "Up" || exit 1
+            echo "⏳ Waiting for containers to be healthy..."
+            timeout 180 bash -c 'until docker inspect --format="{{.State.Health.Status}}" nq_nginx | grep -q "healthy"; do sleep 5; done'
+            echo "✅ All containers healthy and ready"
+
 
       - name: Health check
         run: |
