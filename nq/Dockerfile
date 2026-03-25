@@ -44,6 +44,7 @@ RUN apt-get update && apt-get install -y \
     zlib1g-dev \
     gettext \
     libmariadb-dev \
+    mariadb-client \
     git \
     curl \
     && apt-get clean

@@ -46,10 +46,24 @@ jobs:
 
             echo "⏳ Building and starting containers..."
             docker compose up -d --build
-
+            
+            # --- Wait for containers to be healthy before proceeding with Rclone and Cron setup ---
             echo "⏳ Waiting for containers to be healthy..."
             timeout 180 bash -c 'until docker inspect --format="{{.State.Health.Status}}" nq_nginx | grep -q "healthy"; do sleep 5; done'
             echo "✅ All containers healthy and ready"
+
+            # --- Rclone Configuration Setup ---
+            echo "⏳ Updating Rclone configuration..."
+            mkdir -p ~/.config/rclone
+            cp -f ./backup/rclone.conf ~/.config/rclone/rclone.conf
+            chmod 600 ~/.config/rclone/rclone.conf  # Restrict permissions for security
+
+            # --- Cron Job Setup ---
+            echo "⏳ Provisioning Crontab..."
+            chmod +x ./backup/setup_cron.sh
+            ./backup/setup_cron.sh
+            
+            echo "✅ All containers healthy and Cron jobs updated"
 
 
       - name: Health check

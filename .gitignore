@@ -1,19 +1,21 @@
 .devcontainer
 .idea
 .vscode
+.env
 
 /nq/media/
 /nq/minio_data/
 /nq/static/
 
 /backup/db/*
-!/backup/db/.gitkeep
 /backup/logs/*
-!/backup/logs/.gitkeep
+
+
+/db/mysql-dump/*.sql
+
 
 nq/.*
-!nq/.dockerignore
 
 # Byte-compiled files
-/nq/*.pyc
+nq/*.pyc
 __pycache__/
