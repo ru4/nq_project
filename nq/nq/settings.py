@@ -277,6 +277,20 @@ if "test" in sys.argv:
     MEDIA_ROOT = "/tmp/test_media/"
 
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": "redis://redis:6379",
+    }
+}
+
+if DEBUG:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        }
+    }
+    
 # LOGGING = {
 #     'version': 1,
 #     'disable_existing_loggers': False,

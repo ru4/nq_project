@@ -25,6 +25,7 @@ services:
     networks:
       - nq_net
     depends_on:
+      redis:
       minio:
         condition: service_healthy
       db:
@@ -111,6 +112,9 @@ services:
       timeout: 10s
       retries: 3
       start_period: 20s
+
+redis:
+  image: redis:7-alpine
 
 volumes:
   static_volume:
