@@ -25,10 +25,11 @@ services:
     networks:
       - nq_net
     depends_on:
-      redis:
       minio:
         condition: service_healthy
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
     healthcheck:
@@ -116,6 +117,15 @@ services:
   redis:
     container_name: redis
     image: redis:7-alpine
+    restart: always
+    networks:
+      - nq_net
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
 volumes:
   static_volume:
