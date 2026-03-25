@@ -113,8 +113,9 @@ services:
       retries: 3
       start_period: 20s
 
-redis:
-  image: redis:7-alpine
+  redis:
+    container_name: redis
+    image: redis:7-alpine
 
 volumes:
   static_volume:
