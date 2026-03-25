@@ -33,22 +33,15 @@ class Command(BaseCommand):
         self.stdout.write(f"📦 Starting backup: {hourly_file}")
 
         try:
-            # We use a pipe to gzip directly to save disk space during the process
-            dump_cmd = [
-                "mysqldump",
-                f"-h{db_host}",
-                f"-u{db_user}",
-                f"-p{db_password}",
-                "--single-transaction",
-                "--quick",
-                "--no-tablespaces",  # <--- Add this flag here
-                db_name,
-            ]
-
-            with gzip.open(hourly_file, "wb") as f:
-                subprocess.run(dump_cmd, stdout=f, check=True)
-
-            self.stdout.write(self.style.SUCCESS("✅ Hourly backup created."))
+            # We use shell=True to allow the native OS pipe '|' which is much faster/tighter
+            cmd = (
+                f"mysqldump -h{db_host} -u{db_user} -p{db_password} "
+                f"--single-transaction --quick --no-tablespaces --ssl=0 {db_name} "
+                f"| gzip -6 > {hourly_file}"
+            )
+            
+            subprocess.run(cmd, shell=True, check=True)
+            self.stdout.write(self.style.SUCCESS("✅ Hourly backup created using system gzip."))
 
         except subprocess.CalledProcessError as e:
             self.stderr.write(self.style.ERROR(f"❌ Backup failed: {e}"))

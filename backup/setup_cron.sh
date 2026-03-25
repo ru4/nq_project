@@ -21,7 +21,7 @@ CMD2="$RCLONE_BIN copy --verbose --log-file=$LOG_DIR/rclone_db.log $WORK_DIR/bac
 
 # 3. Create Local DB Backup (The Django Command)
 TAG3="# GENERATE_DB_BACKUP"
-CMD3="$DOCKER_BIN exec -i nq_web python manage.py backup_db >> $LOG_DIR/django_backup.log 2>&1 $TAG3"
+CMD3="$DOCKER_BIN exec -i nq_web python manage.py db_backup >> $LOG_DIR/django_backup.log 2>&1 $TAG3"
 
 # 4. Cloud Cleanup Script
 TAG4="# CLOUD_CLEANUP"
