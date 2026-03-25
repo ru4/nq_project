@@ -3,15 +3,16 @@
 .vscode
 .env
 
-/nq/media/
-/nq/minio_data/
-/nq/static/
+nq/media/
+nq/minio_data/
+nq/static/
 
-/backup/db/*
-/backup/logs/*
+backup/db/*
+backup/logs/*
 
+backup/rclone.conf
 
-/db/mysql-dump/*.sql
+db/mysql-dump/*.sql
 
 
 nq/.*
