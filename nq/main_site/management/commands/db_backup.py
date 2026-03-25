@@ -17,8 +17,8 @@ class Command(BaseCommand):
         db_password = db_conf["PASSWORD"]
         db_host = db_conf["HOST"]
 
-        # Define base backup directory
-        base_dir = os.path.join(settings.BASE_DIR, "backup", "db")
+        # Define base backup directory - Ensure this matches your volume mount
+        base_dir = os.path.join(settings.BASE_DIR, "backups", "db")
         now = datetime.now()
         timestamp = now.strftime("%Y-%m-%d-%H%M%S")
 
@@ -32,51 +32,62 @@ class Command(BaseCommand):
         hourly_file = os.path.join(dirs["Hourly"], f"{db_name}-{timestamp}.sql.gz")
         self.stdout.write(f"📦 Starting backup: {hourly_file}")
 
+        # Use environment variables for the password to hide it from the process list
+        env = os.environ.copy()
+        env["MYSQL_PWD"] = db_password
+
         try:
-            # We use shell=True to allow the native OS pipe '|' which is much faster/tighter
+            # shell=True allows the pipe '|' which is faster and results in smaller files
+            # --ssl=0 handles MariaDB 11+ connection strictness
             cmd = (
-                f"mysqldump -h{db_host} -u{db_user} -p{db_password} "
+                f"mysqldump -h {db_host} -u {db_user} "
                 f"--single-transaction --quick --no-tablespaces --ssl=0 {db_name} "
                 f"| gzip -6 > {hourly_file}"
             )
             
-            subprocess.run(cmd, shell=True, check=True)
-            self.stdout.write(self.style.SUCCESS("✅ Hourly backup created using system gzip."))
+            subprocess.run(cmd, shell=True, check=True, env=env)
+            self.stdout.write(self.style.SUCCESS("✅ Hourly backup created."))
 
         except subprocess.CalledProcessError as e:
             self.stderr.write(self.style.ERROR(f"❌ Backup failed: {e}"))
             return
 
-        # 3. GFS Logic: Copy to other folders based on date
+        # 3. GFS Logic: Copy to other folders based on timing
         self.process_gfs_rotation(hourly_file, now, dirs)
 
         # 4. Cleanup: Retain only N files per category
-        self.retain_files(dirs["Hourly"], 24)
-        self.retain_files(dirs["Daily"], 7)
-        self.retain_files(dirs["Weekly"], 4)
-        self.retain_files(dirs["Monthly"], 12)
-        self.retain_files(dirs["Yearly"], 10)
+        self.retain_files(dirs["Hourly"], 24)   # Last 24 hours
+        self.retain_files(dirs["Daily"], 7)     # Last 7 days
+        self.retain_files(dirs["Weekly"], 4)    # Last 4 weeks
+        self.retain_files(dirs["Monthly"], 12)  # Last 12 months
+        self.retain_files(dirs["Yearly"], 10)   # Last 10 years
 
     def process_gfs_rotation(self, source_file, now, dirs):
+        """
+        Logic to decide if an hourly backup should also be a Daily, Weekly, etc.
+        We typically only promote the "Midnight" backup (hour 0) to daily status.
+        """
         filename = os.path.basename(source_file)
 
-        # Daily: Every backup can be a daily candidate, or just the first of the day
-        # Here we copy the latest hourly to daily
-        shutil.copy2(source_file, os.path.join(dirs["Daily"], filename))
+        # Only promote the first backup of the day to the GFS rotation
+        if now.hour == 0:
+            # Promote to Daily
+            shutil.copy2(source_file, os.path.join(dirs["Daily"], filename))
 
-        # Weekly: If it's Monday (0)
-        if now.weekday() == 0:
-            shutil.copy2(source_file, os.path.join(dirs["Weekly"], filename))
+            # Weekly: If it's Monday (0)
+            if now.weekday() == 0:
+                shutil.copy2(source_file, os.path.join(dirs["Weekly"], filename))
 
-        # Monthly: If it's the 1st of the month
-        if now.day == 1:
-            shutil.copy2(source_file, os.path.join(dirs["Monthly"], filename))
+            # Monthly: If it's the 1st of the month
+            if now.day == 1:
+                shutil.copy2(source_file, os.path.join(dirs["Monthly"], filename))
 
-        # Yearly: If it's Jan 1st
-        if now.month == 1 and now.day == 1:
-            shutil.copy2(source_file, os.path.join(dirs["Yearly"], filename))
+                # Yearly: If it's Jan 1st
+                if now.month == 1:
+                    shutil.copy2(source_file, os.path.join(dirs["Yearly"], filename))
 
     def retain_files(self, directory, count):
+        """Sorts files by modification time and removes the oldest ones."""
         files = sorted(
             [
                 os.path.join(directory, f)
@@ -85,10 +96,14 @@ class Command(BaseCommand):
             ],
             key=os.path.getmtime,
         )
+        
         if len(files) > count:
             to_delete = files[:-count]
             for f in to_delete:
-                os.remove(f)
-                self.stdout.write(
-                    self.style.WARNING(f"🗑️ Deleted old backup: {os.path.basename(f)}")
-                )
+                try:
+                    os.remove(f)
+                    self.stdout.write(
+                        self.style.WARNING(f"🗑️ Deleted old backup: {os.path.basename(f)}")
+                    )
+                except OSError as e:
+                    self.stderr.write(self.style.ERROR(f"Error deleting {f}: {e}"))
