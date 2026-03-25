@@ -43,7 +43,7 @@ jobs:
 
             # --- Pull latest code ---
             echo "⏳ Pulling latest code..."
-            git pull origin master
+            git reset --hard origin/master  
 
             # --- Recreate the .env file ---
             echo "⏳ Injecting environment variables..."
