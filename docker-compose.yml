@@ -12,10 +12,10 @@ services:
       - ./nq/media:/home/nq/media
 
       # Map host backup folder to container for Rclone access (for syncing backups to remote storage)
-      - ./backup/db:/home/nq/backups/db
+      - ./backup/db:/home/nq/backup/db
 
       # Map host logs folder to container for Rclone access (for syncing logs to remote storage)
-      - ./backup/logs:/home/nq/backups/logs
+      - ./backup/logs:/home/nq/backup/logs
 
     ports:
       - 8000:8000

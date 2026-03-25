@@ -11,10 +11,10 @@ services:
       - static_volume:/home/nq/static
 
       # Map host backup folder to container for Rclone access (for syncing backups to remote storage)
-      - ./backup/db:/home/nq/backups/db
+      - ./backup/db:/home/nq/backup/db
 
       # Map host logs folder to container for Rclone access (for syncing logs to remote storage)
-      - ./backup/logs:/home/nq/backups/logs
+      - ./backup/logs:/home/nq/backup/logs
 
       # for git operations inside container (e.g. for Rclone acesss shh server to sync backups)
       - ~/.ssh/saber-2022-08-31.key:/home/nq/.ssh/id_rsa:ro

@@ -18,7 +18,7 @@ class Command(BaseCommand):
         db_host = db_conf["HOST"]
 
         # Define base backup directory
-        base_dir = os.path.join(settings.BASE_DIR, "backups", "db")
+        base_dir = os.path.join(settings.BASE_DIR, "backup", "db")
         now = datetime.now()
         timestamp = now.strftime("%Y-%m-%d-%H%M%S")
 
