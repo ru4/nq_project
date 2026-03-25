@@ -43,7 +43,9 @@ jobs:
 
             # --- Pull latest code ---
             echo "⏳ Pulling latest code..."
-            git reset --hard origin/master  
+            git fetch origin master          
+            git reset --hard origin/master    
+            git clean -fd                     #removes untracked files for a truly clean slate
 
             # --- Recreate the .env file ---
             echo "⏳ Injecting environment variables..."
