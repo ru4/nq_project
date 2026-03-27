@@ -5,7 +5,6 @@ import django.contrib.auth.models
 from django.db import migrations, models
 import django.db.models.deletion
 import django.utils.timezone
-import django_countries.fields
 import phonenumber_field.modelfields
 
 
@@ -59,7 +58,7 @@ class Migration(migrations.Migration):
                 ('passport_no', models.CharField(db_index=True, max_length=20, unique=True)),
                 ('date_of_issue', models.DateField()),
                 ('place_of_issue', models.CharField(choices=[('aden', 'عدن'), ('lahj', 'لحج'), ('shabowa', 'شبوة'), ('taiz', 'تعز'), ('suqatra', 'سقطري'), ('hadramout', 'حضرموت'), ('hodaida', 'الحديدة'), ('sanna', 'صنعاء'), ('ib', 'إب'), ('abyn', 'أبين'), ('albaidha', 'البيضاء'), ('marib', 'مأرب'), ('hoef', 'الجوف'), ('almahra', 'المهرة'), ('almahweet', 'المحويت'), ('sadah', 'صعدة'), ('hajah', 'حجة'), ('dhalee', 'الضالع'), ('amran', 'عمران'), ('dhamar', 'ذمار'), ('raimah', 'ريمة')], max_length=100)),
-                ('nationality', django_countries.fields.CountryField(max_length=2)),
+                ('nationality', models.CharField(max_length=2)),
                 ('marital_status', models.SmallIntegerField(blank=True, choices=[(0, 'single'), (1, 'married'), (2, 'divorced'), (3, 'widowed')], default=0, null=True)),
                 ('occupation', models.CharField(max_length=100)),
                 ('mobile', phonenumber_field.modelfields.PhoneNumberField(max_length=128, region=None)),
@@ -96,7 +95,7 @@ class Migration(migrations.Migration):
                 ('passport_no', models.CharField(db_index=True, max_length=20)),
                 ('date_of_issue', models.DateField()),
                 ('place_of_issue', models.CharField(choices=[('aden', 'عدن'), ('lahj', 'لحج'), ('shabowa', 'شبوة'), ('taiz', 'تعز'), ('suqatra', 'سقطري'), ('hadramout', 'حضرموت'), ('hodaida', 'الحديدة'), ('sanna', 'صنعاء'), ('ib', 'إب'), ('abyn', 'أبين'), ('albaidha', 'البيضاء'), ('marib', 'مأرب'), ('hoef', 'الجوف'), ('almahra', 'المهرة'), ('almahweet', 'المحويت'), ('sadah', 'صعدة'), ('hajah', 'حجة'), ('dhalee', 'الضالع'), ('amran', 'عمران'), ('dhamar', 'ذمار'), ('raimah', 'ريمة')], max_length=100)),
-                ('nationality', django_countries.fields.CountryField(max_length=2)),
+                ('nationality', models.CharField(max_length=2)),
                 ('marital_status', models.SmallIntegerField(choices=[(0, 'single'), (1, 'married'), (2, 'divorced'), (3, 'widowed')], default=0)),
                 ('occupation', models.CharField(max_length=100)),
                 ('mobile', phonenumber_field.modelfields.PhoneNumberField(max_length=128, region=None)),

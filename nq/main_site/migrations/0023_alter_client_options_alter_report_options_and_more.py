@@ -4,7 +4,6 @@ from django.conf import settings
 import django.core.validators
 from django.db import migrations, models
 import django.db.models.deletion
-import django_countries.fields
 
 
 class Migration(migrations.Migration):
@@ -89,7 +88,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='client',
             name='nationality',
-            field=django_countries.fields.CountryField(max_length=2, verbose_name='الجنسة'),
+            field=models.CharField(max_length=2)
         ),
         migrations.AlterField(
             model_name='client',

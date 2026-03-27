@@ -4,6 +4,23 @@ from .models import User
 from django_otp import user_has_device
 
 
+class IsAuthenticatedAndPasswordChanged(permissions.IsAuthenticated):
+    message = {"detail": "يجب تغيير كلمة السر", "must_change_password": True}
+
+    def has_permission(self, request, view):
+        # 1. First, run the standard IsAuthenticated check
+        is_auth = super().has_permission(request, view)
+        if not is_auth:
+            return False
+
+        # 2. Skip for specific views (like the password change view itself)
+        if getattr(view, "skip_password_change_check", False):
+            return True
+
+        # 3. Check the flag
+        return not getattr(request.user, "must_change_password", False)
+
+
 class IsOtpVerified(permissions.BasePermission):
     """
     If user has verified TOTP device, require TOTP OTP.
@@ -98,16 +115,3 @@ class IsLABOrDOCTOR(permissions.BasePermission):
 
     def has_permission(self, request, view):
         return request.user.role in [User.LAB, User.DOCTOR, User.ADMIN]
-
-
-class IsPasswordChangeRequired(permissions.BasePermission):
-    message = {"detail": "يجب تغيير كلمة السر", "must_change_password": True}
-
-    def has_permission(self, request, view):
-        # Let the password-change endpoint through
-        if getattr(view, "skip_password_change_check", False):
-            return True
-        user = request.user
-        if not user.is_authenticated:
-            return True  # let IsAuthenticated handle it
-        return not getattr(user, "must_change_password", False)

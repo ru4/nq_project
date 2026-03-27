@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 from django.utils.translation import gettext_lazy as _
+from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -54,10 +55,10 @@ INSTALLED_APPS = [
     "corsheaders",
     "django_filters",
     "actstream",
-    # 'moderation',
     "django_otp",
     "django_otp.plugins.otp_totp",
     "storages",
+    "rest_framework_simplejwt",
 ]
 
 MIDDLEWARE = [
@@ -71,7 +72,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.locale.LocaleMiddleware",
-    "main_site.middlewares.role_middleware.RoleMiddleware",  # Ensure this path matches your project structure
+    "main_site.middlewares.role_middleware.RoleMiddleware",
 ]
 
 ROOT_URLCONF = "nq.urls"
@@ -105,11 +106,6 @@ DATABASES = {
         "PASSWORD": os.environ.get("SQL_PASSWORD"),
         "HOST": os.environ.get("SQL_HOST"),
         "PORT": os.environ.get("SQL_PORT"),
-        # 'TEST': {
-        #     # Test database configuration
-        #     "NAME": os.path.join(BASE_DIR, 'db_test.sqlite3'),
-        #
-        # },
         "OPTIONS": {
             "charset": "utf8mb4",
             "use_unicode": True,
@@ -170,12 +166,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "main_site.authentication.ExpiringTokenAuthentication",
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": (
-        "rest_framework.permissions.IsAuthenticated",
-        "main_site.permissions.IsPasswordChangeRequired",
+        "main_site.permissions.IsAuthenticatedAndPasswordChanged",
     ),
     "DEFAULT_METADATA_CLASS": "rest_framework.metadata.SimpleMetadata",
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
@@ -190,6 +185,15 @@ REST_FRAMEWORK = {
         "rest_framework.renderers.JSONRenderer",
     ],
 }
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+    "REFRESH_TOKEN_LIFETIME": timedelta(hours=4),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
 # to allow rest api graphical interface in debug mode
 if DEBUG:
     REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"].append(
@@ -286,11 +290,11 @@ CACHES = {
 
 if DEBUG:
     CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
         }
     }
-    
+
 # LOGGING = {
 #     'version': 1,
 #     'disable_existing_loggers': False,

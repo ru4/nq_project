@@ -1,47 +1,236 @@
-from datetime import datetime, timedelta, date
-
-from .email_utils import send_login_notification
-from rest_framework.generics import ListAPIView
+from datetime import date, datetime, timedelta
 
 from actstream import action
+from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
-from django.db import transaction, IntegrityError
-from django.db.models import Exists, OuterRef, Count
-from django.db.models.fields import NOT_PROVIDED
-from django.db.models.functions import TruncDate
-from django.utils.translation import activate, gettext_lazy as _
-from rest_framework.pagination import LimitOffsetPagination
-
-from django_filters.rest_framework import DjangoFilterBackend
-from moderation.constants import MODERATION_STATUS_PENDING
-from rest_framework import filters
-from rest_framework import parsers, renderers
-from rest_framework import status
-from rest_framework import views, permissions
-from rest_framework.authtoken.serializers import AuthTokenSerializer
-from rest_framework.decorators import action as rest_action
-from rest_framework.exceptions import ValidationError
-from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK
-from rest_framework.views import APIView
-from rest_framework.viewsets import ModelViewSet
-from django.db.models import Max
-
-from django.core.files.uploadedfile import InMemoryUploadedFile
-from django.core.files.storage import default_storage
-
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
-
+from django.core.files.storage import default_storage
+from django.core.files.uploadedfile import InMemoryUploadedFile
+from django.db import IntegrityError, transaction
+from django.db.models import Count, Exists, Max, OuterRef, Q
+from django.db.models.fields import NOT_PROVIDED
+from django.db.models.functions import TruncDate
+from django.http import HttpResponse
+from django.utils.translation import activate
+from django.utils.translation import gettext_lazy as _
+from django_filters.rest_framework import DjangoFilterBackend
+from django_otp.plugins.otp_totp.models import TOTPDevice
+from rest_framework import filters, parsers, permissions, renderers, status, views
+from rest_framework.decorators import action as rest_action
+from rest_framework.exceptions import ValidationError
+from rest_framework.generics import ListAPIView
+from rest_framework.pagination import LimitOffsetPagination
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework.viewsets import ModelViewSet
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from . import permissions as app_permissions
+from .email_utils import send_login_notification
 from .serializers import *
 from .utilis import get_client_ip, get_user_totp_device
-from .authentication import is_token_expired
-from django.http import HttpResponse
 
-from django.db.models import Count, Q
-from datetime import datetime
+
+##############################################
+############AUTH##############################
+##############################################
+
+
+def get_tokens_for_user(user):
+    refresh = RefreshToken.for_user(user)
+    refresh["username"] = user.username
+    refresh["role"] = user.role
+    refresh["must_change_password"] = user.must_change_password
+    return {
+        "access": str(refresh.access_token),
+        "refresh": str(refresh),
+        "user": {
+            "username": user.username,
+            "role": user.role,
+            "must_change_password": user.must_change_password,
+        },
+    }
+
+
+class LoginView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        username = request.data.get("username")
+        password = request.data.get("password")
+        user = authenticate(username=username, password=password)
+
+        if not user:
+            return Response(
+                {"detail": _("اسم المستخدم أو كلمة المرور غير صحيحة")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not user.is_active:
+            return Response(
+                {"detail": _("الحساب غير نشط")}, status=status.HTTP_400_BAD_REQUEST
+            )
+
+        device = TOTPDevice.objects.filter(user=user, confirmed=True).first()
+
+        # no device yet — need to set up TOTP
+        if not device:
+            refresh = RefreshToken.for_user(user)
+            refresh["totp_verified"] = False
+            refresh["setup_required"] = True
+            action.send(
+                user,
+                verb=_("logged in"),
+                useragent=request.META.get("HTTP_USER_AGENT", "Unknown"),
+                userip=get_client_ip(request),
+            )
+            return Response(
+                {
+                    "totp_required": True,
+                    "setup_required": True,
+                    "pre_auth_token": str(refresh.access_token),
+                }
+            )
+
+        # has device — needs TOTP verification
+        refresh = RefreshToken.for_user(user)
+        refresh["totp_verified"] = False
+        refresh["setup_required"] = False
+
+        # send_login_notification(user, request, refresh, _("توكن جديد"))
+
+        action.send(
+            user,
+            verb=_("logged in"),
+            useragent=request.META.get("HTTP_USER_AGENT", "Unknown"),
+            userip=get_client_ip(request),
+        )
+
+        return Response(
+            {
+                "totp_required": True,
+                "setup_required": False,
+                "pre_auth_token": str(refresh.access_token),
+            }
+        )
+
+
+class TOTPVerifyView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        pre_auth_token = request.data.get("pre_auth_token")
+        totp_code = request.data.get("totp_code")
+
+        try:
+            token = AccessToken(pre_auth_token)
+            if token.get("totp_verified") is not False:
+                raise ValueError("Invalid token type")
+            user_id = token["user_id"]
+        except (TokenError, ValueError, Exception):
+            return Response(
+                {"detail": _("رمز المصادقة غير صالح أو منتهي الصلاحية")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = User.objects.get(id=user_id)
+        device = TOTPDevice.objects.filter(user=user, confirmed=True).first()
+
+        if not device or not device.verify_token(totp_code):
+            return Response(
+                {"detail": _("رمز OTP غير صحيح")}, status=status.HTTP_400_BAD_REQUEST
+            )
+
+        update_last_login(None, user)
+        return Response(get_tokens_for_user(user))
+
+
+class TOTPSetupView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        """Get QR code for TOTP setup using pre_auth_token."""
+        pre_auth_token = request.query_params.get("pre_auth_token")
+
+        try:
+            token = AccessToken(pre_auth_token)
+            if not token.get("setup_required"):
+                raise ValueError("Invalid token type")
+            user_id = token["user_id"]
+        except Exception:
+            return Response(
+                {"detail": _("رمز المصادقة غير صالح")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = User.objects.get(id=user_id)
+        TOTPDevice.objects.filter(user=user, confirmed=False).delete()
+        device = TOTPDevice.objects.create(user=user, name="default", confirmed=False)
+
+        return Response({"config_url": device.config_url})
+
+    def post(self, request):
+        """Confirm TOTP setup and return full tokens."""
+        pre_auth_token = request.data.get("pre_auth_token")
+        totp_code = request.data.get("totp_code")
+
+        try:
+            token = AccessToken(pre_auth_token)
+            if not token.get("setup_required"):
+                raise ValueError("Invalid token type")
+            user_id = token["user_id"]
+        except Exception:
+            return Response(
+                {"detail": _("رمز المصادقة غير صالح")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = User.objects.get(id=user_id)
+        device = TOTPDevice.objects.filter(user=user, confirmed=False).first()
+
+        if not device or not device.verify_token(totp_code):
+            return Response(
+                {"detail": _("رمز OTP غير صحيح")}, status=status.HTTP_400_BAD_REQUEST
+            )
+
+        device.confirmed = True
+        device.save()
+        update_last_login(None, user)
+
+        return Response(get_tokens_for_user(user))
+
+
+class LogoutView(APIView):
+    permission_classes = [app_permissions.IsAuthenticatedAndPasswordChanged]
+
+    def post(self, request):
+        try:
+            refresh_token = request.data.get("refresh")
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+        except Exception:
+            pass
+
+        action.send(
+            request.user,
+            verb=_("logged out"),
+            useragent=request.META.get("HTTP_USER_AGENT", "Unknown"),
+            userip=get_client_ip(request),
+        )
+
+        return Response({"detail": _("تم تسجيل الخروج")})
+
+
+class RefreshTokenView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        from rest_framework_simplejwt.views import TokenRefreshView
+
+        return TokenRefreshView.as_view()(request._request)
+
 
 class ModerationViewSetMixin:
     excluded_fields = []
@@ -219,142 +408,6 @@ class ModerationViewSet(ModelViewSet):
             return Response({"status": "rejected"})
 
 
-class TOTPCreateView(views.APIView):
-    """
-    Use this endpoint to set up a new TOTP device
-    """
-
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get(self, request, format=None):
-        user = request.user
-        device = get_user_totp_device(self, user)
-        if not device:
-            device = user.totpdevice_set.create(confirmed=False)
-        url = device.config_url
-
-        return Response(url, status=status.HTTP_201_CREATED)
-
-
-class TOTPVerifyView(APIView):
-    """
-    Api to verify/enable a TOTP device
-    """
-
-    permission_classes = (permissions.IsAuthenticated,)
-
-    def post(self, request, token, format=None):
-        user = request.user
-        device = get_user_totp_device(self, user)
-        if not device:
-            raise ValidationError(
-                {"detail": _("This user has not setup two factor authentication")}
-            )
-
-        if not device == None and device.verify_token(token):
-            if not device.confirmed:
-                device.confirmed = True
-                device.save()
-                # user.is_two_factor_enabled = True
-                # user.save()
-            token, created = Token.objects.get_or_create(user=user)
-            return Response(
-                {
-                    "token": token.key,
-                    "user": {"username": user.username, "role": user.role},
-                }
-            )
-
-        raise ValidationError({"detail": _("رمز خاطئ")})
-
-
-class Logout(APIView):
-    """
-    Api to verify/enable a TOTP device
-    """
-
-    permission_classes = (permissions.IsAuthenticated,)
-
-    def post(self, request):
-        user = request.user
-        device = get_user_totp_device(self, user)
-
-        device.confirmed = False
-        device.save()
-        action.send(
-            user,
-            verb=_("logged out"),
-            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=get_client_ip(self.request),
-        ),
-
-        return Response(dict(detail="logged out!"), status=HTTP_200_OK)
-
-
-class ObtainAuthToken(views.APIView):
-    throttle_classes = ()
-    permission_classes = ()
-    parser_classes = (
-        parsers.FormParser,
-        parsers.MultiPartParser,
-        parsers.JSONParser,
-    )
-    renderer_classes = (renderers.JSONRenderer,)
-    serializer_class = AuthTokenSerializer
-
-    def get_serializer_context(self):
-        return {"request": self.request, "format": self.format_kwarg, "view": self}
-
-    def get_serializer(self, *args, **kwargs):
-        kwargs["context"] = self.get_serializer_context()
-        return self.serializer_class(*args, **kwargs)
-
-    def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = serializer.validated_data["user"]
-
-        token, created = Token.objects.get_or_create(user=user)
-        if not created and is_token_expired(token):
-            token.delete()
-            token = Token.objects.create(user=user)
-            token_status = "توكن جديد (انتهى القديم)"
-        elif created:
-            token_status = "توكن جديد"
-        else:
-            token_status = "توكن موجود وصالح"
-
-        device = get_user_totp_device(self, user)
-        if not device:
-            return Response(
-                {
-                    "detail": _("يجب اضافة جهاز اولا!"),
-                    "token": token.key,
-                    "user": user.username,
-                    "is_add_device": 1,
-                }
-            )
-
-        device.confirmed = False
-        device.save()
-
-        action.send(
-            user,
-            verb=_("logged in"),
-            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=get_client_ip(self.request),
-        ),
-
-        update_last_login(None, user)
-
-        # Send email in background so it doesn't block the response
-        send_login_notification(user, request, token, token_status)
-
-        return Response(
-            {"token": token.key, "user": {"username": user.username, "role": user.role}}
-        )
-
-
 class CustomSearchFilter(filters.SearchFilter):
     def get_search_fields(self, view, request):
         q = request.query_params.get("search")
@@ -452,27 +505,30 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsRECEPTIONIST(),
                 app_permissions.IsOtpVerified(),
             ]
 
         elif self.action == "block":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsDOCTOR(),
                 app_permissions.IsOtpVerified(),
             ]
 
         elif self.action == "unblock" or self.action == "blocked_clients":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsAdmin(),
                 app_permissions.IsOtpVerified(),
             ]
 
         else:
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+            return [
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
+                app_permissions.IsOtpVerified(),
+            ]
 
     def perform_create(self, serializer):
         # Perform validation checks
@@ -683,18 +739,21 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsOtpVerified(),
                 app_permissions.IsLAB(),
             ]
         if self.action == "list":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsOtpVerified(),
                 app_permissions.IsLABOrDOCTOR(),
             ]
         else:
-            return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+            return [
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
+                app_permissions.IsOtpVerified(),
+            ]
 
     def perform_create(self, serializer):
         client = serializer.validated_data["client"]
@@ -760,7 +819,7 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
 
     def get_permissions(self):
         return [
-            permissions.IsAuthenticated(),
+            app_permissions.IsAuthenticatedAndPasswordChanged(),
             app_permissions.IsOtpVerified(),
             app_permissions.IsDOCTOR(),
         ]
@@ -912,11 +971,14 @@ class TestsIssueReportViewSet(ModelViewSet):
             return [permissions.AllowAny()]
         if self.action == "create" or self.action == "update":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsOtpVerified(),
                 app_permissions.IsDOCTOR(),
             ]
-        return [permissions.IsAuthenticated(), app_permissions.IsOtpVerified()]
+        return [
+            app_permissions.IsAuthenticatedAndPasswordChanged(),
+            app_permissions.IsOtpVerified(),
+        ]
 
     def check_all_client_details(self, client):
 
@@ -1039,7 +1101,7 @@ class ClientActionViewSet(ModelViewSet):
 
     def get_permissions(self):
         return [
-            permissions.IsAuthenticated(),
+            app_permissions.IsAuthenticatedAndPasswordChanged(),
             app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
@@ -1084,7 +1146,7 @@ class ClientByOfficeAgentViewSet(ModelViewSet):
 
     def get_permissions(self):
         return [
-            permissions.IsAuthenticated(),
+            app_permissions.IsAuthenticatedAndPasswordChanged(),
             app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
@@ -1118,7 +1180,7 @@ class ActionViewSet(ModelViewSet):
 
     def get_permissions(self):
         return [
-            permissions.IsAuthenticated(),
+            app_permissions.IsAuthenticatedAndPasswordChanged(),
             app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
@@ -1133,7 +1195,7 @@ class InternalNoteViewSet(ModelViewSet):
 
     def get_permissions(self):
         return [
-            permissions.IsAuthenticated(),
+            app_permissions.IsAuthenticatedAndPasswordChanged(),
             app_permissions.IsOtpVerified(),
         ]
 
@@ -1294,7 +1356,7 @@ class UserViewSet(ModelViewSet):
 
     def get_permissions(self):
         return [
-            permissions.IsAuthenticated(),
+            app_permissions.IsAuthenticatedAndPasswordChanged(),
             app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
@@ -1302,7 +1364,10 @@ class UserViewSet(ModelViewSet):
 
 class ChangePasswordView(APIView):
     skip_password_change_check = True
-    permission_classes = [permissions.IsAuthenticated, app_permissions.IsOtpVerified]
+    permission_classes = [
+        app_permissions.IsAuthenticatedAndPasswordChanged,
+        app_permissions.IsOtpVerified,
+    ]
 
     def post(self, request):
         user = request.user
@@ -1433,20 +1498,20 @@ class OfficeViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action == "update" or self.action == "create" or self.action == "list":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsOtpVerified(),
                 app_permissions.IsAdmin(),
             ]
 
         elif self.action == "active":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsOtpVerified(),
                 app_permissions.IsRECEPTIONIST(),
             ]
 
         return [
-            permissions.IsAuthenticated(),
+            app_permissions.IsAuthenticatedAndPasswordChanged(),
             app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
@@ -1525,20 +1590,20 @@ class AgentViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action == "update" or self.action == "create" or self.action == "list":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsOtpVerified(),
                 app_permissions.IsAdmin(),
             ]
 
         elif self.action == "active":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsOtpVerified(),
                 app_permissions.IsRECEPTIONIST(),
             ]
 
         return [
-            permissions.IsAuthenticated(),
+            app_permissions.IsAuthenticatedAndPasswordChanged(),
             app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
@@ -1616,18 +1681,18 @@ class OccupationViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action in ("update", "create", "list"):
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsOtpVerified(),
                 app_permissions.IsAdmin(),
             ]
         elif self.action == "active":
             return [
-                permissions.IsAuthenticated(),
+                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsOtpVerified(),
                 app_permissions.IsRECEPTIONIST(),
             ]
         return [
-            permissions.IsAuthenticated(),
+            app_permissions.IsAuthenticatedAndPasswordChanged(),
             app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
@@ -1654,6 +1719,7 @@ class OccupationViewSet(ModelViewSet):
 
 
 class PlaceOfIssueChoicesView(APIView):
+
     def get(self, request):
         choices = [
             {"value": value, "label": str(_(label))}
@@ -1759,7 +1825,7 @@ class ExtraCountsView(APIView):
 
 class ClientsByPlaceOfIssueView(APIView):
     permission_classes = [
-        permissions.IsAuthenticated,
+        app_permissions.IsAuthenticatedAndPasswordChanged,
         app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
@@ -1778,7 +1844,7 @@ class ClientsByPlaceOfIssueView(APIView):
 
 class TopOccupationsView(APIView):
     permission_classes = [
-        permissions.IsAuthenticated,
+        app_permissions.IsAuthenticatedAndPasswordChanged,
         app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
@@ -1796,7 +1862,7 @@ class TopOccupationsView(APIView):
 
 class ActiveNotesView(APIView):
     permission_classes = [
-        permissions.IsAuthenticated,
+        app_permissions.IsAuthenticatedAndPasswordChanged,
         app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
@@ -1822,7 +1888,7 @@ class ActiveNotesView(APIView):
 
 class TopOfficesView(APIView):
     permission_classes = [
-        permissions.IsAuthenticated,
+        app_permissions.IsAuthenticatedAndPasswordChanged,
         app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
@@ -1846,7 +1912,7 @@ class TopOfficesView(APIView):
 
 class ReportsByOfficeView(APIView):
     permission_classes = [
-        permissions.IsAuthenticated,
+        app_permissions.IsAuthenticatedAndPasswordChanged,
         app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
@@ -1863,7 +1929,7 @@ class ReportsByOfficeView(APIView):
 
 class BloodTestStatsView(APIView):
     permission_classes = [
-        permissions.IsAuthenticated,
+        app_permissions.IsAuthenticatedAndPasswordChanged,
         app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]

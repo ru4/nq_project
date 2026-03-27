@@ -4,8 +4,6 @@ from django.db.models import fields, ImageField
 from django.db.models.fields.related import ForeignObject
 from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
-from moderation import moderation
-from moderation.constants import MODERATION_STATUS_PENDING
 from django.utils import timezone
 from .authentication import TOKEN_EXPIRY_HOURS
 from datetime import timedelta

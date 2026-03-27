@@ -24,6 +24,7 @@ router.register(r"occupation", OccupationViewSet, basename="occupation")
 
 router.register(r"moderations", ModerationViewSet, basename="moderation")
 
+# Models urls
 urlpatterns = [
     path(
         "client-by/",
@@ -38,23 +39,15 @@ urlpatterns = [
     path("report-default-values/", ReportDefaultValues.as_view()),
     path("count-per-day/", ClientReportCountPerDay.as_view(), name="count-per-day"),
     path("choices/", ChoicesInfo.as_view(), name="choices"),
-    re_path(r"^totp/create/$", TOTPCreateView.as_view(), name="totp-create"),
-    # this is not token but otp
-    re_path(
-        r"^totp/login/(?P<token>[0-9]{6})/$",
-        TOTPVerifyView.as_view(),
-        name="totp-login",
-    ),
     path(
         "users/change-password/", ChangePasswordView.as_view(), name="change-password"
     ),
 ]
 
+
+# Dashboard urls
 urlpatterns += [
     path("all-counts/", AllCountsView.as_view(), name="all-counts"),
-]
-
-urlpatterns += [
     path(
         "client-without-bloodtest/",
         ClientsWithoutClientHeightViewSet.as_view(),
@@ -78,4 +71,14 @@ urlpatterns += [
     ),
     path("top-occupations/", TopOccupationsView.as_view(), name="top-occupations"),
 ]
+
+# Auth urls
+urlpatterns += [
+    path("auth/login/", LoginView.as_view(), name="login"),
+    path("auth/totp/verify/", TOTPVerifyView.as_view(), name="totp-verify"),
+    path("auth/totp/setup/", TOTPSetupView.as_view(), name="totp-setup"),
+    path("auth/logout/", LogoutView.as_view(), name="logout"),
+    path("auth/token/refresh/", RefreshTokenView.as_view(), name="token-refresh"),
+]
+
 urlpatterns += router.urls
