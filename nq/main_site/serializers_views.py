@@ -11,12 +11,11 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.db.models.fields import NOT_PROVIDED
 from django.db.models.functions import TruncDate
-from django.http import HttpResponse
 from django.utils.translation import activate
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
 from django_otp.plugins.otp_totp.models import TOTPDevice
-from rest_framework import filters, parsers, permissions, renderers, status, views
+from rest_framework import filters, permissions, status
 from rest_framework.decorators import action as rest_action
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
@@ -26,12 +25,12 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from . import permissions as app_permissions
 from .email_utils import send_login_notification
 from .serializers import *
 from .utilis import get_client_ip, get_user_totp_device
-
 
 ##############################################
 ############AUTH##############################
@@ -223,13 +222,8 @@ class LogoutView(APIView):
         return Response({"detail": _("تم تسجيل الخروج")})
 
 
-class RefreshTokenView(APIView):
+class SafeTokenRefreshView(TokenRefreshView):
     permission_classes = [permissions.AllowAny]
-
-    def post(self, request):
-        from rest_framework_simplejwt.views import TokenRefreshView
-
-        return TokenRefreshView.as_view()(request._request)
 
 
 class ModerationViewSetMixin:

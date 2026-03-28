@@ -8,16 +8,13 @@ class IsAuthenticatedAndPasswordChanged(permissions.IsAuthenticated):
     message = {"detail": "يجب تغيير كلمة السر", "must_change_password": True}
 
     def has_permission(self, request, view):
-        # 1. First, run the standard IsAuthenticated check
         is_auth = super().has_permission(request, view)
         if not is_auth:
             return False
 
-        # 2. Skip for specific views (like the password change view itself)
         if getattr(view, "skip_password_change_check", False):
             return True
 
-        # 3. Check the flag
         return not getattr(request.user, "must_change_password", False)
 
 

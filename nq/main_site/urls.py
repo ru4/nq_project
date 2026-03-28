@@ -1,6 +1,5 @@
 from django.urls import path, re_path
 from rest_framework.routers import DefaultRouter
-
 from .serializers_views import *
 
 router = DefaultRouter()
@@ -78,7 +77,7 @@ urlpatterns += [
     path("auth/totp/verify/", TOTPVerifyView.as_view(), name="totp-verify"),
     path("auth/totp/setup/", TOTPSetupView.as_view(), name="totp-setup"),
     path("auth/logout/", LogoutView.as_view(), name="logout"),
-    path("auth/token/refresh/", RefreshTokenView.as_view(), name="token-refresh"),
+    path("auth/token/refresh/", SafeTokenRefreshView.as_view(), name="token-refresh"),
 ]
 
 urlpatterns += router.urls
