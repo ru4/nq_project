@@ -1199,6 +1199,7 @@ def update_client_height(sender, instance, created, **kwargs):
 from django.db import transaction
 
 
+# auto approve any moderation for doctor
 @receiver(post_save, sender=Moderation)
 def auto_approve_client_moderation(sender, instance, created, **kwargs):
     if not created:

@@ -823,6 +823,7 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
     def perform_create(self, serializer):
 
         is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
+        is_doctor = app_permissions.IsDOCTOR().has_permission(self.request, self)
 
         # to check if there is already a report with the same blood sample:
         height_blood_sample_uid = serializer.initial_data.get("height_blood_sample_uid")
@@ -850,36 +851,36 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
         serializer.validated_data["report_client"] = report_client
         serializer.validated_data["height_blood_client"] = height_blood_client
 
-        if not is_admin:
+        if not is_admin and not is_doctor:
             serializer.validated_data["report_date"] = (
                 height_blood_client.created.date()
             )
         with transaction.atomic():
-            test = serializer.save(created_by=self.request.user)
+            instance = serializer.save(created_by=self.request.user)
             action.send(
                 self.request.user,
                 verb=_("created test"),
-                action_object=test,
-                target=test.report_client,
+                action_object=instance,
+                target=instance.report_client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
                 userip=get_client_ip(self.request),
             )
-        return test
+        return instance
 
     def perform_update(self, serializer):
 
-        is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
-        # only admin can add custom report date
-        if not is_admin:
-            serializer.validated_data.pop("report_date", None)
-
-        # to check if there is already a report with the same blood sample:
+        # Manual Validation
         report_client_id = serializer.initial_data.get("report_client")
+        if report_client_id:
+            report_client = Client.objects.get(pk=report_client_id)
+            if report_client.status == 0:
+                raise ValidationError({"detail": "لا يمكنك تعديل فحص لعميل محظور!"})
 
-        report_client = Client.objects.get(pk=report_client_id)
-
-        if report_client.status == 0:
-            raise ValidationError({"detail": "لا يمكنك انشاء فحص لعميل محظور!"})
+        is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
+        is_doctor = app_permissions.IsDOCTOR().has_permission(self.request, self)
+        # only admin or doctor can add custom report date
+        if not is_admin and not is_doctor:
+            serializer.validated_data.pop("report_date", None)
 
         with transaction.atomic():
 
@@ -894,7 +895,7 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
             ),
 
             # Call the super method to handle the actual update logic (moderation)
-            super().perform_update(serializer)
+            return instance
 
 
 class TestsIssueReportViewSet(ModelViewSet):
@@ -1027,6 +1028,12 @@ class TestsIssueReportViewSet(ModelViewSet):
         if not is_english and not self.check_all_client_office_details(client):
             raise ValidationError({"detail": "يجب اكمال بيانات المكتب والوكيل اولا!"})
 
+        # check report_date is not older than letter_date
+        if not is_english and client.letter_date:
+            if report.report_date < client.letter_date:
+                raise ValidationError(
+                    {"detail": "تاريخ الفحص لا يمكن أن يكون قبل تاريخ الخطاب!"}
+                )
         if not self.check_client_reviews_approved(client):
             raise ValidationError({"detail": "يجب مراجعة التعديلات على العميل اولا!"})
 
