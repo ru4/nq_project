@@ -127,6 +127,18 @@ services:
       retries: 5
       start_period: 10s
 
+  promtail:
+    image: grafana/promtail:latest
+    extra_hosts:
+      - "loki.downzen.com:150.136.152.76"
+    volumes:
+      - ./backup/logs:/logs:ro # your log dir
+      - ./promtail/config.yml:/etc/promtail/config.yml
+    ports:
+      - "127.0.0.1:9080:9080"
+    networks:
+      - nq_net
+
 volumes:
   static_volume:
   db_volume:

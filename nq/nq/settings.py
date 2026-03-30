@@ -169,6 +169,7 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ),
+    "EXCEPTION_HANDLER": "main_site.exceptions.verbose_exception_handler",
     "DEFAULT_PERMISSION_CLASSES": (
         "main_site.permissions.IsAuthenticatedAndPasswordChanged",
     ),
@@ -260,6 +261,8 @@ AWS_QUERYSTRING_EXPIRE = 3600  # URL expires in 1 hour (seconds)
 import sys
 
 if "test" in sys.argv:
+    REST_FRAMEWORK["EXCEPTION_HANDLER"] = "rest_framework.views.exception_handler"
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",

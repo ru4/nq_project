@@ -1,4 +1,4 @@
-# main_site/email_utils.py
+# main_site/email.py
 
 from datetime import timedelta
 

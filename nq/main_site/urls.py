@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 from rest_framework.routers import DefaultRouter
-from .serializers_views import *
+from .views import *
 
 router = DefaultRouter()
 router.register(r"doctor-list", DoctorViewSetForFormList, basename="doctor-list")

@@ -1,0 +1,45 @@
+server:
+  http_listen_port: 9080
+
+clients:
+  - url: https://loki.downzen.com/loki/api/v1/push    # ← https not http
+    basic_auth:
+      username: promtail
+      password: 9Rvpg4DeEBAyN0wq1Fib3K6DhPJEMuGw1596Pa9WMg
+
+scrape_configs:
+  - job_name: saber-db-backups
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: saber-db-backups
+          host: saber-server
+          __path__: /logs/django_backup.log
+
+  - job_name: rclone-db-backups
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: rclone-db-backups
+          host: saber-server
+          __path__: /logs/rclone_db.log
+
+  - job_name: rclone-media-backups
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: rclone-media-backups
+          host: saber-server
+          __path__: /logs/rclone_media.log
+
+  - job_name: cleanup
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: cleanup
+          host: saber-server
+          __path__: /logs/cleanup.log
