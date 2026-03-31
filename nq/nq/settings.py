@@ -249,7 +249,7 @@ DEFAULT_FILE_STORAGE = "main_site.storage.CachedS3Storage"
 
 AWS_STORAGE_BUCKET_NAME = "media"
 AWS_S3_ADDRESSING_STYLE = "path"
-
+AWS_S3_FILE_OVERWRITE = False
 
 # This is the key security setting — keeps the bucket private
 AWS_DEFAULT_ACL = "private"
