@@ -4,7 +4,11 @@ from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
 from django.core import serializers as djs
 from rest_framework import serializers
-
+from rest_framework.validators import UniqueValidator
+from django.utils.translation import gettext_lazy as _
+from django.db.models import Q
+from datetime import date
+from .validators import AgeRangeOrResidentValidator
 
 from .models import *
 from .models import Client
@@ -163,31 +167,33 @@ class ActionSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
-        write_only=True, required=True, validators=[validate_password]
+        write_only=True, required=False, validators=[validate_password]
     )
-    password2 = serializers.CharField(write_only=True, required=True)
-    two_step_ver = serializers.SerializerMethodField(read_only=True)
-    role_display = serializers.SerializerMethodField(read_only=True)
-    name = serializers.SerializerMethodField()
+    password2 = serializers.CharField(write_only=True, required=False)
+
+    # Efficiently get name and roles
+    full_name = serializers.ReadOnlyField(source="get_full_name")
+    role_display = serializers.CharField(source="get_role_display", read_only=True)
+    two_step_ver = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = (
             "id",
-            "mobile",
             "username",
+            "email",
+            "first_name",
+            "last_name",
+            "full_name",
+            "mobile",
             "role",
             "role_display",
             "is_active",
             "password",
             "password2",
-            "email",
-            "first_name",
-            "last_name",
             "two_step_ver",
             "last_login",
             "date_joined",
-            "name",
             "must_change_password",
         )
         extra_kwargs = {
@@ -195,18 +201,53 @@ class UserSerializer(serializers.ModelSerializer):
             "last_name": {"required": True},
         }
 
-    def get_name(self, obj):
-        return f"{obj.first_name} {obj.last_name}"
-
-    def get_role_display(self, obj):
-        return obj.get_role_display()
-
     def get_two_step_ver(self, obj):
-        device = get_user_totp_device(self, obj)
-        return True if device else False
+        return get_user_totp_device(self, obj) is not None
+
+    def validate(self, attrs):
+        password = attrs.get("password")
+        password2 = attrs.get("password2")
+
+        # Only validate matching if a password is being set
+        if password or password2:
+            if password != password2:
+                raise serializers.ValidationError(
+                    {"password": _("كلمة السر غير متطابقة")}
+                )
+
+        return attrs
+
+    def create(self, validated_data):
+        password = validated_data.pop("password")
+        validated_data.pop("password2")  # Not needed for model
+
+        user = User.objects.create_user(**validated_data)
+        if password:
+            user.set_password(password)
+            # We also set the requirement to change password on first login
+            user.must_change_password = True
+            user.save()
+        return user
+
+    def update(self, instance, validated_data):
+        password = validated_data.pop("password", None)
+        validated_data.pop("password2", None)
+
+        user = super().update(instance, validated_data)
+        if password:
+            user.set_password(password)
+            user.save()
+        return user
 
 
 class ClientSerializer(serializers.ModelSerializer):
+    passport_no = serializers.CharField(
+        validators=[
+            UniqueValidator(
+                queryset=Client.objects.all(), message="هذا الجواز موجود مسبقاً"
+            )
+        ]
+    )
     reports = serializers.StringRelatedField(many=True, read_only=True)
     heights = serializers.StringRelatedField(many=True, read_only=True)
     reports_count = serializers.SerializerMethodField(read_only=True)
@@ -280,9 +321,7 @@ class ClientSerializer(serializers.ModelSerializer):
             "has_active_internal_note",
         ]
 
-        extra_kwargs = {
-            "passport_no": {"validators": []},
-        }
+        validators = [AgeRangeOrResidentValidator()]
 
     def get_reports_count(self, obj):
         return obj.reports.count()
@@ -291,6 +330,8 @@ class ClientSerializer(serializers.ModelSerializer):
         return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
 
     def validate(self, data):
+
+        # insure at least one of the name fields is provided (either in incoming data or existing instance)
         name = data.get("name") or getattr(self.instance, "name", None)
         name_en = data.get("name_en") or getattr(self.instance, "name_en", None)
 
@@ -298,7 +339,31 @@ class ClientSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"name": ["يجب إدخال الاسم بالعربي أو الإنجليزي على الأقل"]},
             )
+
+        # If this requires checking a related object or complex logic:
+        if self.is_client_blocked(data):
+            raise serializers.ValidationError({"detail": "العميل محظور"})
+
         return data
+
+    def is_client_blocked(self, attrs):
+        """
+        Check if the name OR the passport belong to ANY blocked client (status=0).
+        """
+        name = attrs.get("name", getattr(self.instance, "name", None))
+        passport_no = attrs.get(
+            "passport_no", getattr(self.instance, "passport_no", None)
+        )
+
+        if not name and not passport_no:
+            return False
+
+        # check if (Name matches OR Passport matches)
+        blocked_exists = Client.objects.filter(
+            Q(name=name) | Q(passport_no=passport_no), status=0
+        ).exists()
+
+        return blocked_exists
 
 
 class ClientStatisticSerializer(serializers.ModelSerializer):
@@ -404,15 +469,47 @@ class ClientHeightSerializer(serializers.ModelSerializer):
     def get_created(self, obj):
         return obj.created.date()
 
+    def validate(self, data):
+        # 1. Get the client from incoming data OR existing instance
+        client = data.get("client", getattr(self.instance, "client", None))
+
+        if not client:
+            return data
+
+        # 2. Blocked Client Check (Status 0)
+        if client.status == 0:
+            error_msg = (
+                _("لا يمكنك انشاء عينة لعميل محظور!")
+                if not self.instance
+                else _("لا يمكنك تعديل عينة لعميل محظور!")
+            )
+            raise serializers.ValidationError({"detail": error_msg})
+
+        # 3. One Sample Per Day Check (Only for NEW creations)
+        if not self.instance:
+            today = date.today()
+            exists = ClientHeight.objects.filter(
+                client=client, created__date=today
+            ).exists()
+
+            if exists:
+                raise serializers.ValidationError(
+                    {"detail": _("تم اخذ عينة للعميل بالفعل!")}
+                )
+
+        return data
+
 
 class TestsIssueReportSerializer(serializers.ModelSerializer):
-    issue_uid = serializers.IntegerField(required=False, read_only=True)
-    random_pin = serializers.IntegerField(required=False, read_only=True)
+    issue_uid = serializers.IntegerField(read_only=True)
+    random_pin = serializers.IntegerField(read_only=True)
 
-    report_data = serializers.SerializerMethodField(read_only=True)
-    created = serializers.SerializerMethodField(read_only=True)
-    doctor = serializers.SerializerMethodField(read_only=True)
-    qr_code = serializers.SerializerMethodField(read_only=True)
+    # Static info derived from the instance
+    qr_code = serializers.SerializerMethodField()
+    doctor = serializers.SerializerMethodField()
+    created = serializers.SerializerMethodField()
+
+    report_data = serializers.SerializerMethodField()
 
     class Meta:
         model = TestsIssueReport
@@ -421,161 +518,223 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
             "issue_uid",
             "random_pin",
             "qr_code",
-            "report_data",
             "report",
             "doctor",
             "created",
             "status",
             "client_data",
+            "report_data",
             "is_english",
         ]
 
     def get_report_data(self, obj):
-        data = djs.serialize("json", [obj.report], ensure_ascii=False)
-        return json.loads(data)[0]["fields"]
-
-    def get_qr_code(self, obj):
-        data = "%s%s" % (settings.REPORT_URL, str(obj.issue_uid))
-        return data
-
-    def get_doctor(self, obj):
-        # data = djs.serialize('json', [obj.report.report_doctor2], ensure_ascii=False)
-        return {
-            "first_name": obj.report.report_doctor2.first_name,
-            "last_name": obj.report.report_doctor2.last_name,
-        }
+        return ReportSerializer(obj.report).data
 
     def get_created(self, obj):
-        return obj.created.date()
+        return obj.created.date() if obj.created else None
+
+    def get_qr_code(self, obj):
+        return f"{settings.REPORT_URL}{obj.issue_uid}"
+
+    def get_doctor(self, obj):
+        doc = obj.report.report_doctor2
+        return {"first_name": doc.first_name, "last_name": doc.last_name}
+
+    def validate(self, attrs):
+        if not self.instance:
+            self._run_business_rules(attrs)
+        return attrs
+
+    def _run_business_rules(self, attrs):
+        report = attrs.get("report")
+        if not report:
+            return
+
+        client = report.report_client
+        is_english = attrs.get("is_english", False)
+
+        # 1. Blocked Status
+        if client.status == 0:
+            raise serializers.ValidationError(
+                {"detail": "لا يمكنك انشاء تقرير لعميل محظور!"}
+            )
+
+        # 2. Required Client Fields (Photo, Mobile, DOB)
+        if not all([client.photo, client.mobile, client.dob]):
+            raise serializers.ValidationError(
+                {"detail": "يجب اكمال بيانات العميل اولا!"}
+            )
+
+        # 3. Office/Agent Details (Skip if English report)
+        if not is_english:
+            office_fields = [
+                client.application_no,
+                client.letter_no,
+                client.letter_date,
+                client.office,
+                client.agent,
+            ]
+            if not all(office_fields):
+                raise serializers.ValidationError(
+                    {"detail": "يجب اكمال بيانات المكتب والوكيل اولا!"}
+                )
+
+            # 4. Date Integrity
+            if client.letter_date and report.report_date < client.letter_date:
+                raise serializers.ValidationError(
+                    {"detail": "تاريخ الفحص لا يمكن أن يكون قبل تاريخ الخطاب!"}
+                )
+
+        # 5. Moderation Checks (Status 0 means pending/rejected)
+        if client.moderation_status == 0:
+            raise serializers.ValidationError(
+                {"detail": "يجب مراجعة التعديلات على العميل اولا!"}
+            )
+        if report.moderation_status == 0:
+            raise serializers.ValidationError(
+                {"detail": "يجب مراجعة التعديلات على الفحص اولا!"}
+            )
+
+        # 6. Internal Notes (Status 1 means active note/warning)
+        if InternalNote.objects.filter(client=client, status=1).exists():
+            raise serializers.ValidationError(
+                {"detail": "يجب انهاء جميع الملاحظات على العميل اولا!"}
+            )
 
     def to_representation(self, instance):
-        representation = super().to_representation(instance)
-        client_data = representation.get("client_data", {})
-        # check if english was requested
-        request = self.context.get("request")
-        is_english = request and request.GET.get("is_english") == "true"
+        ret = super().to_representation(instance)
 
-        keys_to_exclude = [
+        # 2. Process Client Data Snapshot
+        client_data = ret.get("client_data", {})
+
+        # only for english occupation
+        is_eng = (
+            self.context.get("request")
+            and self.context["request"].GET.get("is_english") == "true"
+        )
+
+        # Define clean-up and mapping logic
+        self._cleanup_client_data(client_data)
+        self._map_choice_fields(client_data)
+
+        if is_eng:
+            self._resolve_occupation_en(client_data)
+
+        # 3. Handle signed URL for the snapshot photo
+        if client_data.get("photo"):
+            client_data["photo"] = get_signed_url(client_data["photo"])
+
+        ret["client_data"] = client_data
+        return ret
+
+    def _cleanup_client_data(self, data):
+        exclude = [
             "reports",
             "created",
             "created_by",
             "heights",
             "id",
             "moderation_status",
-            "normalized_name",
-            "reports_count",
-            "reports_issues_count",
-            "status",
         ]
+        for key in exclude:
+            data.pop(key, None)
 
-        filtered_client_data = {
-            key: value
-            for key, value in client_data.items()
-            if key not in keys_to_exclude
-        }
-
-        # Map nationality code to country name
-        country_dict = dict(COUNTRIES)
-        nationality_code = filtered_client_data.get("nationality")
-        if nationality_code in country_dict:
-            filtered_client_data["nationality"] = country_dict[nationality_code]
-
-        # Map marital status code to display name
-        marital_status_dict = dict(marital_status_CHOICES)
-        marital_status_code = filtered_client_data.get("marital_status")
-        if (
-            marital_status_code is not None
-            and marital_status_code in marital_status_dict
-        ):
-            filtered_client_data["marital_status"] = marital_status_dict[
-                marital_status_code
-            ]
-
-        # Map place of issue code to display name
-        place_of_issue_dict = dict(place_of_issue_CHOICES)
-        place_of_issue_code = filtered_client_data.get("place_of_issue")
-        if place_of_issue_code in place_of_issue_dict:
-            filtered_client_data["place_of_issue"] = place_of_issue_dict[
-                place_of_issue_code
-            ]
-
-        # resolve english occupation name if requested
-        if is_english:
-            occupation_ref_id = filtered_client_data.get("occupation_ref")
-            if occupation_ref_id:
-                try:
-                    occupation = Occupation.objects.get(pk=occupation_ref_id)
-                    filtered_client_data["occupation_name"] = (
-                        occupation.name_en or occupation.name
-                    )
-                except Occupation.DoesNotExist:
-                    pass
-
-        filtered_client_data["photo"] = get_signed_url(
-            filtered_client_data.get("photo")
+    def _map_choice_fields(self, data):
+        # Map nationality, marital status, etc using dict.get()
+        data["nationality"] = dict(COUNTRIES).get(
+            data.get("nationality"), data.get("nationality")
+        )
+        data["marital_status"] = dict(marital_status_CHOICES).get(
+            data.get("marital_status")
+        )
+        data["place_of_issue"] = dict(place_of_issue_CHOICES).get(
+            data.get("place_of_issue")
         )
 
-        representation["client_data"] = filtered_client_data
-
-        return representation
+    def _resolve_occupation_en(self, data):
+        occ_id = data.get("occupation_ref")
+        if occ_id:
+            occ = Occupation.objects.filter(pk=occ_id).first()
+            if occ:
+                data["occupation_name"] = occ.name_en or occ.name
 
 
 # view the report result externally
 class IssueOutSerializer(serializers.ModelSerializer):
-    client_name = serializers.SerializerMethodField(read_only=True)
-    client_name_en = serializers.SerializerMethodField(read_only=True)
-    client_photo = serializers.SerializerMethodField(read_only=True)
-    client_mobile = serializers.SerializerMethodField(read_only=True)
-    report_date = serializers.SerializerMethodField(read_only=True)
-    office_name = serializers.SerializerMethodField(read_only=True)
-    occupation_name = serializers.SerializerMethodField(read_only=True)
-    application_no_out = serializers.SerializerMethodField(read_only=True)
+    """
+    Public-facing serializer.
+    Only exposes non-sensitive snapshot data for external verification.
+    """
+
+    client_name = serializers.ReadOnlyField(source="client_data.name")
+    client_name_en = serializers.ReadOnlyField(source="client_data.name_en")
+    client_mobile = serializers.ReadOnlyField(source="client_data.mobile")
+    report_date = serializers.ReadOnlyField(source="report.report_date")
+    office_name = serializers.ReadOnlyField(source="client_data.office_name")
+
+    application_no_out = serializers.SerializerMethodField()
+    occupation_name = serializers.SerializerMethodField()
 
     class Meta:
         model = TestsIssueReport
         fields = [
             "client_name",
             "client_name_en",
-            "client_photo",
             "client_mobile",
             "report_date",
             "office_name",
-            "occupation_name",
             "application_no_out",
             "is_english",
+            "occupation_name",
         ]
 
-    def get_client_name(self, obj):
-        return obj.client_data.get("name", "")
-
-    def get_client_name_en(self, obj):
-        return obj.client_data.get("name_en", "")
-
-    def get_client_photo(self, obj):
-        # return obj.client_data["photo"]
-        return ""
-
-    def get_client_mobile(self, obj):
-        return obj.client_data["mobile"]
-
-    def get_report_date(self, obj):
-        return obj.report.report_date
-
-    def get_office_name(self, obj):
-        return obj.client_data.get("office_name", "")
+    def get_application_no_out(self, obj):
+        # Pull from the JSONField snapshot
+        cd = obj.client_data or {}
+        num = cd.get("application_no", "")
+        return self._mask_number(num)
 
     def get_occupation_name(self, obj):
-        try:
-            return obj.client_data.get("occupation_name", "")
-        except KeyError:
-            return obj.client_data.get("occupation", "")
+        cd = obj.client_data or {}
+        return cd.get("occupation_name") or cd.get("occupation", "")
 
-    def get_application_no_out(self, obj):
-        return self.mask_number(obj.client_data.get("application_no") or "")
+    def to_representation(self, instance):
+        ret = super().to_representation(instance)
+        # Force photo to empty
+        ret["client_photo"] = ""
+        return ret
 
-    def mask_number(self, num):
+    def _mask_number(self, num):
+        """Utility to hide all but the last 4 digits."""
         num_str = str(num)
+        if len(num_str) <= 4:
+            return num_str
         return "X" * (len(num_str) - 4) + num_str[-4:]
+
+
+class IssueLookupSerializer(serializers.Serializer):
+    pin = serializers.CharField(write_only=True)
+    issue_uid = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        pin = attrs.get("pin")
+        uid = attrs.get("issue_uid")
+
+        # Centralized lookup logic
+        try:
+            # We look for the issue and ensure it's not status 0 (blocked)
+            issue = TestsIssueReport.objects.exclude(status=0).get(
+                issue_uid=uid, random_pin=pin
+            )
+            a = issue
+        except TestsIssueReport.DoesNotExist:
+            # This is the exact error message you wanted
+            raise serializers.ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
+
+        # Attach the found object to the serializer context
+        # so the ViewSet can grab it easily
+        self.context["issue_instance"] = issue
+        return attrs
 
 
 class IssueListSerializer(serializers.ModelSerializer):
@@ -592,9 +751,9 @@ class IssueListSerializer(serializers.ModelSerializer):
 class ReportSerializer(serializers.ModelSerializer):
     report_uid = serializers.CharField(required=False, read_only=True)
     reports_issues = IssueListSerializer(many=True, read_only=True)
-    # report_client = serializers.IntegerField(required=False)
 
     sample_data = serializers.SerializerMethodField(read_only=True)
+    height_blood_sample_uid = serializers.CharField(read_only=True, required=False)
 
     class Meta:
         model = Report
@@ -641,11 +800,84 @@ class ReportSerializer(serializers.ModelSerializer):
             "attachment",
             "sample_data",
             "moderation_status",
+            "height_blood_sample_uid",
         ]
         read_only_fields = ["moderation_status"]
 
     def get_sample_data(self, obj):
         return ClientHeightSerializer(obj.height_blood_client).data
+
+    def validate(self, attrs):
+        # 1. Resolve objects and check existence (Creation only)
+        if not self.instance:
+            attrs = self._validate_new_report(attrs)
+
+        # 2. Check Client Status (Creation & Update)
+        self._check_client_status(attrs)
+
+        # 3. Handle Permission-based field restrictions
+        attrs = self._handle_date_permissions(attrs)
+
+        return attrs
+
+    def _validate_new_report(self, attrs):
+        """Logic specific to creating a new report."""
+        uid = attrs.get("height_blood_sample_uid") or self.initial_data.get(
+            "height_blood_sample_uid"
+        )
+        if not uid:
+            raise serializers.ValidationError(
+                {"height_blood_sample_uid": _("هذا الحقل مطلوب")}
+            )
+
+        try:
+            blood_sample = ClientHeight.objects.select_related("client").get(
+                blood_test_uid=uid
+            )
+        except ClientHeight.DoesNotExist:
+            raise serializers.ValidationError(
+                {"height_blood_sample_uid": _("العينة غير موجودة")}
+            )
+
+        if Report.objects.filter(height_blood_client=blood_sample).exists():
+            raise serializers.ValidationError(
+                {"detail": _("يوجد بالفعل فحص لنفس هذه العينة!")}
+            )
+
+        # Set resolved relations
+        attrs["height_blood_client"] = blood_sample
+        attrs["report_client"] = blood_sample.client
+        attrs["report_doctor2"] = self.context["request"].user
+        return attrs
+
+    def _check_client_status(self, attrs):
+        """Ensure the client isn't blocked."""
+        client = attrs.get(
+            "report_client", getattr(self.instance, "report_client", None)
+        )
+        if client and client.status == 0:
+            raise serializers.ValidationError(
+                {"detail": _("لا يمكنك التعامل مع عميل محظور!")}
+            )
+
+    def _handle_date_permissions(self, attrs):
+        """Restrict report_date editing based on your User model roles."""
+        user = self.context["request"].user
+
+        # ADMINs and DOCTORs are "privileged"
+        # check the .role attribute exactly like your permission classes do
+        is_privileged = user.role in [User.ADMIN, User.DOCTOR]
+
+        if not is_privileged:
+            if not self.instance:
+                # On Create: Regular users (LAB/RECEPTIONIST) get the sample's date
+                if "height_blood_client" in attrs:
+                    attrs["report_date"] = attrs["height_blood_client"].created.date()
+            else:
+                # On Update: Regular users cannot change the report_date
+                attrs.pop("report_date", None)
+
+        return attrs
 
 
 class InternalNoteSerializer(serializers.ModelSerializer):

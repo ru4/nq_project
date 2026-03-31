@@ -8,43 +8,61 @@ import main_site.validators
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('main_site', '0043_client_passport'),
+        ("main_site", "0043_client_passport"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='user',
-            name='must_change_password',
+            model_name="user",
+            name="must_change_password",
             field=models.BooleanField(default=False),
         ),
         migrations.AlterField(
-            model_name='client',
-            name='date_of_issue',
-            field=models.DateField(validators=[main_site.validators.validate_date_not_in_future], verbose_name='تاريخ الاصدار'),
+            model_name="client",
+            name="date_of_issue",
+            field=models.DateField(
+                validators=[main_site.validators.validate_date_not_in_future],
+                verbose_name="تاريخ الاصدار",
+            ),
         ),
         migrations.AlterField(
-            model_name='client',
-            name='dob',
-            field=models.DateField(blank=True, null=True, validators=[main_site.validators.validate_age_between_21_and_60], verbose_name='تاريخ الميلاد'),
+            model_name="client",
+            name="dob",
+            field=models.DateField(blank=True, null=True, verbose_name="تاريخ الميلاد"),
         ),
         migrations.AlterField(
-            model_name='client',
-            name='last_report_date',
-            field=models.DateField(blank=True, null=True, validators=[main_site.validators.validate_date_not_in_future], verbose_name='تاريخ اخر فحص'),
+            model_name="client",
+            name="last_report_date",
+            field=models.DateField(
+                blank=True,
+                null=True,
+                validators=[main_site.validators.validate_date_not_in_future],
+                verbose_name="تاريخ اخر فحص",
+            ),
         ),
         migrations.AlterField(
-            model_name='client',
-            name='letter_date',
-            field=models.DateField(blank=True, null=True, validators=[main_site.validators.validate_date_not_in_future], verbose_name='تاريخ الخطاب'),
+            model_name="client",
+            name="letter_date",
+            field=models.DateField(
+                blank=True,
+                null=True,
+                validators=[main_site.validators.validate_date_not_in_future],
+                verbose_name="تاريخ الخطاب",
+            ),
         ),
         migrations.AlterField(
-            model_name='clientheight',
-            name='height',
-            field=models.IntegerField(validators=[django.core.validators.MinValueValidator(150)]),
+            model_name="clientheight",
+            name="height",
+            field=models.IntegerField(
+                validators=[django.core.validators.MinValueValidator(150)]
+            ),
         ),
         migrations.AlterField(
-            model_name='report',
-            name='report_date',
-            field=models.DateField(validators=[main_site.validators.validate_date_not_in_future], verbose_name='تاريخ الفحص'),
+            model_name="report",
+            name="report_date",
+            field=models.DateField(
+                validators=[main_site.validators.validate_date_not_in_future],
+                verbose_name="تاريخ الفحص",
+            ),
         ),
     ]

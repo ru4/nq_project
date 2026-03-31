@@ -668,11 +668,10 @@ class Client(models.Model):
         null=True,
         blank=True,
         verbose_name="تاريخ الميلاد",
-        validators=[validators.validate_age_between_21_and_60],
     )
 
     passport_no = models.CharField(
-        max_length=20, unique=True, db_index=True, verbose_name="رقم الجواز"
+        max_length=20, db_index=True, verbose_name="رقم الجواز"
     )
     date_of_issue = models.DateField(
         verbose_name="تاريخ الاصدار",
@@ -793,7 +792,9 @@ class ClientHeight(models.Model):  # blood sample
         db_index=True,
     )
 
-    height = models.IntegerField(validators=[MinValueValidator(150)])
+    height = models.IntegerField(
+        validators=[MinValueValidator(150)], verbose_name="الطول"
+    )
 
     blood_test_uid = models.CharField(max_length=500, blank=True, null=True)
 

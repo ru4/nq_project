@@ -1,114 +1,83 @@
 from rest_framework import permissions
-
-from .models import User
 from django_otp import user_has_device
+from .models import User
+
+# --- Base Classes for Reusability ---
 
 
-class IsAuthenticatedAndPasswordChanged(permissions.IsAuthenticated):
-    message = {"detail": "يجب تغيير كلمة السر", "must_change_password": True}
+class BaseUserPermission(permissions.BasePermission):
+    """
+    Base permission that handles common security checks:
+    1. Authentication
+    2. Password Change requirement
+    3. OTP Verification
+    """
 
     def has_permission(self, request, view):
-        is_auth = super().has_permission(request, view)
-        if not is_auth:
+        # 1. Check Authentication
+        if not request.user or not request.user.is_authenticated:
             return False
 
-        if getattr(view, "skip_password_change_check", False):
-            return True
+        # 2. Check Password Change (skip if view allows it)
+        if not getattr(view, "skip_password_change_check", False):
+            if getattr(request.user, "must_change_password", False):
+                self.message = {
+                    "detail": "يجب تغيير كلمة السر",
+                    "must_change_password": True,
+                }
+                return False
 
-        return not getattr(request.user, "must_change_password", False)
-
-
-class IsOtpVerified(permissions.BasePermission):
-    """
-    If user has verified TOTP device, require TOTP OTP.
-    """
-
-    message = "You do not have permission to perform this action until you verify your OTP device."
-
-    def has_permission(self, request, view):
+        # 3. Check OTP
         if user_has_device(request.user, confirmed=True):
             return True
-        else:
-            return False
+
+        self.message = "You must verify your OTP device."
+        return False
 
 
-class IsAdmin(permissions.BasePermission):
-    """
-    If user has verified TOTP device, require TOTP OTP.
-    """
+# --- Specific Role Permissions ---
 
-    message = "You do not have permission to perform this action."
 
+class IsAdmin(BaseUserPermission):
     def has_permission(self, request, view):
-        """Returns the permission based on the type of action"""
-        if request.user.role != User.ADMIN:
+        if not super().has_permission(request, view):
             return False
-
-        else:
-            return True
+        return request.user.role == User.ADMIN
 
 
-class IsRECEPTIONIST(permissions.BasePermission):
-    """
-    If user has verified TOTP device, require TOTP OTP.
-    """
-
-    message = "You do not have permission to perform this action."
-
+class IsDOCTOR(BaseUserPermission):
     def has_permission(self, request, view):
-        """Returns the permission based on the type of action"""
-        if request.user.role == User.ADMIN:
-            return True
-        if request.user.role == User.DOCTOR:
-            return True
-
-        elif request.user.role == User.RECEPTIONIST:
-            return True
-        else:
+        if not super().has_permission(request, view):
             return False
+        # Admins usually inherit Doctor permissions
+        return request.user.role in [User.ADMIN, User.DOCTOR]
 
 
-class IsDOCTOR(permissions.BasePermission):
-    """
-    If user has verified TOTP device, require TOTP OTP.
-    """
-
-    message = "You do not have permission to perform this action."
-
+class IsLAB(BaseUserPermission):
     def has_permission(self, request, view):
-        """Returns the permission based on the type of action"""
-        if request.user.role == User.ADMIN:
-            return True
-
-        elif request.user.role == User.DOCTOR:
-            return True
-        else:
+        if not super().has_permission(request, view):
             return False
+        return request.user.role in [User.ADMIN, User.LAB]
 
 
-class IsLAB(permissions.BasePermission):
-    """
-    If user has verified TOTP device, require TOTP OTP.
-    """
-
-    message = "You do not have permission to perform this action."
-
+class IsRECEPTIONIST(BaseUserPermission):
     def has_permission(self, request, view):
-        """Returns the permission based on the type of action"""
-        if request.user.role == User.ADMIN:
-            return True
-        elif request.user.role == User.LAB:
-            return True
-        else:
+        if not super().has_permission(request, view):
             return False
+        return request.user.role in [User.ADMIN, User.DOCTOR, User.RECEPTIONIST]
 
 
-class IsLABOrDOCTOR(permissions.BasePermission):
-    """
-    Allows access only to users with LAB or RECEPTIONIST roles.
-    """
-
-    message = "You do not have permission to perform this action."
-
+class IsLABOrDOCTOR(BaseUserPermission):
     def has_permission(self, request, view):
-        return request.user.role in [User.LAB, User.DOCTOR, User.ADMIN]
+        if not super().has_permission(request, view):
+            return False
+        return request.user.role in [User.ADMIN, User.LAB, User.DOCTOR]
+
+
+# --- Special Utility Permissions ---
+
+
+class IsAuthenticatedAndPasswordChanged(BaseUserPermission):
+    """Simple check for auth and password only (Base class handles this)"""
+
+    pass

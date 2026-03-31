@@ -419,7 +419,7 @@ class CustomSearchFilter(filters.SearchFilter):
 
 
 class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
-    queryset = Client.objects.all()
+    queryset = Client.objects.select_related("occupation_ref", "office", "agent").all()
     serializer_class = ClientSerializer
     filter_backends = [CustomSearchFilter]
     search_fields = ["name", "name_en", "normalized_name", "=passport_no"]
@@ -501,54 +501,25 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsRECEPTIONIST(),
-                app_permissions.IsOtpVerified(),
             ]
 
         elif self.action == "block":
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsDOCTOR(),
-                app_permissions.IsOtpVerified(),
             ]
 
         elif self.action == "unblock" or self.action == "blocked_clients":
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
                 app_permissions.IsAdmin(),
-                app_permissions.IsOtpVerified(),
             ]
 
         else:
             return [
                 app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
             ]
 
     def perform_create(self, serializer):
-        # Perform validation checks
-        self._check_client_not_blocked(serializer)
-        self._check_passport_no_integrity(serializer)
-
-        # Attempt to save the client
-        try:
-            return self._create_client(serializer)
-        except IntegrityError as e:
-            self._handle_integrity_error(e)
-
-    def _check_client_not_blocked(self, serializer):
-        """Raise an error if the client is blocked."""
-        if not self.isblocked(serializer):
-            raise serializers.ValidationError({"detail": [_("العميل محظور")]})
-
-    def _check_passport_no_integrity(self, serializer):
-        """Raise an error if passport number integrity is violated."""
-        if not self.passport_no_integrity_check(serializer):
-            raise serializers.ValidationError({"passport_no": [_("already exists!")]})
-
-    def _create_client(self, serializer):
-        """Create the client within an atomic transaction."""
         with transaction.atomic():
             client = serializer.save(created_by=self.request.user)
             action.send(
@@ -560,10 +531,6 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
             ),
 
             return client
-
-    def _handle_integrity_error(self, error):
-        """Raise a validation error for IntegrityError."""
-        raise serializers.ValidationError({"passport_no": [str(error)]})
 
     @rest_action(detail=True, methods=["post"])
     def block(self, request, *args, **kwargs):
@@ -624,13 +591,8 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
         return Response(serializer.data)
 
     def perform_update(self, serializer):
-        # Ensure passport number integrity
-        self._check_passport_no_integrity(serializer)
 
         instance = serializer.instance
-
-        if instance.status == 0:
-            raise ValidationError({"detail": "لا يمكنك تعديل عميل محظور!"})
 
         changed_fields = self._get_changed_fields(serializer, instance)
 
@@ -641,11 +603,6 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
             self._direct_update_instance(serializer, instance)
         else:
             self._moderated_update(serializer, instance)
-
-    def _check_passport_no_integrity(self, serializer):
-        """Raise an error if passport number integrity is violated."""
-        if not self.passport_no_integrity_check(serializer):
-            raise serializers.ValidationError({"passport_no": [_("already exists!")]})
 
     def _get_changed_fields(self, serializer, instance):
         """Identify the fields that have been changed."""
@@ -696,35 +653,9 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
 
             super().perform_update(serializer)
 
-    def passport_no_integrity_check(self, serializer):
-        # Check if passport_no is unique across all clients
-        data = serializer.validated_data
-        if data.get("passport_no"):
-            clients = Client.objects.filter(passport_no=data["passport_no"])
-            if serializer.instance:
-                clients = clients.exclude(id=serializer.instance.id)
-            if clients.exists():
-                return False
-        return True
-
-    def isblocked(self, serializer):
-        data = serializer.validated_data
-        if data.get("name"):
-            clients = Client.objects.filter(name=data["name"], status=0)
-            if clients.exists():
-                return False
-        if data.get("passport_no"):
-            clients = Client.objects.filter(
-                passport_no=data.get("passport_no"), status=0
-            )
-            if clients.exists():
-                return False
-
-        return True
-
 
 class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
-    queryset = ClientHeight.objects.all()
+    queryset = ClientHeight.objects.select_related("client").all()
     serializer_class = ClientHeightSerializer
     filter_backends = [CustomSearchFilter, DjangoFilterBackend]
 
@@ -735,31 +666,18 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
     def get_permissions(self):
         if self.action == "create" or self.action == "update":
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
                 app_permissions.IsLAB(),
             ]
         if self.action == "list":
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
                 app_permissions.IsLABOrDOCTOR(),
             ]
         else:
             return [
                 app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
             ]
 
     def perform_create(self, serializer):
-        client = serializer.validated_data["client"]
-        if client.status == 0:
-            raise ValidationError({"detail": "لا يمكنك انشاء عينة لعميل محظور!"})
-
-        today = date.today()
-        if ClientHeight.objects.filter(client=client, created__date=today).exists():
-            raise ValidationError({"detail": "تم اخذ عينة للعميل بالفعل!"})
-
         with transaction.atomic():
             instance = serializer.save(created_by=self.request.user)
             action.send(
@@ -769,15 +687,9 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
                 target=instance.client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
                 userip=get_client_ip(self.request),
-            ),
-
-            return instance
+            )
 
     def perform_update(self, serializer):
-        client = serializer.validated_data["client"]
-        if client.status == 0:
-            raise ValidationError({"detail": "لا يمكنك تعديل عينة لعميل محظور!"})
-
         with transaction.atomic():
             instance = serializer.save(modified_by=self.request.user)
             action.send(
@@ -787,9 +699,7 @@ class ClientHeightViewSet(ModelViewSet):  # sampleViewSet
                 target=instance.client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
                 userip=get_client_ip(self.request),
-            ),
-
-            return instance
+            )
 
 
 class DoctorViewSetForFormList(ModelViewSet):
@@ -809,52 +719,25 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
     lookup_field = "report_uid"
 
     def get_queryset(self):
+        # Start with the base queryset from the Mixin
         queryset = super().get_queryset()
-        queryset = queryset.prefetch_related("reports_issues").all()
-        return queryset
+
+        # Optimize with joins (select_related) and pre-fetching (prefetch_related)
+        return queryset.select_related(
+            "report_client",  # Joins the Client table
+            "report_doctor2",  # Joins the User table (Doctor)
+            "height_blood_client",  # Joins the ClientHeight table
+            "created_by",  # Joins the User table (Creator)
+        ).prefetch_related(
+            "reports_issues"  # Fetches related issues in a separate batch query
+        )
 
     def get_permissions(self):
         return [
-            app_permissions.IsAuthenticatedAndPasswordChanged(),
-            app_permissions.IsOtpVerified(),
             app_permissions.IsDOCTOR(),
         ]
 
     def perform_create(self, serializer):
-
-        is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
-        is_doctor = app_permissions.IsDOCTOR().has_permission(self.request, self)
-
-        # to check if there is already a report with the same blood sample:
-        height_blood_sample_uid = serializer.initial_data.get("height_blood_sample_uid")
-
-        report_client = ClientHeight.objects.get(
-            blood_test_uid=height_blood_sample_uid
-        ).client
-
-        if report_client.status == 0:
-            raise ValidationError({"detail": "لا يمكنك انشاء فحص لعميل محظور!"})
-
-        if Report.objects.filter(
-            height_blood_client__blood_test_uid=height_blood_sample_uid
-        ).exists():
-            raise ValidationError({"detail": "يوجد بالفعل فحص لنفس هذه العينة!"})
-
-        # if user.groups.filter(name='doctor').exists():
-        serializer.validated_data["report_doctor2"] = self.request.user
-
-        # this is the blood sample
-        height_blood_client = ClientHeight.objects.get(
-            blood_test_uid=height_blood_sample_uid
-        )
-
-        serializer.validated_data["report_client"] = report_client
-        serializer.validated_data["height_blood_client"] = height_blood_client
-
-        if not is_admin and not is_doctor:
-            serializer.validated_data["report_date"] = (
-                height_blood_client.created.date()
-            )
         with transaction.atomic():
             instance = serializer.save(created_by=self.request.user)
             action.send(
@@ -865,25 +748,10 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
                 userip=get_client_ip(self.request),
             )
-        return instance
 
     def perform_update(self, serializer):
-
-        # Manual Validation
-        report_client_id = serializer.initial_data.get("report_client")
-        if report_client_id:
-            report_client = Client.objects.get(pk=report_client_id)
-            if report_client.status == 0:
-                raise ValidationError({"detail": "لا يمكنك تعديل فحص لعميل محظور!"})
-
-        is_admin = app_permissions.IsAdmin().has_permission(self.request, self)
-        is_doctor = app_permissions.IsDOCTOR().has_permission(self.request, self)
-        # only admin or doctor can add custom report date
-        if not is_admin and not is_doctor:
-            serializer.validated_data.pop("report_date", None)
-
+        # The serializer.validate already popped 'report_date' if user isn't authorized
         with transaction.atomic():
-
             instance = serializer.instance
             action.send(
                 self.request.user,
@@ -892,10 +760,8 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
                 target=instance.report_client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
                 userip=get_client_ip(self.request),
-            ),
-
-            # Call the super method to handle the actual update logic (moderation)
-            return instance
+            )
+            return super().perform_update(serializer)
 
 
 class TestsIssueReportViewSet(ModelViewSet):
@@ -910,177 +776,81 @@ class TestsIssueReportViewSet(ModelViewSet):
     @rest_action(detail=True, methods=["post"])
     def report_out(self, request, *args, **kwargs):
 
-        pin = request.data.get("pin")
-        issue_uid = self.kwargs.get("issue_uid")
-        # Do something with pin and auth
+        data = request.data.copy()
+        data["issue_uid"] = self.kwargs.get("issue_uid")
 
-        issue = (
-            TestsIssueReport.objects.exclude(status=0)
-            .filter(issue_uid=issue_uid, random_pin=pin)
-            .first()
-        )
-        if not issue:
-            raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
+        # 1. We still use the 'Lookup' logic we built earlier
+        # (Pass the request data to verify the PIN and UID)
+        lookup_serializer = IssueLookupSerializer(data=data)
+        lookup_serializer.is_valid(raise_exception=True)
 
+        issue = lookup_serializer.context.get("issue_instance")
+
+        # 2. Use the PUBLIC (Stripped) Serializer for the response
+        response_serializer = IssueOutSerializer(issue)
+
+        # 3. Log the action (Side Effect)
         action.send(
             issue,
             verb=_("report was viewed externally"),
             target=issue.report.report_client,
-            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=get_client_ip(self.request),
-        ),
+            useragent=request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=get_client_ip(request),
+        )
 
-        serializer = IssueOutSerializer(issue)
-        return Response(serializer.data)
+        return Response(response_serializer.data)
 
     def retrieve(self, request, *args, **kwargs):
-        # do your customization here
-        pin = self.request.GET.get("pin")
-        issue_uid = self.kwargs.get("issue_uid")
-        is_english = self.request.GET.get("is_english") == "true"
+        # Handle Language
+        lang = "en" if request.GET.get("is_english") == "true" else "ar"
+        activate(lang)
 
-        if is_english:
-            activate("en")
-        else:
-            activate("ar")
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        issue = serializer.instance
 
-        try:
-            issue = TestsIssueReport.objects.get(issue_uid=issue_uid, random_pin=pin)
-        except Exception as e:
-            raise ValidationError({"detail": "الكود او رمز التحقق خاطئ!"})
-
+        # Log internal view
         action.send(
-            self.request.user,
+            request.user,
             verb=_("viewed report"),
             action_object=issue,
             target=issue.report.report_client,
-            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-            userip=get_client_ip(self.request),
-        ),
+            useragent=request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=get_client_ip(request),
+        )
 
-        serializer = self.get_serializer(issue)
-        data = serializer.data
-        # del data["client_data"]["photo"]
-        return Response(data)
+        return Response(serializer.data)
 
     def get_permissions(self):
         if self.action == "report_out":
             return [permissions.AllowAny()]
-        if self.action == "create" or self.action == "update":
-            return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
-                app_permissions.IsDOCTOR(),
-            ]
-        return [
-            app_permissions.IsAuthenticatedAndPasswordChanged(),
-            app_permissions.IsOtpVerified(),
-        ]
-
-    def check_all_client_details(self, client):
-
-        if not all([client.photo, client.mobile, client.dob]):
-            return False
-        return True
-
-    def check_all_client_office_details(self, client):
-
-        if not client or not all(
-            [
-                client.application_no,
-                client.letter_no,
-                client.letter_date,
-                client.office,
-                client.agent,
-            ]
-        ):
-            return False
-        return True
-
-    def check_client_reviews_approved(self, client):
-        if client.moderation_status == 0:
-            return False
-        return True
-
-    def check_report_reviews_approved(self, report):
-        if report.moderation_status == 0:
-            return False
-        return True
-
-    def check_the_clients_internal_note_is_passed(self, client):
-        internal_notes_status_1 = InternalNote.objects.filter(client=client, status=1)
-        if internal_notes_status_1:
-            return False
-        return True
+        if self.action in ["create", "update"]:
+            return [app_permissions.IsDOCTOR()]
+        return [app_permissions.IsAuthenticatedAndPasswordChanged()]
 
     def perform_create(self, serializer):
-        # Check if the associated client has all required fields non-empty
         report = serializer.validated_data["report"]
         client = report.report_client
-        is_english = serializer.validated_data.get("is_english", False)
-
-        if client.status == 0:
-            raise ValidationError({"detail": "لا يمكنك انشاء تقرير لعميل محظور!"})
-
-        if not self.check_all_client_details(client):
-            raise ValidationError({"detail": "يجب اكمال بيانات العميل اولا!"})
-
-        if not is_english and not self.check_all_client_office_details(client):
-            raise ValidationError({"detail": "يجب اكمال بيانات المكتب والوكيل اولا!"})
-
-        # check report_date is not older than letter_date
-        if not is_english and client.letter_date:
-            if report.report_date < client.letter_date:
-                raise ValidationError(
-                    {"detail": "تاريخ الفحص لا يمكن أن يكون قبل تاريخ الخطاب!"}
-                )
-        if not self.check_client_reviews_approved(client):
-            raise ValidationError({"detail": "يجب مراجعة التعديلات على العميل اولا!"})
-
-        if not self.check_report_reviews_approved(report):
-            raise ValidationError({"detail": "يجب مراجعة التعديلات على الفحص اولا!"})
-
-        if not self.check_the_clients_internal_note_is_passed(client):
-            raise ValidationError(
-                {"detail": "يجب انهاء جميع الملاحظات على العميل اولا!"}
-            )
 
         with transaction.atomic():
-            report_client_data = ClientSerializer(client).data
+            # We prepare the snapshot of the client data at this moment
+            client_data = ClientSerializer(client).data
+            client_data["photo"] = client.photo.name if client.photo else None
+            client_data["passport"] = client.passport.name if client.passport else None
 
-            # to avoid storing signed url in the report, we will store the file name and get the url when needed
-            report_client_data["photo"] = client.photo.name if client.photo else None
-            report_client_data["passport"] = (
-                client.passport.name if client.passport else None
+            # Save with snapshots and audit data
+            instance = serializer.save(
+                created_by=self.request.user, client_data=client_data
             )
 
-            report = serializer.save(
-                created_by=self.request.user, client_data=report_client_data
-            )
             action.send(
                 self.request.user,
                 verb=_("created report"),
-                action_object=report,
-                target=report.report.report_client,
-                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=get_client_ip(self.request),
-            ),
-
-            return report
-
-    def perform_update(self, serializer):
-        with transaction.atomic():
-            instance = serializer.save(modified_by=self.request.user)
-            action.send(
-                self.request.user,
-                verb=_("updated report"),
                 action_object=instance,
-                target=instance.report.report_client,
+                target=client,
                 useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
                 userip=get_client_ip(self.request),
-            ),
-
-            return instance
+            )
 
 
 class ClientActionViewSet(ModelViewSet):
@@ -1104,8 +874,6 @@ class ClientActionViewSet(ModelViewSet):
 
     def get_permissions(self):
         return [
-            app_permissions.IsAuthenticatedAndPasswordChanged(),
-            app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
 
@@ -1149,8 +917,6 @@ class ClientByOfficeAgentViewSet(ModelViewSet):
 
     def get_permissions(self):
         return [
-            app_permissions.IsAuthenticatedAndPasswordChanged(),
-            app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
 
@@ -1183,8 +949,6 @@ class ActionViewSet(ModelViewSet):
 
     def get_permissions(self):
         return [
-            app_permissions.IsAuthenticatedAndPasswordChanged(),
-            app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
 
@@ -1199,7 +963,6 @@ class InternalNoteViewSet(ModelViewSet):
     def get_permissions(self):
         return [
             app_permissions.IsAuthenticatedAndPasswordChanged(),
-            app_permissions.IsOtpVerified(),
         ]
 
     @rest_action(detail=True, methods=["post"])
@@ -1266,103 +1029,43 @@ class UserViewSet(ModelViewSet):
     serializer_class = UserSerializer
     filter_backends = [CustomSearchFilter]
     search_fields = ["=username"]
+    permission_classes = [app_permissions.IsAdmin]
+
+    def _log_action(self, verb, target):
+        action.send(
+            self.request.user,
+            verb=verb,
+            target=target,
+            useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
+            userip=get_client_ip(self.request),
+        )
 
     def perform_create(self, serializer):
-        password = serializer.validated_data.pop("password", None)
-        password2 = serializer.validated_data.pop("password2", None)
-
-        if password != password2:
-            raise serializers.ValidationError(
-                {"password": [_("كلمة السر غير متطابقة")]}
-            )
-
-        with transaction.atomic():
-            user = serializer.save()
-            user.set_password(password)
-            user.must_change_password = True
-
-            user.save()
-            action.send(
-                self.request.user,
-                verb=_("created user"),
-                target=user,
-                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=get_client_ip(self.request),
-            ),
+        user = serializer.save()
+        self._log_action(_("created user"), user)
 
     def perform_update(self, serializer):
-        password = serializer.validated_data.pop("password", None)
-        password2 = serializer.validated_data.pop("password2", None)
+        user = serializer.save()
+        self._log_action(_("updated user"), user)
 
-        if password != password2:
-            raise serializers.ValidationError(
-                {"password": [_("كلمة السر غير متطابقة")]}
-            )
-
-        for key, value in serializer.validated_data.items():
-            setattr(serializer.instance, key, value)
-
-        if password is not None:
-            serializer.instance.set_password(password)
-
-        with transaction.atomic():
-            serializer.save()
-            action.send(
-                self.request.user,
-                verb=_("updated user"),
-                target=serializer.instance,
-                useragent=self.request.META.get("HTTP_USER_AGENT", "Unknown Device"),
-                userip=get_client_ip(self.request),
-            ),
-
-            return super().perform_update(serializer)
-
-    def partial_update(self, request, *args, **kwargs):
-        reset2fa = request.data.get("reset2fa")
-        force_change_password = request.data.get("force_change_password")
-
+    @rest_action(detail=True, methods=["post"])
+    def reset_2fa(self, request, pk=None):
         instance = self.get_object()
-        if reset2fa:
-            device = get_user_totp_device(self, instance)
-            if device:
-                with transaction.atomic():
-                    device.delete()
-                    action.send(
-                        request.user,
-                        verb=_("reset two steps auth"),
-                        target=instance,
-                        useragent=self.request.META.get(
-                            "HTTP_USER_AGENT", "Unknown Device"
-                        ),
-                        userip=get_client_ip(self.request),
-                    ),
-
-            return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
-
-        elif force_change_password:
+        device = get_user_totp_device(self, instance)
+        if device:
             with transaction.atomic():
-                instance.must_change_password = True
-                instance.save()
-                action.send(
-                    request.user,
-                    verb=_("forced password change"),
-                    target=instance,
-                    useragent=self.request.META.get(
-                        "HTTP_USER_AGENT", "Unknown Device"
-                    ),
-                    userip=get_client_ip(self.request),
-                ),
+                device.delete()
+                self._log_action(_("reset two steps auth"), instance)
+        return Response({"detail": _("تم اعادة ضبط التحقق بخطوتين!")})
 
-            return Response({"detail": _("تم تفعيل إجبار تغيير كلمة المرور!")})
-        else:
-            return super().partial_update(request, *args, **kwargs)
-
-    def get_permissions(self):
-        return [
-            app_permissions.IsAuthenticatedAndPasswordChanged(),
-            app_permissions.IsOtpVerified(),
-            app_permissions.IsAdmin(),
-        ]
+    @rest_action(detail=True, methods=["post"])
+    def force_password_change(self, request, pk=None):
+        instance = self.get_object()
+        with transaction.atomic():
+            instance.must_change_password = True
+            instance.save()
+            self._log_action(_("forced password change"), instance)
+        return Response({"detail": _("تم تفعيل إجبار تغيير كلمة المرور!")})
 
 
 class ChangePasswordView(APIView):
@@ -1370,7 +1073,6 @@ class ChangePasswordView(APIView):
 
     permission_classes = [
         app_permissions.IsAuthenticatedAndPasswordChanged,
-        app_permissions.IsOtpVerified,
     ]
 
     def post(self, request):
@@ -1502,21 +1204,15 @@ class OfficeViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action == "update" or self.action == "create" or self.action == "list":
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
                 app_permissions.IsAdmin(),
             ]
 
         elif self.action == "active":
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
                 app_permissions.IsRECEPTIONIST(),
             ]
 
         return [
-            app_permissions.IsAuthenticatedAndPasswordChanged(),
-            app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
 
@@ -1594,21 +1290,15 @@ class AgentViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action == "update" or self.action == "create" or self.action == "list":
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
                 app_permissions.IsAdmin(),
             ]
 
         elif self.action == "active":
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
                 app_permissions.IsRECEPTIONIST(),
             ]
 
         return [
-            app_permissions.IsAuthenticatedAndPasswordChanged(),
-            app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
 
@@ -1685,19 +1375,13 @@ class OccupationViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action in ("update", "create", "list"):
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
                 app_permissions.IsAdmin(),
             ]
         elif self.action == "active":
             return [
-                app_permissions.IsAuthenticatedAndPasswordChanged(),
-                app_permissions.IsOtpVerified(),
                 app_permissions.IsRECEPTIONIST(),
             ]
         return [
-            app_permissions.IsAuthenticatedAndPasswordChanged(),
-            app_permissions.IsOtpVerified(),
             app_permissions.IsAdmin(),
         ]
 
@@ -1829,8 +1513,6 @@ class ExtraCountsView(APIView):
 
 class ClientsByPlaceOfIssueView(APIView):
     permission_classes = [
-        app_permissions.IsAuthenticatedAndPasswordChanged,
-        app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
 
@@ -1848,8 +1530,6 @@ class ClientsByPlaceOfIssueView(APIView):
 
 class TopOccupationsView(APIView):
     permission_classes = [
-        app_permissions.IsAuthenticatedAndPasswordChanged,
-        app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
 
@@ -1866,8 +1546,6 @@ class TopOccupationsView(APIView):
 
 class ActiveNotesView(APIView):
     permission_classes = [
-        app_permissions.IsAuthenticatedAndPasswordChanged,
-        app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
 
@@ -1892,8 +1570,6 @@ class ActiveNotesView(APIView):
 
 class TopOfficesView(APIView):
     permission_classes = [
-        app_permissions.IsAuthenticatedAndPasswordChanged,
-        app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
 
@@ -1916,8 +1592,6 @@ class TopOfficesView(APIView):
 
 class ReportsByOfficeView(APIView):
     permission_classes = [
-        app_permissions.IsAuthenticatedAndPasswordChanged,
-        app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
 
@@ -1933,8 +1607,6 @@ class ReportsByOfficeView(APIView):
 
 class BloodTestStatsView(APIView):
     permission_classes = [
-        app_permissions.IsAuthenticatedAndPasswordChanged,
-        app_permissions.IsOtpVerified,
         app_permissions.IsAdmin,
     ]
 

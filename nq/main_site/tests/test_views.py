@@ -1,6 +1,6 @@
 from io import BytesIO
 from unittest.mock import patch
-
+from datetime import timedelta
 from django.contrib.contenttypes.models import ContentType
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -69,6 +69,19 @@ def create_receptionist_user(username="receptionist", password="Recep@1234"):
         role=User.RECEPTIONIST,
         email=f"{username}@test.com",
         first_name="Recep",
+        last_name="User",
+    )
+    TOTPDevice.objects.create(user=user, confirmed=True, key=random_hex())
+    return user
+
+
+def create_lab_user(username="labuser", password="Lab@1234"):
+    user = User.objects.create_user(
+        username=username,
+        password=password,
+        role=User.LAB,
+        email=f"{username}@test.com",
+        first_name="Lab",
         last_name="User",
     )
     TOTPDevice.objects.create(user=user, confirmed=True, key=random_hex())
@@ -394,10 +407,12 @@ class TestClientViewSetUpdate(TestCase):
             "office": self.office.pk,
             "agent": self.agent.pk,
         }
+
         response = self.client.patch(url, data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.client_instance.refresh_from_db()
         self.assertEqual(self.client_instance.application_no, "APP999")
+
         self.assertFalse(
             Moderation.objects.filter(
                 content_type=ContentType.objects.get_for_model(Client),
@@ -501,15 +516,8 @@ class TestModerationViewSet(TestCase):
 class TestClientHeightViewSet(TestCase):
     def setUp(self):
         self.client = APIClient()
-        self.lab_user = User.objects.create_user(
-            username="labuser",
-            password="Lab@1234",
-            role=User.LAB,
-            email="lab@test.com",
-            first_name="Lab",
-            last_name="User",
-        )
-        TOTPDevice.objects.create(user=self.lab_user, confirmed=True, key=random_hex())
+        self.lab_user = create_lab_user(username="lab_tech_1")
+
         self.client.force_authenticate(user=self.lab_user)
         self.client_instance = create_client(passport_no="HEIGHT001")
 
@@ -630,6 +638,43 @@ class TestReportViewSet(TestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+    def test_doctor_can_set_custom_report_date(self):
+        # Already authenticated as doctor in setUp
+        url = reverse("report-list")
+        custom_date = (self.blood_sample.created - timedelta(days=2)).date()
+
+        data = {
+            "height_blood_sample_uid": self.blood_sample.blood_test_uid,
+            "report_date": custom_date.isoformat(),
+        }
+
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+        # Verify the custom date was PRESERVED
+        report = Report.objects.get(report_uid=response.data["report_uid"])
+        self.assertEqual(report.report_date, custom_date)
+
+    def test_lab_user_cannot_update_report_date(self):
+        # 1. Create a report first (as doctor)
+        report = create_report(self.client_instance, self.blood_sample, self.doctor)
+        original_date = report.report_date
+
+        # 2. Switch to Lab user
+        lab_user = create_lab_user(username="lab_tech_2")
+        self.client.force_authenticate(user=lab_user)
+
+        url = reverse("report-detail", kwargs={"report_uid": report.report_uid})
+        new_date = (original_date + timedelta(days=5)).isoformat()
+
+        # Try to patch the date
+        response = self.client.patch(url, {"report_date": new_date})
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Verify date remained the same
+        report.refresh_from_db()
+        self.assertEqual(report.report_date, original_date)
+
 
 # ── TestsIssueReport ──────────────────────────────────────────────────────────
 
@@ -748,9 +793,7 @@ class TestTestsIssueReportViewSet(TestCase):
                 "is_english": True,
             },
         )
-        self.assertNotEqual(
-            response.data.get("detail"), "يجب اكمال بيانات المكتب والوكيل اولا!"
-        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_arabic_report_fails_without_office_details(self):
         client_no_office = create_client(
@@ -771,9 +814,6 @@ class TestTestsIssueReportViewSet(TestCase):
             },
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(
-            response.data.get("detail"), "يجب اكمال بيانات المكتب والوكيل اولا!"
-        )
 
     def test_retrieve_english_report_returns_english_occupation(self):
         occupation = Occupation.objects.create(
@@ -1170,6 +1210,10 @@ class TestLogoutView(TestCase):
         self.user = User.objects.create_user(
             username="testuser", password="testpassword"
         )
+        self.device = TOTPDevice.objects.create(
+            user=self.user, confirmed=True, key=random_hex()
+        )
+
         self.refresh = RefreshToken.for_user(self.user)
         self.client.credentials(
             HTTP_AUTHORIZATION=f"Bearer {str(self.refresh.access_token)}"
@@ -1480,12 +1524,29 @@ class TestUserViewSet(TestCase):
             "username": "newuser3",
             "password": "NewUser@1234",
             "password2": "NewUser@1234",
-            **USER_REQUIRED_FIELDS,
+            "first_name": "New",
+            "last_name": "User",
+            "role": 1,  # Assuming 1 is a valid role
+            "mobile": "1234567890",
+            "email": "email@domain.com",
         }
+
         response = self.client.post(url, data)
+        print(response.data)  # Debugging line to inspect response content
+        # 1. Check if creation was successful
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+        # 2. Retrieve user from DB
         user = User.objects.get(username="newuser3")
+
+        # 3. Verify hashing (check_password returns True if hash matches)
         self.assertTrue(user.check_password("NewUser@1234"))
+
+        # 4. Verify our new logic: must_change_password should be True for new users
+        self.assertTrue(user.must_change_password)
+
+        # 5. Security Check: Verify raw password is NOT stored in the DB
+        self.assertNotEqual(user.password, "NewUser@1234")
 
     # ── Read ──────────────────────────────────────────────────────────────────
 
@@ -1565,8 +1626,11 @@ class TestUserViewSet(TestCase):
         device = TOTPDevice.objects.create(
             user=self.regular_user, confirmed=True, key=random_hex()
         )
-        url = reverse("user-detail", kwargs={"pk": self.regular_user.pk})
-        response = self.client.patch(url, {"reset2fa": True})
+
+        url = reverse("user-reset-2fa", kwargs={"pk": self.regular_user.pk})
+
+        response = self.client.post(url)
+
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertFalse(TOTPDevice.objects.filter(pk=device.pk).exists())
 
