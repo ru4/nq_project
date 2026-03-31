@@ -1170,18 +1170,21 @@ class InternalNote(models.Model):
     )
 
 
+# signals to update client height when report created or updated
 @receiver(post_save, sender=Report)
 def save_report_blood_test(sender, instance, using, **kwargs):
     instance.height_blood_client.has_report = True
     instance.height_blood_client.save()
 
 
+# to create auth token for user when created
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def create_auth_token(sender, instance=None, created=False, **kwargs):
     if created:
         Token.objects.create(user=instance)
 
 
+# to update client last report date when report created or updated
 @receiver(post_save, sender=Report)
 def update_last_report_date(sender, instance, created, **kwargs):
     if instance.report_client:
@@ -1190,30 +1193,9 @@ def update_last_report_date(sender, instance, created, **kwargs):
         instance.report_client.save()
 
 
+# to update client height when client height object created or updated
 @receiver(post_save, sender=ClientHeight)
 def update_client_height(sender, instance, created, **kwargs):
     if instance.client:
         instance.client.height = instance.height
         instance.client.save()
-
-
-from django.db import transaction
-
-
-# auto approve any moderation for doctor
-@receiver(post_save, sender=Moderation)
-def auto_approve_client_moderation(sender, instance, created, **kwargs):
-    if not created:
-        return
-    if instance.status != "pending":
-        return
-
-    user = instance.created_by
-    if user and user.role == User.DOCTOR:
-
-        def do_approve():
-            moderation = Moderation.objects.get(pk=instance.pk)
-            with transaction.atomic():
-                moderation.approve(user)
-
-        transaction.on_commit(do_approve)

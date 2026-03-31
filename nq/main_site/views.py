@@ -287,16 +287,31 @@ class ModerationViewSetMixin:
         # 2. Create the Moderation entry only if there are changes
         if proposed_data:
             content_type = ContentType.objects.get_for_model(instance)
-            Moderation.objects.create(
-                content_type=content_type,
-                object_id=instance.pk,
-                proposed_data=proposed_data,
-                created_by=self.request.user,
-            )
 
-            # 3. Mark instance as pending moderation and save
-            instance.moderation_status = 0
-            instance.save()
+            # auto-approve if the user updating is the same as the one who created it
+            # or if the user is a doctor (since they are trusted to make direct updates)
+            if (
+                instance.created_by == self.request.user
+                or self.request.user.role == User.DOCTOR
+            ):
+                moderation = Moderation.objects.create(
+                    content_type=content_type,
+                    object_id=instance.pk,
+                    proposed_data=proposed_data,
+                    created_by=self.request.user,
+                )
+                moderation.approve(self.request.user)
+                # no need to set moderation_status to 0 since it's auto-approved
+            else:
+                Moderation.objects.create(
+                    content_type=content_type,
+                    object_id=instance.pk,
+                    proposed_data=proposed_data,
+                    created_by=self.request.user,
+                )
+                # 3. Mark instance as pending moderation and save
+                instance.moderation_status = 0
+                instance.save()
 
         return instance
 

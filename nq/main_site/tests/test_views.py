@@ -795,7 +795,28 @@ class TestTestsIssueReportViewSet(TestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_arabic_report_fails_without_office_details(self):
+    def test_arabic_report_fails_with_missing_office_details(self):
+        client_no_office = create_client(
+            passport_no="NOOFFICEAR",
+            mobile="1234567890",
+            dob="2000-01-01",
+            application_no="APPNOFFICE",
+            photo=create_fake_image(),
+            # no office, agent, application_no, letter_no, letter_date
+        )
+        blood_sample = create_blood_sample(client_no_office)
+        report = create_report(client_no_office, blood_sample, self.doctor)
+        url = reverse("report-issue-list")
+        response = self.client.post(
+            url,
+            {
+                "report": report.pk,
+                "is_english": False,
+            },
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_arabic_report_passes_with_missing_all_office_details(self):
         client_no_office = create_client(
             passport_no="NOOFFICEAR",
             mobile="1234567890",
@@ -813,7 +834,7 @@ class TestTestsIssueReportViewSet(TestCase):
                 "is_english": False,
             },
         )
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_retrieve_english_report_returns_english_occupation(self):
         occupation = Occupation.objects.create(
