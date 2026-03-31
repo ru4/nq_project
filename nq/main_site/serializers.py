@@ -254,10 +254,10 @@ class ClientSerializer(serializers.ModelSerializer):
     reports_issues_count = serializers.SerializerMethodField(read_only=True)
     normalized_name = serializers.CharField(read_only=True)
 
-    office_name = serializers.CharField(read_only=True, source="office.name")
-    agent_name = serializers.CharField(read_only=True, source="agent.name")
-    occupation_name = serializers.CharField(
-        read_only=True, source="occupation_ref.name"
+    office_name = serializers.ReadOnlyField(source="office.name", default=None)
+    agent_name = serializers.ReadOnlyField(source="agent.name", default=None)
+    occupation_name = serializers.ReadOnlyField(
+        source="occupation_ref.name", default=None
     )
 
     marital_status_display = serializers.CharField(
@@ -560,30 +560,11 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
             )
 
         # 2. Required Client Fields (Photo, Mobile, DOB)
-        if not all([client.photo, client.mobile, client.dob]):
-            raise serializers.ValidationError(
-                {"detail": "يجب اكمال بيانات العميل اولا!"}
-            )
+        self._validate_core_profile(client)
 
         # 3. Office/Agent Details (Skip if English report)
-        if not is_english:
-            office_fields = [
-                client.application_no,
-                client.letter_no,
-                client.letter_date,
-                client.office,
-                client.agent,
-            ]
-            if not all(office_fields):
-                raise serializers.ValidationError(
-                    {"detail": "يجب اكمال بيانات المكتب والوكيل اولا!"}
-                )
-
-            # 4. Date Integrity
-            if client.letter_date and report.report_date < client.letter_date:
-                raise serializers.ValidationError(
-                    {"detail": "تاريخ الفحص لا يمكن أن يكون قبل تاريخ الخطاب!"}
-                )
+        if report and not is_english:
+            self._validate_office_details(report.report_client)
 
         # 5. Moderation Checks (Status 0 means pending/rejected)
         if client.moderation_status == 0:
@@ -599,6 +580,46 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
         if InternalNote.objects.filter(client=client, status=1).exists():
             raise serializers.ValidationError(
                 {"detail": "يجب انهاء جميع الملاحظات على العميل اولا!"}
+            )
+
+    def _validate_core_profile(self, client):
+        """Ensures Photo, Mobile, and DOB are present."""
+        core_fields = ["photo", "mobile", "dob"]
+        missing_labels = [
+            str(client._meta.get_field(f).verbose_name)
+            for f in core_fields
+            if not getattr(client, f)
+        ]
+
+        if missing_labels:
+            missing_str = "، ".join(missing_labels)
+            raise serializers.ValidationError(
+                {"detail": f"بيانات العميل غير مكتملة. يرجى إضافة: ({missing_str})"}
+            )
+
+    def _validate_office_details(self, client):
+        """
+        Ensures that if one office/agent field is filled, all are filled.
+        Uses model verbose names for dynamic error messaging.
+        """
+        check_fields = ["application_no", "letter_no", "letter_date", "office", "agent"]
+
+        filled_values = [getattr(client, f) for f in check_fields]
+        filled_count = len([v for v in filled_values if v])
+
+        # Logic: If some are filled, but not all
+        if 0 < filled_count < len(check_fields):
+            missing_labels = [
+                str(client._meta.get_field(f).verbose_name)
+                for f in check_fields
+                if not getattr(client, f)
+            ]
+
+            missing_str = "، ".join(missing_labels)
+            raise serializers.ValidationError(
+                {
+                    "detail": f"لقد قمت بإدخال بعض بيانات المكتب/الوكيل. يرجى إكمال الحقول التالية: ({missing_str})"
+                }
             )
 
     def to_representation(self, instance):

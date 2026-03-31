@@ -236,78 +236,67 @@ class ModerationViewSetMixin:
         proposed_data = {}
         validated_data = serializer.validated_data
 
-        # Exclude specific fields
+        # 1. Clean up excluded fields from the incoming data
         for field in self.excluded_fields:
-            proposed_data.pop(field, None)
+            validated_data.pop(field, None)
 
         for field_name, new_value in validated_data.items():
             old_value = getattr(instance, field_name)
 
-            # Convert ImageFieldFile to string for comparison and storage
-            if hasattr(old_value, "name") and isinstance(
+            # --- STEP A: NORMALIZE OLD VALUE ---
+            # Get a JSON-serializable version of what's currently in the DB
+            if isinstance(old_value, models.Model):
+                old_value_val = old_value.pk
+            elif hasattr(old_value, "name") and isinstance(
                 old_value, models.fields.files.FieldFile
             ):
-                old_value_comparable = old_value.name
+                old_value_val = old_value.name if old_value else ""
+            elif isinstance(old_value, (date, datetime)):
+                old_value_val = old_value.isoformat()
             else:
-                old_value_comparable = old_value
+                old_value_val = old_value
 
-            if new_value == old_value_comparable:
-                continue
-
-            if isinstance(
-                new_value, (date, datetime)
-            ):  # Convert date and datetime fields
-                proposed_data[field_name] = [
-                    new_value.isoformat(),
-                    getattr(old_value, "isoformat", lambda: None)(),
-                ]
-                # Convert to string (ISO 8601)
-            # Handle ForeignKey fields
-            elif isinstance(
-                new_value, models.Model
-            ):  # If it's a ForeignKey (or any model instance)
-
-                proposed_data[field_name] = [
-                    new_value.pk,
-                    getattr(old_value, "pk", None),
-                ]  # Serialize by using the primary key
-            # Handle ImageField/FileField
-            elif isinstance(
-                new_value, InMemoryUploadedFile
-            ):  # If it's an uploaded file
-                # Backup the current file (original value)
-                # Create a temporary FileField to handle the file without altering the instance
+            # --- STEP B: NORMALIZE NEW VALUE ---
+            # Get a JSON-serializable version of what the user sent
+            if isinstance(new_value, models.Model):
+                new_value_val = new_value.pk
+            elif isinstance(new_value, InMemoryUploadedFile):
+                # Handle File Upload logic
                 field_obj = instance._meta.get_field(field_name)
-                upload_to = (
-                    field_obj.upload_to
-                )  # Get the 'upload_to' logic from the original field
+                upload_to = field_obj.upload_to
 
-                # Use default storage to get the temporary file's URL
+                # Save to storage and get the path
                 temp_name = default_storage.save(
                     f"{upload_to}/{new_value.name}", new_value
                 )
-
-                # Use the generated URL in the proposed data
-                proposed_data[field_name] = [
-                    temp_name,
-                    old_value.name if old_value else "",
-                ]
-
+                new_value_val = temp_name
+            elif isinstance(new_value, (date, datetime)):
+                new_value_val = new_value.isoformat()
             else:
-                proposed_data[field_name] = [new_value, old_value]
+                # This handles None (cleared fields) naturally
+                new_value_val = new_value
 
-        # Create a Moderation entry
-        content_type = ContentType.objects.get_for_model(instance)
-        Moderation.objects.create(
-            content_type=content_type,
-            object_id=instance.pk,
-            proposed_data=proposed_data,
-            created_by=self.request.user,
-        )
+            # --- STEP C: COMPARE & STORE ---
+            # If the normalized values match, no moderation is needed for this field
+            if new_value_val == old_value_val:
+                continue
 
-        # Set instance status to "under moderation"
-        instance.moderation_status = 0
-        instance.save()
+            # Store the [New, Old] pair as simple JSON-friendly types
+            proposed_data[field_name] = [new_value_val, old_value_val]
+
+        # 2. Create the Moderation entry only if there are changes
+        if proposed_data:
+            content_type = ContentType.objects.get_for_model(instance)
+            Moderation.objects.create(
+                content_type=content_type,
+                object_id=instance.pk,
+                proposed_data=proposed_data,
+                created_by=self.request.user,
+            )
+
+            # 3. Mark instance as pending moderation and save
+            instance.moderation_status = 0
+            instance.save()
 
         return instance
 
@@ -316,19 +305,19 @@ class ModerationViewSet(ModelViewSet):
     queryset = Moderation.objects.all()
     serializer_class = ModerationSerializer
 
-    def get_queryset(self):
-        # Subquery to fetch the latest moderation object for each model type
-        latest_moderations = (
-            Moderation.objects.filter(status="pending")
-            .values("content_type", "object_id")  # Group by content type and object ID
-            .annotate(
-                latest_id=Max("id")
-            )  # Get the latest moderation ID for each group
-            .values_list(
-                "latest_id", flat=True
-            )  # Extract the IDs of the latest entries
-        )
-        return Moderation.objects.filter(id__in=latest_moderations)
+    # def get_queryset(self):
+    #     # Subquery to fetch the latest moderation object for each model type
+    #     latest_moderations = (
+    #         Moderation.objects.filter(status="pending")
+    #         .values("content_type", "object_id")  # Group by content type and object ID
+    #         .annotate(
+    #             latest_id=Max("id")
+    #         )  # Get the latest moderation ID for each group
+    #         .values_list(
+    #             "latest_id", flat=True
+    #         )  # Extract the IDs of the latest entries
+    #     )
+    #     return Moderation.objects.filter(id__in=latest_moderations)
 
     @rest_action(detail=False, methods=["get"], url_path="for-content-object")
     def for_content_object(self, request):

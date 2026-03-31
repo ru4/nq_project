@@ -431,11 +431,11 @@ class Moderation(models.Model):
         self.content_object.save()
 
         # Reject all other pending moderation objects for the same content object
-        Moderation.objects.filter(
-            content_type=self.content_type,
-            object_id=self.object_id,
-            status="pending",  # Filter only pending moderation objects
-        ).exclude(id=self.id).update(status="rejected")
+        # Moderation.objects.filter(
+        #     content_type=self.content_type,
+        #     object_id=self.object_id,
+        #     status="pending",  # Filter only pending moderation objects
+        # ).exclude(id=self.id).update(status="rejected")
 
         self.status = "approved"
         self.save()
@@ -707,11 +707,11 @@ class Client(models.Model):
     )
 
     photo = models.ImageField(
-        upload_to="clients", null=True, blank=True, verbose_name="الصورة"
+        upload_to="clients", null=False, blank=True, verbose_name="الصورة"
     )
 
     passport = models.ImageField(
-        upload_to="passports", null=True, blank=True, verbose_name="صورة الجواز"
+        upload_to="passports", null=False, blank=True, verbose_name="صورة الجواز"
     )
     # height = models.IntegerField(null=True, blank=True)
 

@@ -1532,7 +1532,6 @@ class TestUserViewSet(TestCase):
         }
 
         response = self.client.post(url, data)
-        print(response.data)  # Debugging line to inspect response content
         # 1. Check if creation was successful
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
