@@ -467,7 +467,7 @@ class ClientHeightSerializer(serializers.ModelSerializer):
         return "N.A."
 
     def get_created(self, obj):
-        return obj.created.date()
+        return obj.created
 
     def validate(self, data):
         # 1. Get the client from incoming data OR existing instance
