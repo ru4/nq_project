@@ -31,6 +31,7 @@ class ModerationSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "content_type",
+            "content_type_id",
             "object_id",
             "proposed_data",
             "created_by",
