@@ -48,7 +48,7 @@ msgstr "طبيعي"
 
 #: main_site/models.py:28
 msgid "abnormal"
-msgstr "غير طبعي"
+msgstr "غير طبيعي"
 
 #: main_site/models.py:33
 msgid "negative"
