@@ -320,19 +320,30 @@ class ModerationViewSet(ModelViewSet):
     queryset = Moderation.objects.all()
     serializer_class = ModerationSerializer
 
-    # def get_queryset(self):
-    #     # Subquery to fetch the latest moderation object for each model type
-    #     latest_moderations = (
-    #         Moderation.objects.filter(status="pending")
-    #         .values("content_type", "object_id")  # Group by content type and object ID
-    #         .annotate(
-    #             latest_id=Max("id")
-    #         )  # Get the latest moderation ID for each group
-    #         .values_list(
-    #             "latest_id", flat=True
-    #         )  # Extract the IDs of the latest entries
-    #     )
-    #     return Moderation.objects.filter(id__in=latest_moderations)
+    @rest_action(detail=False, methods=["get"], url_path="pending_moderations")
+    def pending_moderations(self, request):
+        """List all pending moderations."""
+        # Subquery to fetch the latest moderation object for each model type
+        latest_moderations = (
+            Moderation.objects.filter(status="pending")
+            .values("content_type", "object_id")  # Group by content type and object ID
+            .annotate(
+                latest_id=Max("id")
+            )  # Get the latest moderation ID for each group
+            .values_list(
+                "latest_id", flat=True
+            )  # Extract the IDs of the latest entries
+        )
+        queryset = Moderation.objects.filter(id__in=latest_moderations)
+
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
     @rest_action(detail=False, methods=["get"], url_path="for-content-object")
     def for_content_object(self, request):
