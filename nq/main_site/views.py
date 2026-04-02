@@ -868,31 +868,6 @@ class TestsIssueReportViewSet(ModelViewSet):
             )
 
 
-class ClientActionViewSet(ModelViewSet):
-    queryset = Action.objects.all()
-    serializer_class = ActionSerializer
-
-    def get_queryset(self):
-
-        queryset = self.queryset
-        target_id = self.request.GET.get("id")
-
-        if target_id:
-            # ctype = ContentType.objects.get(model="client")
-            queryset = queryset.filter(
-                target_object_id=target_id, target_content_type__model="client"
-            )
-
-            return queryset
-        else:
-            raise ValidationError({"detail": _("حدث خطأ في عرض سجلات العميل")})
-
-    def get_permissions(self):
-        return [
-            app_permissions.IsAdmin(),
-        ]
-
-
 # client statistics
 class ClientByOfficeAgentViewSet(ModelViewSet):
     queryset = Client.objects.all()
@@ -939,7 +914,9 @@ class ClientByOfficeAgentViewSet(ModelViewSet):
 class ActionViewSet(ModelViewSet):
     queryset = Action.objects.all()
     serializer_class = ActionSerializer
-    filter_backends = [filters.SearchFilter]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+
+    filterset_fields = ["target_object_id"]
 
     search_fields = ["verb"]
 
