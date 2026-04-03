@@ -868,7 +868,9 @@ class TestsIssueReportViewSet(ModelViewSet):
             )
 
 
-# client statistics
+#########################
+# client statistics #####
+#########################
 class ClientByOfficeAgentViewSet(ModelViewSet):
     queryset = Client.objects.all()
     serializer_class = ClientStatisticSerializer

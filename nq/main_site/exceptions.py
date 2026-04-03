@@ -12,29 +12,37 @@ def verbose_exception_handler(exc, context):
 
         original_errors = response.data
         formatted_messages = []
-        model = (
-            getattr(serializer.Meta, "model", None)
-            if serializer and hasattr(serializer, "Meta")
-            else None
-        )
 
         for field_name, errors in original_errors.items():
-            # 1. Ensure errors is a list (DRF usually sends a list of strings)
             if isinstance(errors, str):
                 errors = [errors]
 
-            # 2. Try to get the Arabic Label
-            label = field_name
-            if model:
-                try:
-                    label = model._meta.get_field(field_name).verbose_name
-                except Exception:
-                    # If it's not a model field (like 'non_field_errors' or 'detail')
-                    if field_name == "non_field_errors" or field_name == "detail":
-                        label = ""  # Don't show a label for general errors
+            label = field_name  # Default fallback
 
-            # 3. Build the message
-            error_text = ", ".join(errors)
+            # 1. Try Model verbose_name FIRST
+            model_found = False
+            if serializer and hasattr(serializer.Meta, "model"):
+                model = serializer.Meta.model
+                try:
+                    # Attempt to get the model field's verbose_name
+                    label = model._meta.get_field(field_name).verbose_name
+                    model_found = True
+                except Exception:
+                    # Field doesn't exist on the model (like password2)
+                    pass
+
+            # 2. If not found on Model, look for Serializer Label
+            if not model_found and serializer and field_name in serializer.fields:
+                serializer_field = serializer.fields[field_name]
+                # Get label, or fallback to field_name if label is None
+                label = getattr(serializer_field, "label", None) or field_name
+
+            # 3. Handle general keys
+            if field_name in ["non_field_errors", "detail"]:
+                label = ""
+
+            # Build the message
+            error_text = ", ".join([str(e) for e in errors])
             if label:
                 formatted_messages.append(f"{label}: {error_text}")
             else:

@@ -168,9 +168,13 @@ class ActionSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
-        write_only=True, required=False, validators=[validate_password]
+        write_only=True,
+        required=False,
+        validators=[validate_password],
     )
-    password2 = serializers.CharField(write_only=True, required=False)
+    password2 = serializers.CharField(
+        write_only=True, required=False, label="تأكيد كلمة المرور"
+    )
 
     # Efficiently get name and roles
     full_name = serializers.ReadOnlyField(source="get_full_name")
@@ -331,7 +335,6 @@ class ClientSerializer(serializers.ModelSerializer):
         return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
 
     def validate(self, data):
-
         # insure at least one of the name fields is provided (either in incoming data or existing instance)
         name = data.get("name") or getattr(self.instance, "name", None)
         name_en = data.get("name_en") or getattr(self.instance, "name_en", None)
