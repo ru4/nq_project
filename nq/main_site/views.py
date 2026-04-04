@@ -278,7 +278,8 @@ class ModerationViewSetMixin:
 
             # --- STEP C: COMPARE & STORE ---
             # If the normalized values match, no moderation is needed for this field
-            if new_value_val == old_value_val:
+            # (especially if one value is None and the other is "")
+            if (new_value_val or "") == (old_value_val or ""):
                 continue
 
             # Store the [New, Old] pair as simple JSON-friendly types
@@ -549,10 +550,9 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
 
     @rest_action(detail=True, methods=["post"])
     def block(self, request, *args, **kwargs):
-        status = request.data.get("status")
         note = request.data.get("note")
         instance = self.get_object()
-        instance.status = status
+        instance.status = 0
         instance.notes = note
 
         with transaction.atomic():
@@ -576,9 +576,8 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
 
     @rest_action(detail=True, methods=["post"])
     def unblock(self, request, *args, **kwargs):
-        status = request.data.get("status")
         instance = self.get_object()
-        instance.status = status
+        instance.status = 1
         # instance.notes = ''
         with transaction.atomic():
             instance.save()
@@ -624,7 +623,8 @@ class ClientViewSet(ModerationViewSetMixin, ModelViewSet):
         return {
             field
             for field, new_value in serializer.validated_data.items()
-            if getattr(instance, field, None) != new_value
+            ##if one value is None and the other is "" 
+            if (getattr(instance, field, None) or "") != (new_value or "")
         }
 
     def _can_bypass_moderation(self, changed_fields, instance):
@@ -952,7 +952,7 @@ class InternalNoteViewSet(ModelViewSet):
     serializer_class = InternalNoteSerializer
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["client", "status"]
-    paginator = None  # -- add this
+    paginator = None
 
     def get_permissions(self):
         return [
@@ -1102,42 +1102,28 @@ class ChangePasswordView(APIView):
 
         return Response({"detail": _("تم تغيير كلمة السر بنجاح")})
 
-
+# client metadata
 class ChoicesInfo(APIView):
-    """
-    View to list all users in the system.
-
-    * Requires token authentication.
-    * Only admin users are able to access this view.
-    """
-
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, format=None):
-        """
-        Return a list of all users.
-        """
-        nationality = COUNTRIES
-        place_of_issue = {value: name for value, name in place_of_issue_CHOICES}
-        marital_status = {value: name for value, name in marital_status_CHOICES}
-        fittness = {value: name for value, name in fittness_CHOICES}
-        positivity = {value: name for value, name in positivity_CHOICES}
-        normality = {value: name for value, name in normality_CHOICES}
-        status = {value: name for value, name in status_CHOICES}
+        # Helper to convert Django tuples to Vue-friendly lists
+        def format_choices(choices_tuple):
+            return [{"value": str(v), "display_name": n} for v, n in choices_tuple]
 
+        # Use the helper for your constant choices
         data = {
-            "nationality": nationality,
-            "place_of_issue": place_of_issue,
-            "marital_status": marital_status,
-            "fittness": fittness,
-            "positivity": positivity,
-            "normality": normality,
-            "status": status,
+            "nationality": format_choices(COUNTRIES), # Assuming COUNTRIES is a tuple list
+            "place_of_issue": format_choices(place_of_issue_CHOICES),
+            "marital_status": format_choices(marital_status_CHOICES),
+            "fittness": format_choices(fittness_CHOICES),
+            "positivity": format_choices(positivity_CHOICES),
+            "normality": format_choices(normality_CHOICES),
+            "status": format_choices(status_CHOICES),
         }
 
         return Response(data)
-
-
+    
 class ReportDefaultValues(APIView):
     def get(self, request):
         default_values = {
@@ -1400,14 +1386,6 @@ class OccupationViewSet(ModelViewSet):
         ),
 
 
-class PlaceOfIssueChoicesView(APIView):
-
-    def get(self, request):
-        choices = [
-            {"value": value, "label": str(_(label))}
-            for value, label in place_of_issue_CHOICES
-        ]
-        return Response(choices, status=status.HTTP_200_OK)
 
 
 ###########################

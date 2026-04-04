@@ -617,14 +617,14 @@ class Client(models.Model):
     # office_name = models.CharField(max_length=200, blank=True, null=True, verbose_name="اسم المكتب")
 
     application_no = models.CharField(
-        max_length=100, blank=True, null=True, verbose_name="رقم الطلب"
+        max_length=100, blank=True, null=False, verbose_name="رقم الطلب"
     )
     letter_no = models.CharField(
-        max_length=100, blank=True, null=True, verbose_name="رقم الخطاب"
+        max_length=100, blank=True, null=False, verbose_name="رقم الخطاب"
     )
     letter_date = models.DateField(
         blank=True,
-        null=True,
+        null=False,
         verbose_name="تاريخ الخطاب",
         validators=[validators.validate_date_not_in_future],
     )
@@ -661,11 +661,11 @@ class Client(models.Model):
         max_length=500, verbose_name="name in english", null=False, blank=True
     )
 
-    normalized_name = models.CharField(max_length=500, null=True, blank=True)
+    normalized_name = models.CharField(max_length=500, null=False, blank=True)
     # dob = models.DateField()
-    age = models.SmallIntegerField(null=True, blank=True, verbose_name="العمر")
+    age = models.SmallIntegerField(null=False, blank=True, verbose_name="العمر")
     dob = models.DateField(
-        null=True,
+        null=False,
         blank=True,
         verbose_name="تاريخ الميلاد",
     )
@@ -684,12 +684,12 @@ class Client(models.Model):
     marital_status = models.SmallIntegerField(
         choices=marital_status_CHOICES,
         default=0,
-        null=True,
+        null=False,
         blank=True,
         verbose_name="الحالة الاجتماعية",
     )
     occupation = models.CharField(
-        max_length=100, blank=True, null=True, verbose_name="المهنة"
+        max_length=100, blank=True, null=False, verbose_name="المهنة"
     )
 
     occupation_ref = models.ForeignKey(
@@ -703,45 +703,45 @@ class Client(models.Model):
 
     # mobile = fields.PhoneNumberField(null=True, blank=True)
     mobile = models.CharField(
-        max_length=20, null=True, blank=True, verbose_name="رقم الهاتف"
+        max_length=20, null=False, blank=True, verbose_name="رقم الهاتف"
     )
 
     photo = models.ImageField(
-        upload_to="clients", null=False, blank=True, verbose_name="الصورة"
+        upload_to="clients", null=True, blank=False, verbose_name="الصورة"
     )
 
     passport = models.ImageField(
-        upload_to="passports", null=False, blank=True, verbose_name="صورة الجواز"
+        upload_to="passports", null=True, blank=False, verbose_name="صورة الجواز"
     )
     # height = models.IntegerField(null=True, blank=True)
 
     status = models.SmallIntegerField(
         choices=status_CHOICES,
         default=1,
-        null=True,
+        null=False,
         blank=True,
         db_index=True,
         verbose_name="الحالة",
     )
 
-    notes = models.TextField(null=True, blank=True, default="", verbose_name="ملاحظات")
+    notes = models.TextField(null=False, blank=True, default="", verbose_name="ملاحظات")
 
     moderation_status = models.SmallIntegerField(
         choices=moderation_status_CHOICES,
         default=1,
-        null=True,
+        null=False,
         blank=True,
         db_index=True,
         verbose_name="حالة التعديل",
     )
 
     last_report_date = models.DateField(
-        null=True,
+        null=False,
         blank=True,
         verbose_name="تاريخ اخر فحص",
         validators=[validators.validate_date_not_in_future],
     )
-    height = models.IntegerField(null=True, blank=True, verbose_name="الطول")
+    height = models.IntegerField(null=False, blank=True, verbose_name="الطول")
     has_active_internal_note = models.BooleanField(
         default=False, verbose_name="هل يوجد ملاحظة داخلية"
     )
@@ -1038,7 +1038,7 @@ class Report(models.Model):
     attachment = models.FileField(
         upload_to="attachment",
         null=True,
-        blank=True,
+        blank=False,
         validators=[
             FileExtensionValidator(["pdf", "doc", "docx", "jpeg", "jpg", "png"])
         ],
@@ -1168,6 +1168,9 @@ class InternalNote(models.Model):
         on_delete=models.CASCADE,
         db_index=True,
     )
+
+    class Meta:
+        ordering = ["-created"]
 
 
 # signals to update client height when report created or updated

@@ -29,11 +29,7 @@ urlpatterns = [
         ClientByOfficeAgentViewSet.as_view({"get": "list"}, name="client-by"),
         name="client-by",
     ),
-    path(
-        "place-of-issue-choices/",
-        PlaceOfIssueChoicesView.as_view(),
-        name="place-of-issue-choices",
-    ),
+
     path("report-default-values/", ReportDefaultValues.as_view()),
     path("count-per-day/", ClientReportCountPerDay.as_view(), name="count-per-day"),
     path("choices/", ChoicesInfo.as_view(), name="choices"),
