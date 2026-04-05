@@ -624,7 +624,7 @@ class Client(models.Model):
     )
     letter_date = models.DateField(
         blank=True,
-        null=False,
+        null=True,
         verbose_name="تاريخ الخطاب",
         validators=[validators.validate_date_not_in_future],
     )
@@ -663,9 +663,9 @@ class Client(models.Model):
 
     normalized_name = models.CharField(max_length=500, null=False, blank=True)
     # dob = models.DateField()
-    age = models.SmallIntegerField(null=False, blank=True, verbose_name="العمر")
+    age = models.SmallIntegerField(null=True, blank=True, verbose_name="العمر")
     dob = models.DateField(
-        null=False,
+        null=True,
         blank=True,
         verbose_name="تاريخ الميلاد",
     )
@@ -684,7 +684,7 @@ class Client(models.Model):
     marital_status = models.SmallIntegerField(
         choices=marital_status_CHOICES,
         default=0,
-        null=False,
+        null=True,
         blank=True,
         verbose_name="الحالة الاجتماعية",
     )
@@ -718,7 +718,7 @@ class Client(models.Model):
     status = models.SmallIntegerField(
         choices=status_CHOICES,
         default=1,
-        null=False,
+        null=True,
         blank=True,
         db_index=True,
         verbose_name="الحالة",
@@ -729,19 +729,19 @@ class Client(models.Model):
     moderation_status = models.SmallIntegerField(
         choices=moderation_status_CHOICES,
         default=1,
-        null=False,
+        null=True,
         blank=True,
         db_index=True,
         verbose_name="حالة التعديل",
     )
 
     last_report_date = models.DateField(
-        null=False,
+        null=True,
         blank=True,
         verbose_name="تاريخ اخر فحص",
         validators=[validators.validate_date_not_in_future],
     )
-    height = models.IntegerField(null=False, blank=True, verbose_name="الطول")
+    height = models.IntegerField(null=True, blank=True, verbose_name="الطول")
     has_active_internal_note = models.BooleanField(
         default=False, verbose_name="هل يوجد ملاحظة داخلية"
     )
