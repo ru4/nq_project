@@ -34,6 +34,8 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = bool(int(os.environ.get("DEBUG", default=False)))
 
+DEV = bool(int(os.environ.get("DEV", default=False)))
+
 ALLOWED_HOSTS = ["*"]
 CORS_ALLOW_ALL_ORIGINS = True
 CSRF_TRUSTED_ORIGINS = ["https://api.sabertests.com", "https://sabertests.com"]
@@ -112,6 +114,8 @@ DATABASES = {
         },
     }
 }
+
+
 
 # Password validation
 # https://docs.djangoproject.com/en/4.1/ref/settings/#auth-password-validators
@@ -238,6 +242,13 @@ AWS_S3_ENDPOINT_URL = "https://media.sabertests.com"  # for production
 if DEBUG:
     AWS_S3_ENDPOINT_URL = "http://minio:9000"  # for local development
 
+if DEV:
+    AWS_S3_ENDPOINT_URL = "http://minio:9000"
+    
+    CSRF_TRUSTED_ORIGINS = [
+    "http://dev.sabertests.com:8000",
+    "http://localhost:8000",
+    ]
 
 AWS_QUERYSTRING_AUTH = True
 

@@ -12,7 +12,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--remote-host",
             required=True,
-            help="SSH target in user@host format (e.g. root@150.136.152.76)",
+            help="SSH target in user@host format",
         )
 
     def handle(self, *args, **options):
@@ -25,8 +25,8 @@ class Command(BaseCommand):
         port = int(db.get("PORT", 3306))
         db_host = db["HOST"]
 
-        if not settings.DEBUG:
-            raise Exception("This command should only run in DEBUG mode (local).")
+        if not settings.DEBUG and not settings.DEV:
+            raise Exception("This command should only run in DEBUG or DEV mode!")
 
         self.stdout.write(
             self.style.WARNING(

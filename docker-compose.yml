@@ -1,3 +1,5 @@
+name: saber-prod
+
 services:
   web:
     build:
@@ -120,6 +122,8 @@ services:
     restart: always
     networks:
       - nq_net
+    volumes:
+      - redis_data:/data
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
@@ -142,8 +146,7 @@ services:
 volumes:
   static_volume:
   db_volume:
-  portainer_data:
-
+  redis_data:
   ext_web_data:
     external: true
 
