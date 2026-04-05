@@ -21,7 +21,7 @@ def verbose_exception_handler(exc, context):
 
             # 1. Try Model verbose_name FIRST
             model_found = False
-            if serializer and hasattr(serializer.Meta, "model"):
+            if serializer and hasattr(serializer, "Meta") and hasattr(serializer.Meta, "model"):
                 model = serializer.Meta.model
                 try:
                     # Attempt to get the model field's verbose_name
