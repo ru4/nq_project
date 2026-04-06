@@ -541,7 +541,7 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
         return f"{settings.REPORT_URL}{obj.issue_uid}"
 
     def get_doctor(self, obj):
-        doc = obj.report.report_doctor2
+        doc = obj.report.report_doctor
         return {"first_name": doc.first_name, "last_name": doc.last_name}
 
     def validate(self, attrs):
@@ -872,7 +872,7 @@ class ReportSerializer(serializers.ModelSerializer):
         # Set resolved relations
         attrs["height_blood_client"] = blood_sample
         attrs["report_client"] = blood_sample.client
-        attrs["report_doctor2"] = self.context["request"].user
+        attrs["report_doctor"] = self.context["request"].user
         return attrs
 
     def _check_client_status(self, attrs):

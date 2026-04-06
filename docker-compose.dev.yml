@@ -6,8 +6,9 @@ services:
       dockerfile: Dockerfile
     image: web_dev
     container_name: web_dev
-    # command: python -m debugpy --listen 0.0.0.0:5678 manage.py runserver 0.0.0.0:8001
-    command: gunicorn nq.wsgi:application --bind 0.0.0.0:8001 --timeout 900 --workers=4
+    command: python -m debugpy --listen 0.0.0.0:5678 manage.py runserver 0.0.0.0:8000
+    # command: gunicorn nq.wsgi:application --bind 0.0.0.0:8000 --timeout 900 --workers=4
+    # command: gunicorn nq.wsgi:application --bind 0.0.0.0:8000 --timeout 900 --workers=1 --reload
 
     volumes:
       - ./nq:/home/nq
@@ -22,14 +23,13 @@ services:
       # for git operations inside container (e.g. for Rclone acesss shh server to sync backups)
       - ~/.ssh:/home/nq/.ssh:ro
     ports:
-      - 5678:5678
-    expose:
-      - 8001
+     - "5678:5678"
+     
     env_file:
       - ./.env
     environment:
-      DEBUG: 0
-      DEV: 1
+      DEBUG: 1
+      DEV: 1 #mostly for connecting to remote server in MinIO
     networks:
       - nq_net_dev
     depends_on:
@@ -72,12 +72,14 @@ services:
       - minio_data_dev:/data
     env_file:
       - ./.env
-    command: server /data --console-address ":9001"
+    command: server /data --console-address ":9002"
     restart: unless-stopped
     networks:
       - nq_net_dev
     expose:
       - 9000
+    ports:
+      - "9002:9002" # Web console
 
 
   

@@ -128,7 +128,7 @@ def create_report(client, blood_sample, doctor, **kwargs):
     defaults = {
         "report_client": client,
         "height_blood_client": blood_sample,
-        "report_doctor2": doctor,
+        "report_doctor": doctor,
         "report_date": blood_sample.created.date(),
         "moderation_status": 1,
     }

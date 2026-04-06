@@ -871,7 +871,7 @@ class Report(models.Model):
         verbose_name="عدله",
     )
 
-    report_doctor2 = models.ForeignKey(
+    report_doctor = models.ForeignKey(
         User,
         related_name="doctors",
         on_delete=models.CASCADE,

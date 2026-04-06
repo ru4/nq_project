@@ -13,4 +13,9 @@ from django.core.wsgi import get_wsgi_application
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'nq.settings')
 
+# if os.environ.get('DEBUG'):
+#     debugpy.listen(("0.0.0.0", 5678))
+#     print("--- DEBUGPY IS LISTENING ON 5678 ---", flush=True)
+#     debugpy.wait_for_client()
+    
 application = get_wsgi_application()

@@ -248,6 +248,10 @@ if DEV:
     CSRF_TRUSTED_ORIGINS = [
     "http://dev.sabertests.com:8000",
     "http://localhost:8000",
+    "https://sabertests.com",
+    "https://api.sabertests.com"
+    "https://media.sabertests.com"
+    
     ]
 
 AWS_QUERYSTRING_AUTH = True

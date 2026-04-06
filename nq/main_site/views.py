@@ -740,7 +740,6 @@ class ReportViewSet(ModerationViewSetMixin, ModelViewSet):
         # Optimize with joins (select_related) and pre-fetching (prefetch_related)
         return queryset.select_related(
             "report_client",  # Joins the Client table
-            "report_doctor2",  # Joins the User table (Doctor)
             "height_blood_client",  # Joins the ClientHeight table
             "created_by",  # Joins the User table (Creator)
         ).prefetch_related(
