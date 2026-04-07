@@ -243,7 +243,7 @@ if DEBUG:
     AWS_S3_ENDPOINT_URL = "http://minio:9000"  # for local development
 
 if DEV:
-    AWS_S3_ENDPOINT_URL = "http://minio:9000"
+    AWS_S3_ENDPOINT_URL = "http://dev.sabertests.com:8001"
     
     CSRF_TRUSTED_ORIGINS = [
     "http://dev.sabertests.com:8000",
