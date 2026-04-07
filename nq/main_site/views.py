@@ -786,6 +786,12 @@ class TestsIssueReportViewSet(ModelViewSet):
     search_fields = ["=issue_uid"]
     lookup_field = "issue_uid"
 
+    
+    def get_queryset(self):
+        lang = self.request.query_params.get('lang', 'ar')
+        activate(lang)
+        return super().get_queryset()
+
     # the report visible publicly
     @rest_action(detail=True, methods=["post"])
     def report_out(self, request, *args, **kwargs):
@@ -793,17 +799,16 @@ class TestsIssueReportViewSet(ModelViewSet):
         data = request.data.copy()
         data["issue_uid"] = self.kwargs.get("issue_uid")
 
-        # 1. We still use the 'Lookup' logic we built earlier
+        #  the 'Lookup' logic we built earlier
         # (Pass the request data to verify the PIN and UID)
         lookup_serializer = IssueLookupSerializer(data=data)
         lookup_serializer.is_valid(raise_exception=True)
 
         issue = lookup_serializer.context.get("issue_instance")
 
-        # 2. Use the PUBLIC (Stripped) Serializer for the response
+        #  PUBLIC (Stripped) Serializer for the response
         response_serializer = IssueOutSerializer(issue)
 
-        # 3. Log the action (Side Effect)
         action.send(
             issue,
             verb=_("report was viewed externally"),
@@ -815,9 +820,7 @@ class TestsIssueReportViewSet(ModelViewSet):
         return Response(response_serializer.data)
 
     def retrieve(self, request, *args, **kwargs):
-        # Handle Language
-        lang = "en" if request.GET.get("is_english") == "true" else "ar"
-        activate(lang)
+
 
         instance = self.get_object()
         serializer = self.get_serializer(instance)
@@ -1106,6 +1109,8 @@ class ChoicesInfo(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, format=None):
+        lang = self.request.query_params.get('lang', 'ar')
+        activate(lang)
         # Helper to convert Django tuples to Vue-friendly lists
         def format_choices(choices_tuple):
             return [{"value": str(v), "display_name": n} for v, n in choices_tuple]
