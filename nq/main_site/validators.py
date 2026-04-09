@@ -5,7 +5,7 @@ from django.utils import timezone
 
 # model validators
 def validate_date_not_in_future(value):
-    today = timezone.now().date()
+    today = timezone.localtime(timezone.now()).date()
     if value > today:
         raise ValidationError("التاريخ لا يمكن أن يكون في المستقبل.")
 
