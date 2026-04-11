@@ -672,9 +672,13 @@ class TestsIssueReportSerializer(serializers.ModelSerializer):
         data["marital_status"] = dict(marital_status_CHOICES).get(
             data.get("marital_status")
         )
-        data["place_of_issue"] = dict(place_of_issue_CHOICES).get(
-            data.get("place_of_issue")
-        )
+        
+        # get place if issue if its among the choices
+        place_of_issue = dict(place_of_issue_CHOICES).get(data.get("place_of_issue"))
+        # if place_of_issue is "other"
+        if not place_of_issue:
+            place_of_issue = data.get("place_of_issue")  
+        data["place_of_issue"] = place_of_issue
 
     def _resolve_occupation_en(self, data):
         occ_id = data.get("occupation_ref")
