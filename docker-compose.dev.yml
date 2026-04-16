@@ -72,14 +72,16 @@ services:
       - minio_data_dev:/data
     env_file:
       - ./.env
-    command: server /data --console-address ":8002"
+    command: server /data
     restart: unless-stopped
     networks:
       - nq_net_dev
   
-    ports:
-      - "8002:8002" # Web console
-      - "8001:9000" # S3 API (Django talks to this)
+    # ports:
+    #   - "8002:8002" # Web console
+    #   - "8001:9000" # S3 API (Django talks to this)
+    expose:
+      - 9000
 
 
   
