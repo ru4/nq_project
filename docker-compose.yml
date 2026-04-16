@@ -97,11 +97,10 @@ services:
   minio:
     image: quay.io/minio/minio:latest
     container_name: minio
-    # ports:
-    #   - "9000:9000" # S3 API (Django talks to this)
-    #   - "9002:9002" # Web console
-    expose:
-      - 9000
+    ports:
+      - "9000:9000" # S3 API (Django talks to this)
+      # - "9002:9002" # Web console
+  
     volumes:
       - ./nq/minio_data:/data
     env_file:
