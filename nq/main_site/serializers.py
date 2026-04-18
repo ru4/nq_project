@@ -694,13 +694,14 @@ class IssueOutSerializer(serializers.ModelSerializer):
     Public-facing serializer.
     Only exposes non-sensitive snapshot data for external verification.
     """
-
+    client_photo = serializers.ReadOnlyField(source="client_data.photo")
     client_name = serializers.ReadOnlyField(source="client_data.name")
     client_name_en = serializers.ReadOnlyField(source="client_data.name_en")
     client_mobile = serializers.ReadOnlyField(source="client_data.mobile")
     report_date = serializers.ReadOnlyField(source="report.report_date")
     office_name = serializers.ReadOnlyField(source="client_data.office_name")
-
+    
+    client_passport_no_out = serializers.SerializerMethodField()
     application_no_out = serializers.SerializerMethodField()
     occupation_name = serializers.SerializerMethodField()
 
@@ -713,6 +714,8 @@ class IssueOutSerializer(serializers.ModelSerializer):
             "report_date",
             "office_name",
             "application_no_out",
+            "client_passport_no_out",
+            "client_photo",
             "is_english",
             "occupation_name",
         ]
@@ -723,14 +726,23 @@ class IssueOutSerializer(serializers.ModelSerializer):
         num = cd.get("application_no", "")
         return self._mask_number(num)
 
+    def get_client_passport_no_out(self, obj):
+        # Pull from the JSONField snapshot
+        cd = obj.client_data or {}
+        num = cd.get("passport_no", "")
+        return self._mask_middle(num)
+               
     def get_occupation_name(self, obj):
         cd = obj.client_data or {}
         return cd.get("occupation_name") or cd.get("occupation", "")
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)
+        client_data = ret.get("client_data", {})
         # Force photo to empty
-        ret["client_photo"] = ""
+        if ret["client_photo"]:
+            ret["client_photo"] = get_signed_url(ret["client_photo"])
+        # ret["client_photo"] = ""
         return ret
 
     def _mask_number(self, num):
@@ -740,7 +752,17 @@ class IssueOutSerializer(serializers.ModelSerializer):
             return num_str
         return "X" * (len(num_str) - 4) + num_str[-4:]
 
-
+    def _mask_middle(self, num):
+        """Utility to hide all but the first 2 and last 2 digits."""
+        num_str = str(num)
+        if len(num_str) <= 4:
+            return num_str
+        
+        # Calculate how many X's we need for the middle
+        mask_length = len(num_str) - 4
+        return num_str[:2] + ("X" * mask_length) + num_str[-2:]
+    
+    
 class IssueLookupSerializer(serializers.Serializer):
     pin = serializers.CharField(write_only=True)
     issue_uid = serializers.CharField(write_only=True)
