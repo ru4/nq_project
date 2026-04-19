@@ -11,6 +11,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.db.models.fields import NOT_PROVIDED
 from django.db.models.functions import TruncDate
+from django.utils import timezone
 from django.utils.translation import activate
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
@@ -1409,7 +1410,7 @@ class AllCountsView(APIView):
 class ClientReportCountPerDay(APIView):
     def get(self, request):
         # Get the date range for the last 30 days
-        end_date = datetime.now().date()
+        end_date = timezone.now().date()
         start_date = end_date - timedelta(days=29)
 
         # Query and aggregate data for clients
@@ -1550,9 +1551,7 @@ class TopOfficesView(APIView):
     ]
 
     def get(self, request):
-        from django.utils.timezone import now
-
-        first_day = now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        first_day = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
         offices = (
             Office.objects.filter(client__created__gte=first_day)
