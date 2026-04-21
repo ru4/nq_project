@@ -792,9 +792,7 @@ class ClientHeight(models.Model):  # blood sample
         db_index=True,
     )
 
-    height = models.IntegerField(
-        validators=[MinValueValidator(150)], verbose_name="الطول"
-    )
+    height = models.IntegerField(verbose_name="الطول")
 
     blood_test_uid = models.CharField(max_length=500, blank=True, null=True)
 

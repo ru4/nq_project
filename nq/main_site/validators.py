@@ -48,3 +48,37 @@ class AgeRangeOrResidentValidator:
             raise serializers.ValidationError(
                 {"dob": "العمر يجب أن يكون 60 سنة كحد أقصى."}
             )
+
+
+class HeightOrResidentValidator:
+    """
+    Validates age is between 21-60 UNLESS occupation is 'resident'.
+    """
+
+    def __call__(self, attrs):
+        height = attrs.get("height")
+        client = attrs.get("client")
+        
+        if height is None or not client:
+            return
+        
+        
+        occupation_name = getattr(client.occupation_ref, 'name', None)
+
+      # The "Bypass" logic
+        resident_aliases = [
+            "اقامة",
+            "اقامة عائلية",
+            "إقامة",
+            "اقامه",
+            "طفل اقامه",
+        ]
+
+        if occupation_name in resident_aliases:
+            return
+        
+        if height < 150:
+            raise serializers.ValidationError(
+                {"height": "الطول لا يمكن ان يكون اقل من 150 سنتيميتر"}
+            )
+       

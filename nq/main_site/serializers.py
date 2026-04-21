@@ -8,7 +8,7 @@ from rest_framework.validators import UniqueValidator
 from django.utils.translation import gettext_lazy as _
 from django.db.models import Q
 from datetime import date
-from .validators import AgeRangeOrResidentValidator
+from .validators import AgeRangeOrResidentValidator, HeightOrResidentValidator
 
 from .models import *
 from .models import Client
@@ -463,6 +463,8 @@ class ClientHeightSerializer(serializers.ModelSerializer):
             "has_report",
         ]
 
+    validators = [HeightOrResidentValidator()]
+    
     def get_client_name(self, obj):
         if obj.client:
             return (
