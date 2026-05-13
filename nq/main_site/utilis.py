@@ -6,8 +6,7 @@ from django_otp import devices_for_user
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from django.utils import timezone
 from .authentication import TOKEN_EXPIRY_HOURS
-from datetime import timedelta
-
+from datetime import datetime, timedelta
 from main_site.storage import CachedS3Storage
 
 
@@ -37,7 +36,16 @@ def get_signed_url(file_name):
 
 def get_token_status(token, token_status_label):
 
-    elapsed = timezone.now() - token.created
+    iat_timestamp = token.get('iat') 
+    
+    if iat_timestamp:
+        # Convert unix timestamp to a datetime object
+        created_at = datetime.fromtimestamp(iat_timestamp, tz=timezone.utc)
+        elapsed = timezone.now() - created_at
+    else:
+        # Fallback if iat is missing for some reason
+        elapsed = None
+        
     remaining = timedelta(hours=TOKEN_EXPIRY_HOURS) - elapsed
     remaining_hours = max(0, int(remaining.total_seconds() // 3600))
     remaining_minutes = max(0, int((remaining.total_seconds() % 3600) // 60))
