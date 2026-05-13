@@ -99,7 +99,7 @@ class LoginView(APIView):
         refresh["totp_verified"] = False
         refresh["setup_required"] = False
 
-        # send_login_notification(user, request, refresh, _("توكن جديد"))
+        send_login_notification(user, request, refresh, _("توكن جديد"))
 
         action.send(
             user,
