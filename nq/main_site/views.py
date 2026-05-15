@@ -322,6 +322,11 @@ class ModerationViewSet(ModelViewSet):
     queryset = Moderation.objects.all()
     serializer_class = ModerationSerializer
 
+    def get_permissions(self):
+        return [
+            app_permissions.IsDOCTOR(),
+        ]
+        
     @rest_action(detail=False, methods=["get"], url_path="pending_moderations")
     def pending_moderations(self, request):
         """List all pending moderations."""
