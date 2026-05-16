@@ -1,24 +1,23 @@
 import json
 import os
+import time
+from datetime import date
 
 from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
-from django.core import serializers as djs
+from django.core.files.storage import default_storage
+from django.db.models import Q
+from django.db.models.fields.files import FileField, ImageField
+from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
-from django.utils.translation import gettext_lazy as _
-from django.db.models import Q
-from datetime import date
-from .validators import AgeRangeOrResidentValidator, HeightOrResidentValidator
-
-from django.core.files.base import ContentFile
 
 from .models import *
 from .models import Client
 from .utilis import get_signed_url, get_user_totp_device
-from django.db.models.fields.files import FileField, ImageField
+from .validators import AgeRangeOrResidentValidator, HeightOrResidentValidator
 
-from django.core.files.storage import default_storage
 
 class ModerationSerializer(serializers.ModelSerializer):
     proposed_data = serializers.SerializerMethodField()
@@ -412,8 +411,6 @@ class ClientSerializer(serializers.ModelSerializer):
             upload_to = field_obj.upload_to  # 'clients' or 'passports'
             
             # 2. Extract extension and generate a completely unique filename using a timestamp
-            import time
-            from django.utils.text import slugify
             
             original_raw_name = os.path.basename(temp.file.name)
             name_part, ext_part = os.path.splitext(original_raw_name)
