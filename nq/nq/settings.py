@@ -243,8 +243,11 @@ if DEBUG:
     AWS_S3_ENDPOINT_URL = "http://minio:9000"  # for local development
 
 if DEV:
-    AWS_S3_ENDPOINT_URL = "http://dev.sabertests.com:8001"
-    
+    AWS_S3_ENDPOINT_URL = "http://dev.sabertests.com:8001" 
+    # AWS_S3_ENDPOINT_URL = "http://minio:9000"  # for local development
+    # AWS_S3_ENDPOINT_URL = "http://localhost:8001/"  # for local development to view the photos in the client
+
+
     CSRF_TRUSTED_ORIGINS = [
     "http://dev.sabertests.com:8000",
     "http://localhost:8000",

@@ -15,10 +15,13 @@ from rest_framework.authtoken.models import Token
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.db.models import JSONField
 
+import uuid
 
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from django.db.models import Max
+
+
+
 
 moderation_status_CHOICES = (
     (0, _("pending")),
@@ -326,6 +329,8 @@ COUNTRIES = (
 )
 
 
+
+   
 class User(AbstractUser):
     ADMIN = 1
     STAFF = 2
@@ -359,6 +364,20 @@ class User(AbstractUser):
         return "{}".format(self.username)
 
 
+class TempFile(models.Model):
+    key = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    file = models.FileField(upload_to='temp/')
+    field_name = models.CharField(max_length=50)  # 'photo' or 'passport'
+    created = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    class Meta:
+        verbose_name = "ملف مؤقت"
+
+    def __str__(self):
+        return str(self.key)
+ 
+ 
 class Moderation(models.Model):
     STATUS_CHOICES = [
         ("pending", "Pending"),

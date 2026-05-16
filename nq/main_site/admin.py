@@ -71,3 +71,7 @@ class ReportAdmin(admin.ModelAdmin):
 @admin.register(TestsIssueReport)
 class TestsIssueReportAdmin(admin.ModelAdmin):
     readonly_fields = ["issue_uid"]
+
+@admin.register(TempFile)
+class TempFileAdmin(admin.ModelAdmin):
+    readonly_fields = ["key"]

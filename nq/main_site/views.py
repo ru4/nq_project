@@ -16,7 +16,7 @@ from django.utils.translation import activate
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
 from django_otp.plugins.otp_totp.models import TOTPDevice
-from rest_framework import filters, permissions, status
+from rest_framework import filters, parsers, permissions, status
 from rest_framework.decorators import action as rest_action
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
@@ -1398,6 +1398,26 @@ class OccupationViewSet(ModelViewSet):
 
 
 
+
+class TempFileUploadView(APIView):
+    permission_classes = [app_permissions.IsAuthenticatedAndPasswordChanged,]
+    parser_classes = [parsers.MultiPartParser]
+
+    def post(self, request):
+        file = request.FILES.get('file')
+        field_name = request.data.get('field_name')
+
+        if not file or not field_name:
+            raise ValidationError({'detail': 'file and field_name are required'})
+
+        temp = TempFile.objects.create(
+            file=file,
+            field_name=field_name,
+            created_by=request.user,
+        )
+        return Response({'key': str(temp.key)})
+    
+    
 ###########################
 ### for dashboard analytics
 ###########################

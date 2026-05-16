@@ -36,6 +36,10 @@ urlpatterns = [
     path(
         "users/change-password/", ChangePasswordView.as_view(), name="change-password"
     ),
+    
+    # Temporary file upload endpoint
+    path('temp-upload/', TempFileUploadView.as_view(), name='temp-upload'),
+
 ]
 
 

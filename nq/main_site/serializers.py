@@ -1,4 +1,5 @@
 import json
+import os
 
 from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
@@ -14,8 +15,8 @@ from .models import *
 from .models import Client
 from .utilis import get_signed_url, get_user_totp_device
 from django.db.models.fields.files import FileField, ImageField
-from django.db.models.fields import DateField, DateTimeField
 
+from django.core.files.storage import default_storage
 
 class ModerationSerializer(serializers.ModelSerializer):
     proposed_data = serializers.SerializerMethodField()
@@ -246,6 +247,10 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class ClientSerializer(serializers.ModelSerializer):
+    
+    photo_key = serializers.UUIDField(write_only=True, required=False, allow_null=True)
+    passport_key = serializers.UUIDField(write_only=True, required=False, allow_null=True)
+
     passport_no = serializers.CharField(
         validators=[
             UniqueValidator(
@@ -318,6 +323,10 @@ class ClientSerializer(serializers.ModelSerializer):
             "moderation_status",
             "marital_status_display",
             "nationality_display",
+            
+            # Temporary fields for file handling
+            'photo_key',
+            'passport_key',
         ]
         read_only_fields = [
             "moderation_status",
@@ -328,6 +337,7 @@ class ClientSerializer(serializers.ModelSerializer):
 
         validators = [AgeRangeOrResidentValidator()]
 
+       
     def get_reports_count(self, obj):
         return obj.reports.count()
 
@@ -335,6 +345,21 @@ class ClientSerializer(serializers.ModelSerializer):
         return TestsIssueReport.objects.filter(report__in=obj.reports.all()).count()
 
     def validate(self, data):
+        # 1. UNIFIED FILE HANDLING FOR BOTH CREATE AND UPDATE
+        # Pop keys so view's _get_changed_fields loop doesn't crash on non-existent attributes
+        photo_key = data.pop('photo_key', None)
+        passport_key = data.pop('passport_key', None)
+
+        if photo_key:
+            new_photo_path = self._move_temp_file_by_class(photo_key, 'photo')
+            if new_photo_path:
+                data['photo'] = new_photo_path  # Available for create OR detected by update moderation mixin
+
+        if passport_key:
+            new_passport_path = self._move_temp_file_by_class(passport_key, 'passport')
+            if new_passport_path:
+                data['passport'] = new_passport_path  # Available for create OR detected by update moderation mixin
+                
         # insure at least one of the name fields is provided (either in incoming data or existing instance)
         name = data.get("name") or getattr(self.instance, "name", None)
         name_en = data.get("name_en") or getattr(self.instance, "name_en", None)
@@ -369,6 +394,35 @@ class ClientSerializer(serializers.ModelSerializer):
 
         return blocked_exists
 
+    def _move_temp_file_by_class(self, key, field_name):
+        """
+        Moves the temporary file using the Model Class field configuration.
+        Returns the new relative path string if successful, otherwise None.
+        """
+        try:
+            temp = TempFile.objects.get(key=key)
+            
+            # Get upload_to dynamically from the Client model class field directly
+            field_obj = Client._meta.get_field(field_name)
+            upload_to = field_obj.upload_to  # 'clients' or 'passports'
+            
+            filename = os.path.basename(temp.file.name)
+            new_name = f"{upload_to}/{filename}"
+            
+            # Save copy to final storage location
+            default_storage.save(new_name, temp.file)
+            
+            # Cleanup the temp record and file safely
+            temp.file.delete(save=False)
+            temp.delete()
+            
+            return new_name
+        except TempFile.DoesNotExist:
+            return None
+
+
+
+    
 
 class ClientStatisticSerializer(serializers.ModelSerializer):
     index = serializers.SerializerMethodField()
