@@ -11,6 +11,8 @@ from django.db.models import Q
 from datetime import date
 from .validators import AgeRangeOrResidentValidator, HeightOrResidentValidator
 
+from django.core.files.base import ContentFile
+
 from .models import *
 from .models import Client
 from .utilis import get_signed_url, get_user_totp_device
@@ -397,31 +399,43 @@ class ClientSerializer(serializers.ModelSerializer):
     def _move_temp_file_by_class(self, key, field_name):
         """
         Moves the temporary file using the Model Class field configuration.
-        Returns the new relative path string if successful, otherwise None.
+        Ensures a completely unique filename using a timestamp to bypass storage collisions.
         """
         try:
             temp = TempFile.objects.get(key=key)
             
-            # Get upload_to dynamically from the Client model class field directly
+            # 1. Open and extract the raw binary data
+            temp.file.open('rb')
+            file_content = temp.file.read()
+            
             field_obj = Client._meta.get_field(field_name)
             upload_to = field_obj.upload_to  # 'clients' or 'passports'
             
-            filename = os.path.basename(temp.file.name)
-            new_name = f"{upload_to}/{filename}"
+            # 2. Extract extension and generate a completely unique filename using a timestamp
+            import time
+            from django.utils.text import slugify
             
-            # Save copy to final storage location
-            default_storage.save(new_name, temp.file)
+            original_raw_name = os.path.basename(temp.file.name)
+            name_part, ext_part = os.path.splitext(original_raw_name)
             
-            # Cleanup the temp record and file safely
+            # Formulate: clients/171891234_avatar.jpg
+            timestamp = int(time.time())
+            unique_filename = f"{timestamp}_{slugify(name_part)}{ext_part}"
+            new_name = f"{upload_to}/{unique_filename}"
+            
+            # 3. Wrap binary content inside a ContentFile to write cleanly
+            from django.core.files.base import ContentFile
+            default_storage.save(new_name, ContentFile(file_content))
+            
+            temp.file.close()
+            
+            # 4. Safely purge the temporary record and its file from storage
             temp.file.delete(save=False)
             temp.delete()
             
             return new_name
         except TempFile.DoesNotExist:
             return None
-
-
-
     
 
 class ClientStatisticSerializer(serializers.ModelSerializer):
