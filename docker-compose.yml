@@ -18,8 +18,7 @@ services:
       # Map host logs folder to container for Rclone access (for syncing logs to remote storage)
       - ./backup/logs:/home/nq/backup/logs
 
-    ports:
-      - 8000:8000
+   
     env_file:
       - ./.env
     restart: always
