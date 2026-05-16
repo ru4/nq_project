@@ -5,6 +5,7 @@ from datetime import date
 
 from actstream.models import Action
 from django.contrib.auth.password_validation import validate_password
+from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db.models import Q
 from django.db.models.fields.files import FileField, ImageField
@@ -18,6 +19,49 @@ from .models import Client
 from .utilis import get_signed_url, get_user_totp_device
 from .validators import AgeRangeOrResidentValidator, HeightOrResidentValidator
 
+
+class TempFileMoverMixin:
+    """
+    Mixin for ModelSerializers to handle moving temporary files to their 
+    permanent model field storage locations securely and uniquely.
+    """
+    def _move_temp_file_by_class(self, key, field_name):
+        """
+        Moves the temporary file using the destination Model Class field configuration.
+        Returns the new relative path string if successful, otherwise None.
+        """
+        try:
+            temp = TempFile.objects.get(key=key)
+            
+            # 1. Open and extract the raw binary data stream safely
+            temp.file.open('rb')
+            file_content = temp.file.read()
+            
+            # 2. Extract configuration dynamically from the serializer's target Model Meta
+            model_class = self.Meta.model
+            field_obj = model_class._meta.get_field(field_name)
+            upload_to = field_obj.upload_to  
+            
+            # 3. Generate a timestamped unique filename to dodge cache & collisions
+            original_raw_name = os.path.basename(temp.file.name)
+            name_part, ext_part = os.path.splitext(original_raw_name)
+            
+            timestamp = int(time.time())
+            unique_filename = f"{timestamp}_{slugify(name_part)}{ext_part}"
+            new_name = f"{upload_to}/{unique_filename}"
+            
+            # 4. Save to final destination storage provider
+            default_storage.save(new_name, ContentFile(file_content))
+            temp.file.close()
+            
+            # 5. Clean up temporary footprint
+            temp.file.delete(save=False)
+            temp.delete()
+            
+            return new_name
+        except TempFile.DoesNotExist:
+            return None
+        
 
 class ModerationSerializer(serializers.ModelSerializer):
     proposed_data = serializers.SerializerMethodField()
@@ -247,7 +291,7 @@ class UserSerializer(serializers.ModelSerializer):
         return user
 
 
-class ClientSerializer(serializers.ModelSerializer):
+class ClientSerializer(TempFileMoverMixin, serializers.ModelSerializer):
     
     photo_key = serializers.UUIDField(write_only=True, required=False, allow_null=True)
     passport_key = serializers.UUIDField(write_only=True, required=False, allow_null=True)
@@ -393,47 +437,7 @@ class ClientSerializer(serializers.ModelSerializer):
             Q(name=name) | Q(passport_no=passport_no), status=0
         ).exists()
 
-        return blocked_exists
-
-    def _move_temp_file_by_class(self, key, field_name):
-        """
-        Moves the temporary file using the Model Class field configuration.
-        Ensures a completely unique filename using a timestamp to bypass storage collisions.
-        """
-        try:
-            temp = TempFile.objects.get(key=key)
-            
-            # 1. Open and extract the raw binary data
-            temp.file.open('rb')
-            file_content = temp.file.read()
-            
-            field_obj = Client._meta.get_field(field_name)
-            upload_to = field_obj.upload_to  # 'clients' or 'passports'
-            
-            # 2. Extract extension and generate a completely unique filename using a timestamp
-            
-            original_raw_name = os.path.basename(temp.file.name)
-            name_part, ext_part = os.path.splitext(original_raw_name)
-            
-            # Formulate: clients/171891234_avatar.jpg
-            timestamp = int(time.time())
-            unique_filename = f"{timestamp}_{slugify(name_part)}{ext_part}"
-            new_name = f"{upload_to}/{unique_filename}"
-            
-            # 3. Wrap binary content inside a ContentFile to write cleanly
-            from django.core.files.base import ContentFile
-            default_storage.save(new_name, ContentFile(file_content))
-            
-            temp.file.close()
-            
-            # 4. Safely purge the temporary record and its file from storage
-            temp.file.delete(save=False)
-            temp.delete()
-            
-            return new_name
-        except TempFile.DoesNotExist:
-            return None
-    
+        return blocked_exists 
 
 class ClientStatisticSerializer(serializers.ModelSerializer):
     index = serializers.SerializerMethodField()
@@ -866,13 +870,15 @@ class IssueListSerializer(serializers.ModelSerializer):
         return obj.created.date()
 
 
-class ReportSerializer(serializers.ModelSerializer):
+class ReportSerializer(TempFileMoverMixin,serializers.ModelSerializer):
     report_uid = serializers.CharField(required=False, read_only=True)
     reports_issues = IssueListSerializer(many=True, read_only=True)
 
     sample_data = serializers.SerializerMethodField(read_only=True)
     height_blood_sample_uid = serializers.CharField(read_only=True, required=False)
 
+    attachment_key = serializers.CharField(write_only=True, required=False, allow_null=True)
+    
     class Meta:
         model = Report
         fields = [
@@ -919,13 +925,25 @@ class ReportSerializer(serializers.ModelSerializer):
             "sample_data",
             "moderation_status",
             "height_blood_sample_uid",
+            "attachment_key",
         ]
         read_only_fields = ["moderation_status"]
 
     def get_sample_data(self, obj):
         return ClientHeightSerializer(obj.height_blood_client).data
 
+    
+       
     def validate(self, attrs):
+        
+        attachment_key = attrs.pop('attachment_key', None)
+        
+        if attachment_key:
+            new_attachment_path = self._move_temp_file_by_class(attachment_key, 'attachment')
+            if new_attachment_path:
+                attrs['attachment'] = new_attachment_path
+                
+                
         # 1. Resolve objects and check existence (Creation only)
         if not self.instance:
             attrs = self._validate_new_report(attrs)
