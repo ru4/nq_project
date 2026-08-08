@@ -237,7 +237,9 @@ ACTSTREAM_SETTINGS = {
 
 
 # MinIO
-AWS_S3_ENDPOINT_URL = "https://media.sabertests.com"  # for production
+# AWS_S3_ENDPOINT_URL = "https://media.sabertests.com"  # for production
+AWS_S3_ENDPOINT_URL = "http://minio:9000"
+AWS_S3_PUBLIC_ENDPOINT_URL = "https://media.sabertests.com"
 
 if DEBUG:
     AWS_S3_ENDPOINT_URL = "http://minio:9000"  # for local development
