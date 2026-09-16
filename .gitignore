@@ -9,6 +9,7 @@ nq/static/
 
 backup/db/*
 backup/logs/*
+!**/.gitkeep
 
 backup/rclone.conf
 

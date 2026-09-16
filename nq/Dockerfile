@@ -64,8 +64,9 @@ RUN pip install --no-index --find-links=/svc/wheels -r requirements.txt
 # Create directory for the app user
 RUN mkdir -p /home/nq
 
-# Create the app user
-RUN groupadd -r nq && useradd -r -g nq nq
+# Create the app group and user with explicit ID 1000 without a home directory
+RUN groupadd -g 1001 nq && \
+    useradd -u 1001 -g nq -M -s /bin/bash nq
 
 # Set home directory
 ENV HOME=/home/nq
