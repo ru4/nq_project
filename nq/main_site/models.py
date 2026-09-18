@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.contrib.contenttypes.models import ContentType
 from django.core.validators import FileExtensionValidator, MinValueValidator
-from django.db import models
+from django.db import IntegrityError, models, transaction
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 from main_site import utilis, validators
@@ -813,7 +813,7 @@ class ClientHeight(models.Model):  # blood sample
 
     height = models.IntegerField(verbose_name="الطول")
 
-    blood_test_uid = models.CharField(max_length=500, blank=True, null=True)
+    blood_test_uid = models.CharField(max_length=100, unique=True)
 
     # qr_code = models.FileField(upload_to='qr_codes/', blank=True, null=True)
 
@@ -826,11 +826,17 @@ class ClientHeight(models.Model):  # blood sample
 
     def save(self, *args, **kwargs):
         if not self.blood_test_uid:
-            self.blood_test_uid = "B%s" % randint(100000000, 999999999)
-            # to insure no dublicate report id
-            if ClientHeight.objects.filter(blood_test_uid=self.blood_test_uid).exists():
-                return self.save()
-        super().save()
+            for _ in range(10):
+                self.blood_test_uid = "B%s" % randint(100000000, 999999999)
+                try:
+                    with transaction.atomic():
+                        return super().save(*args, **kwargs)
+                except IntegrityError:
+                    self.blood_test_uid = ""
+                    continue
+            raise RuntimeError("Could not generate unique blood_test_uid")
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return "%s" % (self.blood_test_uid)
@@ -860,7 +866,7 @@ class ClientHeight(models.Model):  # blood sample
 class Report(models.Model):
 
     report_uid = models.CharField(
-        max_length=500, blank=True, null=True, verbose_name="رقم الفحص"
+        max_length=100, unique=True, verbose_name="رقم الفحص"
     )
 
     created = models.DateTimeField(
@@ -1080,19 +1086,22 @@ class Report(models.Model):
         return "%s" % self.report_client
 
     def save(self, *args, **kwargs):
-
         if not self.report_uid:
-            self.report_uid = "R%s" % randint(100000000, 999999999)
-            # to insure no dublicate report id
-            if Report.objects.filter(report_uid=self.report_uid).exists():
-                return self.save()
+            for _ in range(10):
+                self.report_uid = "R%s" % randint(100000000, 999999999)
+                try:
+                    with transaction.atomic():
+                        return super().save(*args, **kwargs)
+                except IntegrityError:
+                    self.report_uid = ""
+                    continue
+            raise RuntimeError("Could not generate unique report_uid")
 
-        super().save(*args, **kwargs)  # <-- pass through args and kwargs
-
+        super().save(*args, **kwargs)
 
 ##reports issue for a client test
 class TestsIssueReport(models.Model):
-    issue_uid = models.CharField(max_length=500, blank=True, null=True)
+    issue_uid = models.CharField(max_length=100, unique=True, verbose_name="رقم التقرير")
     random_pin = models.IntegerField(blank=True, null=True, db_index=True)
 
     # qr_code = models.CharField(max_length=200, blank=True, null=True)
@@ -1138,17 +1147,25 @@ class TestsIssueReport(models.Model):
         return "%s" % self.issue_uid
 
     def save(self, *args, **kwargs):
-        if not self.issue_uid:
-            self.issue_uid = randint(100000000, 999999999)
-            # to insure no dublicate report id
-            if TestsIssueReport.objects.filter(issue_uid=self.issue_uid).exists():
-                return self.save()
         if not self.random_pin:
             self.random_pin = randint(10000, 99999)
+
         if not self.pk:
             TestsIssueReport.objects.filter(report=self.report).update(status=0)
-        super().save()
 
+        if not self.issue_uid:
+            for _ in range(10):
+                self.issue_uid = str(randint(100000000, 999999999))
+                try:
+                    with transaction.atomic():
+                        return super().save(*args, **kwargs)  # single save on success
+                except IntegrityError:
+                    self.issue_uid = ""
+                    continue
+            raise RuntimeError("Could not generate unique issue_uid")
+
+        super().save(*args, **kwargs)
+    
 
 class InternalNote(models.Model):
     created = models.DateTimeField(auto_now_add=True, db_index=True)
