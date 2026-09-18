@@ -516,6 +516,7 @@ class ClientListSerializer(serializers.ModelSerializer):
 
 
 class ClientHeightSerializer(serializers.ModelSerializer):
+    blood_test_uid = serializers.CharField(required=False, read_only=True)
     client_name = serializers.SerializerMethodField()
     created = serializers.SerializerMethodField()
 
